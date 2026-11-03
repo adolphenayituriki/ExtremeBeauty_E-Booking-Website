@@ -91,6 +91,7 @@ const Home = () => {
   const [carouselIndex, setCarouselIndex] = useState(0);
   const carouselRef = useRef(null);
   const lipVideoRef = useRef(null);
+  const lashVideoRef = useRef(null);
   const [carouselPaused, setCarouselPaused] = useState(false);
   const [selectedService, setSelectedService] = useState(null);
   const [videoIndex, setVideoIndex] = useState(0);
@@ -328,14 +329,16 @@ const Home = () => {
   }, [carouselPaused]);
 
   useEffect(() => {
-    const video = lipVideoRef.current;
-    if (!video) return;
-    video.muted = true;
-    video.setAttribute("muted", "");
-    const play = () => { video.play().catch(() => {}); };
-    play();
-    video.addEventListener("loadeddata", play);
-    return () => video.removeEventListener("loadeddata", play);
+    const videos = [lipVideoRef.current, lashVideoRef.current].filter(Boolean);
+    const cleanups = videos.map((video) => {
+      video.muted = true;
+      video.setAttribute("muted", "");
+      const play = () => { video.play().catch(() => {}); };
+      play();
+      video.addEventListener("loadeddata", play);
+      return () => video.removeEventListener("loadeddata", play);
+    });
+    return () => cleanups.forEach((cleanup) => cleanup());
   }, []);
 
   const scrollCarousel = useCallback((dir) => {
@@ -701,20 +704,44 @@ const Home = () => {
             </FadeIn>
             <FadeIn delay={0.15}>
               <div className="relative rounded-3xl overflow-hidden border border-white/10 glass-card">
-                <video
-                  ref={lipVideoRef}
-                  src="/videos/Lipbrush.mp4"
-                  poster="/images/Lipbrush.jpeg"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="auto"
-                  className="w-full h-[300px] sm:h-[420px] object-cover block bg-black"
-                />
-                <span className="absolute top-4 left-4 glass text-[0.62rem] font-semibold uppercase tracking-[1.5px] text-gold px-3 py-1 rounded-full pointer-events-none">
-                  New Service
-                </span>
+                <div className="grid grid-cols-2 gap-px bg-white/10">
+                  <div className="relative overflow-hidden bg-black">
+                    <video
+                      ref={lipVideoRef}
+                      src="/videos/Lipbrush.mp4"
+                      poster="/images/Lipbrush.jpeg"
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="auto"
+                      className="w-full h-[300px] sm:h-[420px] object-cover block bg-black"
+                    />
+                    <span className="absolute top-3 left-3 glass text-[0.55rem] sm:text-[0.62rem] font-semibold uppercase tracking-[1.5px] text-gold px-2.5 py-1 rounded-full pointer-events-none whitespace-nowrap">
+                      New Service
+                    </span>
+                  </div>
+                  <div className="relative overflow-hidden bg-black">
+                    <video
+                      ref={lashVideoRef}
+                      src="/videos/Lash%20extensions%20Removal.mp4"
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="auto"
+                      className="w-full h-[300px] sm:h-[420px] object-cover block bg-black"
+                    />
+                    <span className="absolute top-3 left-3 glass text-[0.55rem] sm:text-[0.62rem] font-semibold uppercase tracking-[1.5px] text-gold px-2.5 py-1 rounded-full pointer-events-none whitespace-nowrap">
+                      Lash Removal
+                    </span>
+                    <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 via-black/30 to-transparent pointer-events-none" />
+                    <span className="absolute bottom-3 left-3 glass text-[0.62rem] sm:text-[0.7rem] font-semibold text-white px-3 py-1 rounded-full pointer-events-none whitespace-nowrap">
+                      <span className="text-gold text-[0.55rem] sm:text-[0.6rem] uppercase tracking-[1px] mr-1">Price</span>
+                      RWF 5,000
+                    </span>
+                  </div>
+                </div>
               </div>
             </FadeIn>
           </div>
