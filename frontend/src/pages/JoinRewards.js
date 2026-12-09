@@ -1,0 +1,160 @@
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { FiUser, FiMail, FiArrowRight, FiLoader, FiGift } from 'react-icons/fi';
+import { useLoyaltyAuth } from '../context/LoyaltyAuthContext';
+
+const FireBurst = () => {
+  const pieces = Array.from({ length: 26 });
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      {pieces.map((_, i) => {
+        const angle = (i / pieces.length) * Math.PI * 2;
+        const dist = 70 + (i % 6) * 22;
+        const x = Math.cos(angle) * dist;
+        const y = Math.sin(angle) * dist - 40;
+        const colors = ['#ffcf5a', '#ff9a3c', '#ff5e3a', '#ffd86b', '#ff7a45'];
+        return (
+          <span
+            key={i}
+            className="jr-fire"
+            style={{
+              left: '50%',
+              top: '45%',
+              background: colors[i % colors.length],
+              width: `${6 + (i % 4) * 3}px`,
+              height: `${10 + (i % 5) * 4}px`,
+              animationDelay: `${(i % 8) * 0.03}s`,
+              '--x': `${x}px`,
+              '--y': `${y}px`,
+              '--r': `${(i * 37) % 360}deg`,
+            }}
+          />
+        );
+      })}
+      <span className="jr-ring" />
+      <span className="jr-ring jr-ring-2" />
+    </div>
+  );
+};
+
+const JoinRewards = () => {
+  const { register, member } = useLoyaltyAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => { if (member) navigate('/my-rewards', { replace: true }); }, [member, navigate]);
+  const [form, setForm] = useState({ fullName: '', email: '' });
+  const [submitting, setSubmitting] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [celebrate, setCelebrate] = useState(false);
+
+  const onChange = (e) => {
+    setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
+    if (errors[e.target.name]) setErrors((p) => ({ ...p, [e.target.name]: '' }));
+  };
+
+  const validate = () => {
+    const e = {};
+    const email = form.email.trim();
+    if (!form.fullName.trim()) e.fullName = 'Full name is required';
+    if (!email) e.email = 'Email is required';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = 'Enter a valid email';
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    setSubmitting(true);
+    try {
+      await register({ fullName: form.fullName.trim(), email: form.email.trim() });
+      setCelebrate(true);
+      toast.success('Your loyalty card is ready!');
+      setTimeout(() => navigate('/my-rewards'), 1700);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const field = (name, label, type, placeholder, Icon) => (
+    <div>
+      <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+      <div className="relative">
+        <Icon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={17} />
+        <input
+          type={type}
+          name={name}
+          value={form[name]}
+          onChange={onChange}
+          placeholder={placeholder}
+          className={`glass-input w-full pl-10 pr-4 py-3 rounded-lg text-black placeholder:text-gray-400 focus:border-gold/50 ${errors[name] ? 'border-red-300' : ''}`}
+        />
+      </div>
+      {errors[name] && <p className="text-red-500 text-xs mt-1">{errors[name]}</p>}
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#f8f5f1] relative overflow-hidden">
+      <style>{`
+        @keyframes jr-fire { 0% { transform: translate(-50%,-50%) scale(0.4) rotate(0deg); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(0.9) rotate(var(--r)); opacity: 0; } }
+        @keyframes jr-ring { 0% { transform: translate(-50%,-50%) scale(0.2); opacity: .9; } 100% { transform: translate(-50%,-50%) scale(2.2); opacity: 0; } }
+        @keyframes jr-pop { 0% { transform: scale(.8); opacity: 0; } 60% { transform: scale(1.03); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+        .jr-fire { position:absolute; border-radius: 999px 999px 999px 2px; filter: blur(0.2px); animation: jr-fire 1.1s cubic-bezier(.16,1,.3,1) forwards; }
+        .jr-ring { position:absolute; left:50%; top:45%; width:90px; height:90px; border-radius:999px; border:2px solid rgba(255,176,72,.8); box-shadow:0 0 30px rgba(255,140,64,.35); animation: jr-ring 1s ease-out forwards; }
+        .jr-ring-2 { width:60px; height:60px; animation-delay:.08s; border-color: rgba(255,220,120,.9); }
+        .jr-pop { animation: jr-pop .45s cubic-bezier(.16,1,.3,1) forwards; }
+      `}</style>
+
+      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <div className="absolute -top-20 -left-16 w-64 h-64 rounded-full bg-gold/10 blur-3xl" />
+        <div className="absolute bottom-0 right-0 w-72 h-72 rounded-full bg-[#e8d6b8]/25 blur-3xl" />
+      </div>
+
+      <div className="relative max-w-md mx-auto px-4 py-10 sm:py-12">
+        <div className="text-center mb-6">
+          <Link to="/"><img src="/logo/removebg-preview.png" alt="Extreme Beauty" className="w-24 h-24 mx-auto object-contain" /></Link>
+          <p className="text-[0.62rem] tracking-[3px] uppercase text-gold font-semibold mt-4">Extreme Beauty Rewards</p>
+          <h1 className="font-cormorant font-bold text-3xl sm:text-4xl text-black mt-1">Get Your Loyalty Card</h1>
+          <p className="text-gray-500 mt-2 text-sm">Enter your name and email. Free & instant.</p>
+        </div>
+
+        <div className="glass-card rounded-2xl p-6 relative overflow-hidden">
+          {celebrate && (
+            <div className="absolute inset-0 z-20 bg-white/90 backdrop-blur-[2px] flex items-center justify-center">
+              <FireBurst />
+              <div className="relative z-10 text-center px-6 jr-pop">
+                <div className="w-14 h-14 rounded-full mx-auto mb-3 flex items-center justify-center text-white" style={{ background: 'linear-gradient(135deg,#ffb347,#ff5e3a)' }}>
+                  <FiGift size={24} />
+                </div>
+                <p className="text-[0.62rem] tracking-[3px] uppercase text-gold font-semibold">Congratulations</p>
+                <h2 className="font-cormorant font-bold text-3xl text-black mt-1">Your Card is Ready!</h2>
+                <p className="text-sm text-gray-500 mt-2">Opening your rewards card...</p>
+              </div>
+            </div>
+          )}
+
+          <form onSubmit={onSubmit} className="space-y-4" noValidate>
+            {field('fullName', 'Full Name', 'text', 'Your full name', FiUser)}
+            {field('email', 'Email Address', 'email', 'jane@example.com', FiMail)}
+
+            <button type="submit" disabled={submitting || celebrate} className="btn-primary w-full py-3.5 flex items-center justify-center gap-2 mt-1">
+              {submitting ? <><FiLoader size={18} className="animate-spin" /> Creating...</> : <>Get My Card <FiArrowRight size={18} /></>}
+            </button>
+          </form>
+
+          <p className="text-center text-gray-500 text-sm mt-5">
+            Already have a card? <Link to="/login-rewards" className="text-gold font-medium hover:underline">Sign in</Link>
+          </p>
+        </div>
+
+        <p className="text-center text-[0.68rem] text-gray-400 mt-5">3 visits = 4th service free.</p>
+      </div>
+    </div>
+  );
+};
+
+export default JoinRewards;

@@ -13,6 +13,8 @@ const contentRoutes = require('./routes/contents');
 const statsRoutes = require('./routes/stats');
 const otpRoutes = require('./routes/otp');
 const uploadRoutes = require('./routes/upload');
+const loyaltyRoutes = require('./routes/loyalty');
+const loyaltyAdminRoutes = require('./routes/loyaltyAdmin');
 
 const app = express();
 
@@ -37,6 +39,8 @@ app.use('/api/content', contentRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/admin/otp', otpRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/loyalty', loyaltyRoutes);
+app.use('/api/admin/loyalty', loyaltyAdminRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', message: 'Extreme Beauty API is running' });

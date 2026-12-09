@@ -97,6 +97,7 @@ const PAGE_ROUTES = [
   { path: 'booking', changefreq: 'monthly', priority: 0.8 },
   { path: 'contact', changefreq: 'monthly', priority: 0.7 },
   { path: 'tracking', changefreq: 'monthly', priority: 0.5 },
+  { path: 'join-rewards', changefreq: 'monthly', priority: 0.6 },
 ];
 
 const STATIC_ROUTES = PAGE_ROUTES.map((r) => r.path);
@@ -615,6 +616,16 @@ function routeSeo(route) {
       blocks: GLOBAL_BLOCKS,
     };
   }
+  if (route === 'join-rewards') {
+    return {
+      title: 'Join Rewards | Extreme Beauty Lashes & Brows Kigali',
+      description:
+        'Join Extreme Beauty Rewards in Kigali. Get a free digital loyalty card, collect stamps on every visit, and enjoy your 4th service free.',
+      canonical: SITE_URL + '/join-rewards',
+      blocks: GLOBAL_BLOCKS,
+    };
+  }
+
 
   const slug = route.replace(/^service\//, '');
   const service = SERVICES.find((s) => s.slug === slug);

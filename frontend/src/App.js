@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+﻿import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -15,6 +15,7 @@ import Contact from './pages/Contact';
 import Tracking from './pages/Tracking';
 import Teaching from './pages/Teaching';
 import { AuthProvider, useAuth } from './context/AdminAuthContext';
+import { LoyaltyAuthProvider, useLoyaltyAuth } from './context/LoyaltyAuthContext';
 import AdminLogin from './pages/admin/AdminLogin';
 import AdminLayout from './pages/admin/AdminLayout';
 import Dashboard from './pages/admin/Dashboard';
@@ -23,6 +24,12 @@ import ContactsAdmin from './pages/admin/ContactsAdmin';
 import ServicesAdmin from './pages/admin/ServicesAdmin';
 import ContentAdmin from './pages/admin/ContentAdmin';
 import AdminsAdmin from './pages/admin/AdminsAdmin';
+import LoyaltyDashboard from './pages/admin/LoyaltyDashboard';
+import LoyaltyMembers from './pages/admin/LoyaltyMembers';
+import LoyaltyScanner from './pages/admin/LoyaltyScanner';
+import MyRewards from './pages/MyRewards';
+import JoinRewards from './pages/JoinRewards';
+import LoginRewards from './pages/LoginRewards';
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -32,108 +39,76 @@ const ScrollToTop = () => {
 
 const ProtectedRoute = ({ children }) => {
   const { admin, loading } = useAuth();
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100">
-        <div className="w-8 h-8 border-2 border-gray-300 border-t-gold rounded-full animate-spin" />
-      </div>
-    );
-  }
-  if (!admin) {
-    return <Navigate to="/admin/login" replace />;
-  }
+  if (loading) return <div className="min-h-screen flex items-center justify-center bg-gray-100"><div className="w-8 h-8 border-2 border-gray-300 border-t-gold rounded-full animate-spin" /></div>;
+  if (!admin) return <Navigate to="/admin/login" replace />;
   return children;
 };
 
 const OwnerRoute = ({ children }) => {
   const { admin, loading } = useAuth();
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100">
-        <div className="w-8 h-8 border-2 border-gray-300 border-t-gold rounded-full animate-spin" />
-      </div>
-    );
-  }
-  if (!admin) {
-    return <Navigate to="/admin/login" replace />;
-  }
-  if (admin.role !== 'superadmin') {
-    return <Navigate to="/admin" replace />;
-  }
+  if (loading) return <div className="min-h-screen flex items-center justify-center bg-gray-100"><div className="w-8 h-8 border-2 border-gray-300 border-t-gold rounded-full animate-spin" /></div>;
+  if (!admin) return <Navigate to="/admin/login" replace />;
+  if (admin.role !== 'superadmin') return <Navigate to="/admin" replace />;
   return children;
 };
 
-const PublicNavbar = () => {
-  const { pathname } = useLocation();
-  if (pathname.startsWith('/admin')) return null;
-  return <Navbar />;
+const LoyaltyProtectedRoute = ({ children }) => {
+  const { member, loading } = useLoyaltyAuth();
+  if (loading) return <div className="min-h-screen flex items-center justify-center bg-gray-50"><div className="w-8 h-8 border-2 border-gray-300 border-t-gold rounded-full animate-spin" /></div>;
+  if (!member) return <Navigate to="/login-rewards" replace />;
+  return children;
 };
 
-const PublicFooter = () => {
-  const { pathname } = useLocation();
-  if (pathname.startsWith('/admin')) return null;
-  return <Footer />;
-};
-
-const PublicFloating = () => {
-  const { pathname } = useLocation();
-  if (pathname.startsWith('/admin')) return null;
-  return <FloatingButtons />;
-};
-
-const PublicNewServiceNotice = () => {
-  const { pathname } = useLocation();
-  if (pathname.startsWith('/admin')) return null;
-  return <NewServiceNotice />;
-};
+const PublicNavbar = () => { const { pathname } = useLocation(); if (pathname.startsWith('/admin')) return null; return <Navbar />; };
+const PublicFooter = () => { const { pathname } = useLocation(); if (pathname.startsWith('/admin')) return null; return <Footer />; };
+const PublicFloating = () => { const { pathname } = useLocation(); if (pathname.startsWith('/admin')) return null; return <FloatingButtons />; };
+const PublicNewServiceNotice = () => { const { pathname } = useLocation(); if (pathname.startsWith('/admin')) return null; return <NewServiceNotice />; };
 
 function App() {
   return (
     <AuthProvider>
-      <Router>
-        <div className="App">
-          <ScrollToTop />
-          <PublicNavbar />
-          <main>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/services" element={<Services />} />
-              <Route path="/service/:slug" element={<ServiceDetail />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/booking" element={<Booking />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/tracking" element={<Tracking />} />
-              <Route path="/teaching" element={<Teaching />} />
+      <LoyaltyAuthProvider>
+        <Router>
+          <div className="App">
+            <ScrollToTop />
+            <PublicNavbar />
+            <main>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/services" element={<Services />} />
+                <Route path="/service/:slug" element={<ServiceDetail />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/booking" element={<Booking />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/tracking" element={<Tracking />} />
+                <Route path="/teaching" element={<Teaching />} />
 
-              {/* Admin routes */}
-              <Route path="/admin/login" element={<AdminLogin />} />
-              <Route path="/admin" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
-                <Route index element={<Dashboard />} />
-                <Route path="bookings" element={<BookingsAdmin />} />
-                <Route path="contacts" element={<ContactsAdmin />} />
-                <Route path="services" element={<ServicesAdmin />} />
-                <Route path="content" element={<ContentAdmin />} />
-                <Route path="admins" element={<OwnerRoute><AdminsAdmin /></OwnerRoute>} />
-              </Route>
-            </Routes>
-          </main>
-          <PublicFooter />
-          <PublicFloating />
-          <PublicNewServiceNotice />
-          <ToastContainer
-            position="top-right"
-            autoClose={4000}
-            hideProgressBar={false}
-            newestOnTop
-            closeOnClick
-            rtl={false}
-            pauseOnFocusLoss
-            draggable
-            pauseOnHover
-            theme="dark"
-          />
-        </div>
-      </Router>
+                <Route path="/join-rewards" element={<JoinRewards />} />
+                <Route path="/login-rewards" element={<LoginRewards />} />
+                <Route path="/rewards" element={<Navigate to="/join-rewards" replace />} />
+                <Route path="/my-rewards" element={<LoyaltyProtectedRoute><MyRewards /></LoyaltyProtectedRoute>} />
+
+                <Route path="/admin/login" element={<AdminLogin />} />
+                <Route path="/admin" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
+                  <Route index element={<Dashboard />} />
+                  <Route path="bookings" element={<BookingsAdmin />} />
+                  <Route path="contacts" element={<ContactsAdmin />} />
+                  <Route path="services" element={<ServicesAdmin />} />
+                  <Route path="content" element={<ContentAdmin />} />
+                  <Route path="admins" element={<OwnerRoute><AdminsAdmin /></OwnerRoute>} />
+                  <Route path="loyalty" element={<LoyaltyDashboard />} />
+                  <Route path="loyalty/members" element={<LoyaltyMembers />} />
+                  <Route path="loyalty/scan" element={<LoyaltyScanner />} />
+                </Route>
+              </Routes>
+            </main>
+            <PublicFooter />
+            <PublicFloating />
+            <PublicNewServiceNotice />
+            <ToastContainer position="top-right" autoClose={4000} hideProgressBar={false} newestOnTop closeOnClick pauseOnFocusLoss draggable pauseOnHover theme="dark" />
+          </div>
+        </Router>
+      </LoyaltyAuthProvider>
     </AuthProvider>
   );
 }

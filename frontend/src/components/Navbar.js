@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { FiMenu, FiX, FiInstagram, FiPhone, FiMail, FiMapPin, FiSearch, FiCalendar, FiChevronDown } from 'react-icons/fi';
+import { FiMenu, FiX, FiInstagram, FiPhone, FiMail, FiMapPin, FiSearch, FiCalendar, FiChevronDown, FiAward } from 'react-icons/fi';
 import { useSiteInfo } from '../utils/content';
 
 const allServices = [
@@ -238,6 +238,9 @@ const Navbar = () => {
               <FiCalendar size={15} />
               <span className="font-medium">Bookings</span>
             </Link>
+            <Link to="/my-rewards" className="flex items-center gap-1.5 text-[0.75rem] text-gray-500 hover:text-gold transition-colors px-3 py-2 rounded-xl hover:bg-gold/5 font-medium">
+              <FiAward size={15} /> Rewards
+            </Link>
             <Link to="/booking" className="bg-black text-white !px-5 !py-2.5 text-[0.75rem] font-semibold uppercase tracking-[1.5px] rounded-xl transition-all duration-300 hover:bg-gold hover:shadow-[0_4px_20px_rgba(184,149,106,0.3)] flex items-center gap-1.5">
               <FiCalendar size={14} /> Book Now
             </Link>
@@ -316,6 +319,9 @@ const Navbar = () => {
                   {link.label}
                 </button>
               ))}
+              <Link to="/my-rewards" className="text-left text-[0.9rem] font-medium py-2.5 px-3 rounded-xl transition-all duration-300 border-none cursor-pointer bg-transparent text-gold hover:bg-gold/10 flex items-center gap-2">
+                <FiAward size={18} /> My Rewards
+              </Link>
             </div>
             <Link to="/booking" className="mt-5 bg-black text-white py-3 text-center text-[0.8rem] font-semibold uppercase tracking-[2px] rounded-xl transition-all duration-300 hover:bg-gold">
               Book Now
