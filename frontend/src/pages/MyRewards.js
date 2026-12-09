@@ -23,12 +23,12 @@ const cardStyles = {
   },
   header: {
     display: 'flex',
-    height: '270px',
+    height: '280px',
     background: '#FFF9ED',
     overflow: 'hidden',
   },
   headerLeft: {
-    width: '65%',
+    width: '68%',
     padding: '40px 50px',
     display: 'flex',
     flexDirection: 'column',
@@ -36,7 +36,7 @@ const cardStyles = {
     position: 'relative',
   },
   headerRight: {
-    width: '35%',
+    width: '32%',
     position: 'relative',
     overflow: 'hidden',
   },
@@ -44,9 +44,9 @@ const cardStyles = {
     width: '100%',
     height: '100%',
     objectFit: 'cover',
-    objectPosition: 'center top',
-    borderBottomLeftRadius: '40%',
-    transform: 'scale(1.05)',
+    objectPosition: 'center 20%',
+    borderBottomLeftRadius: '45%',
+    transform: 'scale(1.08)',
   },
   logo: {
     width: '100px',
@@ -155,14 +155,14 @@ const cardStyles = {
   mainContent: {
     position: 'relative',
     padding: '0 40px 40px',
-    paddingTop: '100px',
+    paddingTop: '110px',
   },
   qrSection: {
     position: 'absolute',
     left: '4%',
-    top: '100px',
+    top: '110px',
     width: '350px',
-    height: '430px',
+    height: '420px',
     background: '#FFFFFF',
     borderRadius: '25px',
     border: '4px solid #D4A017',
@@ -202,7 +202,7 @@ const cardStyles = {
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: '430px',
+    minHeight: '420px',
   },
   visitsHeader: {
     display: 'flex',
@@ -287,7 +287,7 @@ const cardStyles = {
   verticalDivider: {
     position: 'absolute',
     left: '65%',
-    top: '100px',
+    top: '110px',
     bottom: '100px',
     width: '4px',
     background: 'linear-gradient(180deg, transparent, #D4A017, #F5C542, #D4A017, transparent)',
@@ -296,9 +296,9 @@ const cardStyles = {
   rewardSection: {
     position: 'absolute',
     right: '4%',
-    top: '100px',
+    top: '110px',
     width: '300px',
-    height: '430px',
+    height: '420px',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
@@ -574,7 +574,7 @@ const MyRewards = () => {
   const rewardMessage = getRewardMessage(stamps);
   const isRewardReady = stamps >= 3;
 
-  const beautyPhotoUrl = '/images/IMG-20260826-WA0019.jpg';
+  const beautyPhotoUrl = '/images/IMG-20260826-WA0021.jpg';
 
   return (
     <div className="min-h-screen bg-[#f8f5f1] py-10 px-4">
