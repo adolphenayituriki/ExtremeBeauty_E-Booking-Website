@@ -67,22 +67,15 @@ const registerMember = async (req, res) => {
 
 const loginMember = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email } = req.body;
 
     if (!email) {
       return res.status(400).json({ success: false, message: 'Email is required' });
     }
 
-    const member = await LoyaltyMember.findOne({ email: email.toLowerCase().trim() }).select('+password');
+    const member = await LoyaltyMember.findOne({ email: email.toLowerCase().trim() });
     if (!member) {
       return res.status(401).json({ success: false, message: 'No loyalty card found for this email' });
-    }
-
-    // Backward compatible: older cards may have a password.
-    if (member.password) {
-      if (!password) return res.status(400).json({ success: false, message: 'Password is required for this account' });
-      const ok = await member.matchPassword(password);
-      if (!ok) return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
 
     if (member.membershipStatus === 'cancelled') {
