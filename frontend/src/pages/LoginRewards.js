@@ -122,9 +122,10 @@ const LoginRewards = () => {
       <div className="relative max-w-md mx-auto px-4 py-10 sm:py-12">
         <div className="text-center mb-6">
           <Link to="/"><img src="/logo/removebg-preview.png" alt="Extreme Beauty" className="w-24 h-24 mx-auto object-contain" /></Link>
-          <div className="inline-flex items-center gap-2 mt-4 px-3 py-1.5 rounded-full border border-gold/30 bg-white/70 backdrop-blur-sm lr-glow">
+          <div className="inline-flex items-center gap-2 mt-4 px-3 py-1.5 rounded-full border border-gold/30 bg-white/70 backdrop-blur-sm lr-glow relative">
             <FiStar size={12} className="text-gold" />
             <span className="text-[0.6rem] tracking-[2px] uppercase text-gold font-semibold">Christmas & New Year 2027 Bonus</span>
+            <span className="ml-1 animate-bounce" style={{ animationDuration: '1.5s' }}>❤️</span>
           </div>
           <p className="text-[0.62rem] tracking-[3px] uppercase text-gold font-medium mt-4">Extreme Beauty Rewards</p>
           <h1 className="font-cormorant font-bold text-3xl sm:text-4xl text-black mt-1">Sign In to Your <span className="lr-shimmer">Card</span></h1>
