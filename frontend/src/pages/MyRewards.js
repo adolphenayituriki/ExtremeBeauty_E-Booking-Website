@@ -1,12 +1,503 @@
-﻿import React, { useState, useEffect, useCallback } from 'react';
+﻿import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { FiLogOut, FiDownload, FiRefreshCw, FiCheck, FiGift, FiCalendar, FiLoader, FiAward } from 'react-icons/fi';
+import { FiLogOut, FiDownload, FiRefreshCw, FiCheck, FiGift, FiCalendar, FiLoader, FiAward, FiStar, FiDiamond, FiHeart, FiMail, FiPhone, FiMapPin } from 'react-icons/fi';
 import html2canvas from 'html2canvas';
 import { useLoyaltyAuth } from '../context/LoyaltyAuthContext';
 import { loyaltyApi } from '../utils/loyaltyApi';
 
 const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+
+const cardStyles = {
+  cardContainer: {
+    width: '100%',
+    maxWidth: '1200px',
+    aspectRatio: '3 / 2',
+    borderRadius: '38px',
+    overflow: 'hidden',
+    background: '#FFF9ED',
+    boxShadow: '0 20px 60px rgba(0,0,0,0.12), 0 8px 24px rgba(184,134,11,0.08)',
+    border: '1.5px solid #D4A017',
+    position: 'relative',
+    fontFamily: 'inherit',
+  },
+  header: {
+    display: 'flex',
+    height: '270px',
+    background: '#FFF9ED',
+    overflow: 'hidden',
+  },
+  headerLeft: {
+    width: '65%',
+    padding: '40px 50px',
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    position: 'relative',
+  },
+  headerRight: {
+    width: '35%',
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  beautyPhoto: {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+    objectPosition: 'center top',
+    borderBottomLeftRadius: '40%',
+    transform: 'scale(1.05)',
+  },
+  logo: {
+    width: '100px',
+    height: '100px',
+    objectFit: 'contain',
+  },
+  brandName: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+    marginTop: '8px',
+  },
+  brandExtreme: {
+    fontSize: '28px',
+    fontWeight: '700',
+    color: '#111111',
+    textTransform: 'uppercase',
+    letterSpacing: '2px',
+    lineHeight: 1.1,
+    fontFamily: 'Open Sans, sans-serif',
+  },
+  brandBeauty: {
+    fontSize: '42px',
+    fontWeight: '700',
+    color: '#D4A017',
+    textTransform: 'uppercase',
+    letterSpacing: '2px',
+    lineHeight: 1.05,
+    fontFamily: 'Playfair Display, serif',
+  },
+  brandRwanda: {
+    fontSize: '14px',
+    fontWeight: '600',
+    color: '#111111',
+    textTransform: 'uppercase',
+    letterSpacing: '4px',
+    lineHeight: 1.2,
+    fontFamily: 'Open Sans, sans-serif',
+    marginTop: '2px',
+  },
+  divider: {
+    width: '2px',
+    height: '100px',
+    background: 'linear-gradient(180deg, #D4A017, #F5C542, #D4A017)',
+    margin: '0 30px',
+  },
+  taglineContainer: {
+    display: 'flex',
+    alignItems: 'flex-end',
+    gap: '20px',
+    marginTop: 'auto',
+    paddingBottom: '20px',
+  },
+  taglineText: {
+    fontSize: '18px',
+    fontWeight: '400',
+    color: '#111111',
+    fontStyle: 'italic',
+    lineHeight: 1.4,
+    fontFamily: 'Playfair Display, serif',
+    maxWidth: '280px',
+  },
+  taglineUnderline: {
+    width: '80px',
+    height: '2px',
+    background: 'linear-gradient(90deg, #D4A017, #F5C542)',
+    marginBottom: '6px',
+  },
+  customerStrip: {
+    position: 'absolute',
+    top: '29%',
+    left: '29%',
+    right: '3%',
+    height: '70px',
+    borderRadius: '18px',
+    background: 'linear-gradient(100deg, #B8860B, #E5AF24, #F4C94F)',
+    display: 'flex',
+    alignItems: 'center',
+    padding: '0 30px',
+    zIndex: 10,
+    boxShadow: '0 4px 20px rgba(184,134,11,0.3)',
+  },
+  customerIcon: {
+    width: '36px',
+    height: '36px',
+    color: '#FFFFFF',
+    marginRight: '16px',
+    flexShrink: 0,
+  },
+  customerLabel: {
+    fontSize: '13px',
+    fontWeight: '500',
+    color: '#FFFFFF',
+    textTransform: 'uppercase',
+    letterSpacing: '1.5px',
+    opacity: 0.9,
+    fontFamily: 'Open Sans, sans-serif',
+  },
+  customerName: {
+    fontSize: '24px',
+    fontWeight: '700',
+    color: '#FFFFFF',
+    textTransform: 'capitalize',
+    fontFamily: 'Playfair Display, serif',
+  },
+  mainContent: {
+    position: 'relative',
+    padding: '0 40px 40px',
+    paddingTop: '100px',
+  },
+  qrSection: {
+    position: 'absolute',
+    left: '4%',
+    top: '100px',
+    width: '350px',
+    height: '430px',
+    background: '#FFFFFF',
+    borderRadius: '25px',
+    border: '4px solid #D4A017',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    padding: '30px 20px',
+    boxShadow: '0 8px 30px rgba(184,134,11,0.15)',
+  },
+  qrCode: {
+    width: '260px',
+    height: '260px',
+    marginBottom: '20px',
+    borderRadius: '12px',
+    background: '#FFFFFF',
+    padding: '10px',
+    boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
+  },
+  scanLabel: {
+    width: '100%',
+    padding: '16px',
+    borderRadius: '14px',
+    background: 'linear-gradient(90deg, #B8860B, #E5AF24, #F4C542)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '10px',
+    fontSize: '16px',
+    fontWeight: '700',
+    color: '#111111',
+    fontFamily: 'Open Sans, sans-serif',
+  },
+  centerSection: {
+    marginLeft: '400px',
+    marginRight: '25%',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: '430px',
+  },
+  visitsHeader: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '16px',
+    marginBottom: '24px',
+  },
+  visitsLabel: {
+    fontSize: '14px',
+    fontWeight: '700',
+    color: '#111111',
+    textTransform: 'uppercase',
+    letterSpacing: '2px',
+    fontFamily: 'Open Sans, sans-serif',
+  },
+  visitsProgress: {
+    fontSize: '36px',
+    fontWeight: '700',
+    color: '#D4A017',
+    fontFamily: 'Playfair Display, serif',
+  },
+  circlesContainer: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '20px',
+    marginBottom: '16px',
+  },
+  circleWrapper: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '10px',
+  },
+  progressCircle: {
+    width: '105px',
+    height: '105px',
+    borderRadius: '50%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+    boxShadow: '0 6px 20px rgba(184,134,11,0.2)',
+  },
+  circleCompleted: {
+    background: 'linear-gradient(135deg, #D4A017, #F5C542)',
+  },
+  circleEmpty: {
+    background: '#FFFFFF',
+    border: '2px solid #E5E5E5',
+  },
+  checkmark: {
+    width: '40px',
+    height: '40px',
+    color: '#FFFFFF',
+    strokeWidth: 3,
+  },
+  circleNumber: {
+    width: '100%',
+    height: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: '32px',
+    fontWeight: '700',
+    color: '#858585',
+    fontFamily: 'Playfair Display, serif',
+  },
+  circleConnector: {
+    width: '60px',
+    height: '3px',
+    background: 'linear-gradient(90deg, #D4A017, #F5C542)',
+    flexShrink: 0,
+  },
+  circleLabel: {
+    fontSize: '13px',
+    fontWeight: '600',
+    color: '#111111',
+    textAlign: 'center',
+    fontFamily: 'Open Sans, sans-serif',
+  },
+  verticalDivider: {
+    position: 'absolute',
+    left: '65%',
+    top: '100px',
+    bottom: '100px',
+    width: '4px',
+    background: 'linear-gradient(180deg, transparent, #D4A017, #F5C542, #D4A017, transparent)',
+    borderRadius: '2px',
+  },
+  rewardSection: {
+    position: 'absolute',
+    right: '4%',
+    top: '100px',
+    width: '300px',
+    height: '430px',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  giftBox: {
+    width: '140px',
+    height: '140px',
+    marginBottom: '24px',
+  },
+  rewardBanner: {
+    width: '100%',
+    maxWidth: '260px',
+    padding: '18px 24px',
+    borderRadius: '16px',
+    background: 'linear-gradient(135deg, #D4A017, #F5C542)',
+    textAlign: 'center',
+    boxShadow: '0 6px 20px rgba(184,134,11,0.3)',
+  },
+  rewardText: {
+    fontSize: '20px',
+    fontWeight: '700',
+    color: '#111111',
+    textTransform: 'uppercase',
+    letterSpacing: '1px',
+    fontFamily: 'Open Sans, sans-serif',
+  },
+  rewardSubtext: {
+    fontSize: '16px',
+    fontWeight: '500',
+    color: '#111111',
+    marginTop: '8px',
+    fontFamily: 'Playfair Display, serif',
+  },
+  freeHighlight: {
+    color: '#D4A017',
+    fontWeight: '700',
+  },
+  blackBanner: {
+    position: 'absolute',
+    bottom: '95px',
+    left: '4%',
+    right: '4%',
+    height: '85px',
+    borderRadius: '20px',
+    background: '#111111',
+    borderTop: '3px solid #D4A017',
+    borderBottom: '3px solid #D4A017',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '16px',
+    padding: '0 40px',
+  },
+  crownIcon: {
+    width: '28px',
+    height: '28px',
+    color: '#D4A017',
+    flexShrink: 0,
+  },
+  bannerText: {
+    fontSize: '20px',
+    fontWeight: '700',
+    color: '#FFFFFF',
+    fontStyle: 'italic',
+    textTransform: 'uppercase',
+    letterSpacing: '1.5px',
+    fontFamily: 'Open Sans, sans-serif',
+    textAlign: 'center',
+  },
+  freeHighlightBanner: {
+    color: '#D4A017',
+    fontWeight: '700',
+  },
+  goldFooter: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: '95px',
+    background: 'linear-gradient(90deg, #D4A017, #E5AF24, #F4C94F)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: '0 40px',
+  },
+  footerSection: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '4px',
+    flex: 1,
+  },
+  footerIcon: {
+    width: '24px',
+    height: '24px',
+    color: '#111111',
+  },
+  footerTitle: {
+    fontSize: '11px',
+    fontWeight: '700',
+    color: '#111111',
+    textTransform: 'uppercase',
+    letterSpacing: '1px',
+    fontFamily: 'Open Sans, sans-serif',
+  },
+  footerSubtitle: {
+    fontSize: '10px',
+    fontWeight: '500',
+    color: '#111111',
+    opacity: 0.8,
+    fontFamily: 'Open Sans, sans-serif',
+  },
+  footerDivider: {
+    width: '1px',
+    height: '40px',
+    background: 'rgba(17,17,17,0.3)',
+  },
+  thankYouArea: {
+    position: 'relative',
+    width: '180px',
+    height: '95px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  thankYouCurve: {
+    position: 'absolute',
+    left: '-20px',
+    top: 0,
+    bottom: 0,
+    width: '20px',
+    background: 'linear-gradient(180deg, #FFF9ED, #F9F3E8)',
+    clipPath: 'polygon(100% 0, 0 0, 0 100%, 100% 100%)',
+  },
+  thankYouText: {
+    fontSize: '14px',
+    fontWeight: '400',
+    color: '#111111',
+    fontStyle: 'italic',
+    textAlign: 'center',
+    lineHeight: 1.3,
+    fontFamily: 'Playfair Display, serif',
+    position: 'relative',
+    zIndex: 1,
+  },
+  thankYouUnderline: {
+    width: '60px',
+    height: '1.5px',
+    background: '#D4A017',
+    margin: '4px auto 0',
+  },
+  actionButtons: {
+    display: 'flex',
+    gap: '16px',
+    justifyContent: 'center',
+    marginTop: '24px',
+  },
+  saveButton: {
+    background: '#111111',
+    color: '#FFFFFF',
+    border: 'none',
+    padding: '14px 32px',
+    borderRadius: '12px',
+    fontSize: '14px',
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: '1.5px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
+    cursor: 'pointer',
+    transition: 'all 0.3s ease',
+    fontFamily: 'Open Sans, sans-serif',
+  },
+  refreshButton: {
+    background: '#FFFFFF',
+    color: '#111111',
+    border: '1.5px solid #E5E5E5',
+    padding: '14px 32px',
+    borderRadius: '12px',
+    fontSize: '14px',
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: '1.5px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
+    cursor: 'pointer',
+    transition: 'all 0.3s ease',
+    fontFamily: 'Open Sans, sans-serif',
+  },
+};
+
+const getRewardMessage = (stamps) => {
+  const remaining = Math.max(0, 3 - stamps);
+  if (remaining === 0) return 'YOUR FREE REWARD IS READY!';
+  return `${remaining} MORE VISIT${remaining === 1 ? '' : 'S'}`;
+};
 
 const MyRewards = () => {
   const { member, loading: authLoading, logout, refreshMember } = useLoyaltyAuth();
@@ -15,6 +506,8 @@ const MyRewards = () => {
   const [card, setCard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const cardRef = useRef(null);
 
   const load = useCallback(async () => {
     if (!member) return;
@@ -35,29 +528,33 @@ const MyRewards = () => {
   const handleRefresh = async () => { setRefreshing(true); await refreshMember().catch(() => {}); await load(); };
 
   const handleDownload = async () => {
-    const el = document.getElementById('loyalty-card-capture');
+    const el = cardRef.current;
     if (!el) return;
+    setSaving(true);
     try {
-      const canvas = await html2canvas(el, { scale: 3, backgroundColor: '#ffffff', useCORS: true });
+      const canvas = await html2canvas(el, { scale: 3, backgroundColor: '#FFF9ED', useCORS: true, logging: false });
       const link = document.createElement('a');
       link.download = `extreme-beauty-loyalty-${(card?.membershipId || 'card')}.png`;
       link.href = canvas.toDataURL('image/png', 1.0);
       link.click();
-      toast.success('Card saved');
-    } catch {
+      toast.success('Card saved as high-quality PNG');
+    } catch (e) {
+      console.error(e);
       toast.error('Could not download card');
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleLogout = () => { logout(); navigate('/'); };
 
   if (authLoading) {
-    return <div className="min-h-screen flex items-center justify-center bg-gray-50"><div className="w-8 h-8 border-2 border-gray-300 border-t-gold rounded-full animate-spin" /></div>;
+    return <div className="min-h-screen flex items-center justify-center bg-[#f8f5f1]"><div className="w-8 h-8 border-2 border-gray-300 border-t-gold rounded-full animate-spin" /></div>;
   }
 
   if (!member) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+      <div className="min-h-screen flex items-center justify-center bg-[#f8f5f1] px-4">
         <div className="glass-card rounded-2xl p-8 text-center max-w-md w-full">
           <FiAward className="w-14 h-14 mx-auto text-gold mb-4" />
           <h1 className="font-cormorant font-bold text-2xl text-black mb-2">Extreme Beauty Rewards</h1>
@@ -70,20 +567,23 @@ const MyRewards = () => {
   }
 
   const m = profile?.member || member;
-  const visits = profile?.recentVisits || [];
   const stamps = m.stamps ?? card?.stamps ?? 0;
   const freeRewards = m.freeRewards ?? card?.freeRewards ?? 0;
   const visitCount = m.visitCount ?? card?.visitCount ?? 0;
-  const stampsToGo = Math.max(0, 3 - stamps);
+  const fullName = `${m.firstName || ''} ${m.lastName || ''}`.trim();
+  const rewardMessage = getRewardMessage(stamps);
+  const isRewardReady = stamps >= 3;
+
+  const beautyPhotoUrl = '/images/IMG-20260826-WA0019.jpg';
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-3xl mx-auto px-4 py-8">
-        <div className="flex items-start justify-between gap-4 mb-6">
+    <div className="min-h-screen bg-[#f8f5f1] py-10 px-4">
+      <div className="max-w-[1240px] mx-auto">
+        <div className="flex items-start justify-between gap-4 mb-8">
           <div>
             <p className="text-[0.65rem] tracking-[3px] uppercase text-gold font-medium">Extreme Beauty Rewards</p>
             <h1 className="font-cormorant font-bold text-3xl text-black">My Loyalty Card</h1>
-            <p className="text-gray-500 text-sm mt-1">Welcome, {m.firstName}. Show this QR code when you visit.</p>
+            <p className="text-gray-500 text-sm mt-1">Welcome, {m.firstName}. Your premium rewards card is ready.</p>
           </div>
           <button onClick={handleLogout} className="text-gray-400 hover:text-gold text-sm flex items-center gap-1 bg-transparent border-none cursor-pointer shrink-0 mt-1">
             <FiLogOut size={15} /> Sign out
@@ -93,99 +593,158 @@ const MyRewards = () => {
         {loading ? (
           <div className="flex justify-center py-20"><div className="w-8 h-8 border-2 border-gray-300 border-t-gold rounded-full animate-spin" /></div>
         ) : (
-          <div className="space-y-5">
-            {/* Reward status */}
-            {freeRewards > 0 && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><FiGift size={18} /></div>
+          <div className="space-y-6">
+            <div ref={cardRef} style={cardStyles.cardContainer} id="loyalty-card-capture">
+              {/* HEADER */}
+              <div style={cardStyles.header}>
+                <div style={cardStyles.headerLeft}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                    <img src="/logo/removebg-preview.png" alt="Extreme Beauty" style={cardStyles.logo} />
+                    <div style={cardStyles.brandName}>
+                      <span style={cardStyles.brandExtreme}>EXTREME</span>
+                      <span style={cardStyles.brandBeauty}>BEAUTY</span>
+                      <span style={cardStyles.brandRwanda}>RWANDA</span>
+                    </div>
+                  </div>
+                  <div style={cardStyles.taglineContainer}>
+                    <div style={cardStyles.divider} />
+                    <div>
+                      <span style={cardStyles.taglineText}>"Your beauty journey deserves a reward."</span>
+                      <div style={cardStyles.taglineUnderline} />
+                    </div>
+                  </div>
+                </div>
+                <div style={cardStyles.headerRight}>
+                  <img src={beautyPhotoUrl} alt="Extreme Beauty" style={cardStyles.beautyPhoto} />
+                </div>
+              </div>
+
+              {/* CUSTOMER INFO STRIP */}
+              <div style={cardStyles.customerStrip}>
+                <FiMail style={cardStyles.customerIcon} />
                 <div>
-                  <p className="font-semibold text-amber-900 text-sm">You have {freeRewards} free service{freeRewards > 1 ? 's' : ''} ready!</p>
-                  <p className="text-amber-800/80 text-xs">Show this card at your next visit to redeem it.</p>
+                  <div style={cardStyles.customerLabel}>Customer Name</div>
+                  <div style={cardStyles.customerName}>{fullName || 'Valued Client'}</div>
                 </div>
               </div>
-            )}
 
-            {/* Card */}
-            <div className="glass-card rounded-2xl p-4 sm:p-6">
-              <p className="text-[0.65rem] tracking-[3px] uppercase text-gray-400 font-medium mb-3 text-center">Your Digital Loyalty Card</p>
-              <div id="loyalty-card-capture" className="max-w-[390px] mx-auto rounded-2xl overflow-hidden" style={{ background: '#fbf8f4', border: '1px solid #eadfce', boxShadow: '0 10px 30px rgba(0,0,0,0.06)' }}>
-                <div style={{ background: 'linear-gradient(135deg, #1a1a1a 0%, #2b2621 100%)', padding: '18px 20px' }}>
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <img src="/logo/removebg-preview.png" alt="Extreme Beauty" className="w-12 h-12 object-contain brightness-0 invert shrink-0" />
-                      <div className="min-w-0">
-                        <p style={{ color: '#d6b47a', fontSize: '10px', letterSpacing: '3px', textTransform: 'uppercase', fontWeight: 700 }}>Extreme Beauty</p>
-                        <p style={{ color: '#ffffff', fontSize: '20px', fontFamily: 'Cormorant Garamond, serif', fontWeight: 600, lineHeight: 1.1, marginTop: '2px' }}>Loyalty Rewards Card</p>
-                      </div>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: '9px', letterSpacing: '1.5px', textTransform: 'uppercase' }}>Member ID</p>
-                      <p style={{ color: '#d6b47a', fontSize: '12px', fontWeight: 700, fontFamily: 'monospace', marginTop: '2px' }}>{m.membershipId}</p>
-                    </div>
+              {/* MAIN CONTENT */}
+              <div style={cardStyles.mainContent}>
+                {/* QR CODE SECTION - LEFT */}
+                <div style={cardStyles.qrSection}>
+                  <div style={cardStyles.qrCode}>
+                    {card?.qrCode ? (
+                      <img src={card.qrCode} alt="Loyalty QR Code" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '8px' }} />
+                    ) : (
+                      <div className="w-full h-full bg-gray-100 rounded animate-pulse" />
+                    )}
+                  </div>
+                  <div style={cardStyles.scanLabel}>
+                    <FiStar size={18} />
+                    <span>Scan Me for Loyalty Benefits</span>
                   </div>
                 </div>
 
-                <div style={{ padding: '18px 20px' }}>
-                  <div className="flex gap-4 items-start">
-                    <div className="flex-1 min-w-0">
-                      <p style={{ fontSize: '9px', letterSpacing: '2px', textTransform: 'uppercase', color: '#8a7a63', fontWeight: 700, marginBottom: '4px' }}>Card Holder</p>
-                      <p style={{ fontSize: '24px', fontFamily: 'Cormorant Garamond, serif', fontWeight: 700, color: '#1a1a1a', lineHeight: 1.1 }}>{m.firstName} {m.lastName}</p>
-                      <p style={{ fontSize: '12px', color: '#555', marginTop: '6px', wordBreak: 'break-word' }}>{m.email}</p>
-                      {m.phone && <p style={{ fontSize: '12px', color: '#666', marginTop: '2px' }}>{m.phone}</p>}
-                      <p style={{ fontSize: '10px', color: '#8a7a63', marginTop: '10px' }}>Member since {formatDate(m.createdAt)}</p>
-                    </div>
-                    <div className="shrink-0 text-center">
-                      <div style={{ width: '112px', height: '112px', background: '#fff', border: '1px solid #eadfce', borderRadius: '12px', padding: '6px' }}>
-                        {card?.qrCode ? <img src={card.qrCode} alt="Loyalty QR code" className="w-full h-full object-contain" /> : <div className="w-full h-full bg-gray-100 rounded animate-pulse" />}
-                      </div>
-                      <p style={{ fontSize: '9px', color: '#8a7a63', marginTop: '6px', letterSpacing: '1px', textTransform: 'uppercase', fontWeight: 600 }}>Scan at visit</p>
-                    </div>
-                  </div>
+                {/* VERTICAL DIVIDER */}
+                <div style={cardStyles.verticalDivider} />
 
-                  <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px solid #eadfce' }}>
-                    <div className="flex items-center justify-between mb-2">
-                      <p style={{ fontSize: '9px', letterSpacing: '2px', textTransform: 'uppercase', color: '#8a7a63', fontWeight: 700 }}>Visit Progress</p>
-                      <p style={{ fontSize: '11px', color: '#8a6a3d', fontWeight: 700 }}>{stamps}/3 stamps</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {[1, 2, 3].map((i) => {
-                        const filled = i <= stamps;
-                        return (
-                          <div key={i} style={{ flex: 1, height: '38px', borderRadius: '10px', border: filled ? '1px solid #caa76a' : '1px solid #e6dccb', background: filled ? 'linear-gradient(135deg,#d8b97a,#c9a25f)' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', color: filled ? '#1a1a1a' : '#b8ab98', fontSize: '12px', fontWeight: 700 }}>
-                            {filled ? <FiCheck size={16} strokeWidth={2.8} /> : i}
+                {/* VISIT PROGRESS - CENTER */}
+                <div style={cardStyles.centerSection}>
+                  <div style={cardStyles.visitsHeader}>
+                    <span style={cardStyles.visitsLabel}>VISITS</span>
+                    <span style={cardStyles.visitsProgress}>{stamps} / 3</span>
+                  </div>
+                  <div style={cardStyles.circlesContainer}>
+                    {[1, 2, 3].map((i) => {
+                      const completed = i <= stamps;
+                      return (
+                        <div key={i} style={cardStyles.circleWrapper}>
+                          <div style={{ ...cardStyles.progressCircle, ...(completed ? cardStyles.circleCompleted : cardStyles.circleEmpty) }}>
+                            {completed ? (
+                              <FiCheck style={cardStyles.checkmark} />
+                            ) : (
+                              <span style={cardStyles.circleNumber}>{i}</span>
+                            )}
                           </div>
-                        );
-                      })}
-                      <div style={{ width: '1px', height: '28px', background: '#e6dccb', margin: '0 2px' }} />
-                      <div style={{ flex: 1, height: '38px', borderRadius: '10px', border: freeRewards > 0 ? '1px solid #caa76a' : '1px dashed #d8c7a8', background: freeRewards > 0 ? 'linear-gradient(135deg,#d8b97a,#c9a25f)' : '#fffaf2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: freeRewards > 0 ? '#1a1a1a' : '#b08a57', fontSize: '11px', fontWeight: 700 }}>
-                        <FiGift size={15} />
-                      </div>
+                          <span style={cardStyles.circleLabel}>Visit {i}</span>
+                        </div>
+                      );
+                    })}
+                    <div style={cardStyles.circleConnector} />
+                    <div style={cardStyles.circleConnector} />
+                  </div>
+                </div>
+
+                {/* FREE REWARD SECTION - RIGHT */}
+                <div style={cardStyles.rewardSection}>
+                  <svg style={cardStyles.giftBox} viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="15" y="35" width="70" height="55" rx="4" fill="#D4A017" />
+                    <rect x="15" y="35" width="70" height="12" rx="4" fill="#F5C542" />
+                    <rect x="45" y="20" width="10" height="30" fill="#F5C542" rx="2" />
+                    <path d="M15 47h70" stroke="#F5C542" strokeWidth="2" />
+                    <path d="M50 35v20" stroke="#F5C542" strokeWidth="2" />
+                    <ellipse cx="50" cy="20" rx="18" ry="8" fill="#D4A017" />
+                    <ellipse cx="50" cy="20" rx="14" ry="5" fill="#F5C542" />
+                    <path d="M50 12 Q55 8 50 12 Q45 8 50 12" stroke="#B8860B" strokeWidth="2" fill="none" />
+                  </svg>
+                  <div style={cardStyles.rewardBanner}>
+                    <div style={cardStyles.rewardText}>{rewardMessage}</div>
+                    <div style={cardStyles.rewardSubtext}>
+                      {isRewardReady ? (
+                        <span style={cardStyles.freeHighlight}>Your FREE reward is ready!</span>
+                      ) : (
+                        <>until your <span style={cardStyles.freeHighlight}>FREE</span> reward!</>
+                      )}
                     </div>
-                    <div className="flex justify-between mt-1.5 px-1">
-                      <span style={{ fontSize: '9px', color: '#8a7a63' }}>Visit 1</span>
-                      <span style={{ fontSize: '9px', color: '#8a7a63' }}>Visit 2</span>
-                      <span style={{ fontSize: '9px', color: '#8a7a63' }}>Visit 3</span>
-                      <span style={{ fontSize: '9px', color: '#a06a1f', fontWeight: 700, marginLeft: '8px' }}>4th FREE</span>
-                    </div>
-                    <p style={{ marginTop: '12px', textAlign: 'center', fontSize: '12px', color: '#5c5143' }}>
-                      {freeRewards > 0
-                        ? <span style={{ color: '#8a5a12', fontWeight: 700 }}>Your next service is FREE. Show this card to redeem.</span>
-                        : <><span style={{ color: '#8a5a12', fontWeight: 700 }}>{stampsToGo}</span> more visit{stampsToGo === 1 ? '' : 's'} until your free service</>}
-                    </p>
                   </div>
                 </div>
               </div>
 
-              <div className="flex gap-3 mt-4 max-w-[390px] mx-auto">
-                <button onClick={handleDownload} className="btn-primary flex-1 py-2.5 text-[0.72rem] flex items-center justify-center gap-2"><FiDownload size={14} /> Save Card</button>
-                <button onClick={handleRefresh} disabled={refreshing} className="btn-secondary flex-1 py-2.5 text-[0.72rem] flex items-center justify-center gap-2 disabled:opacity-60">
-                  <FiRefreshCw size={14} className={refreshing ? 'animate-spin' : ''} /> Refresh
-                </button>
+              {/* BLACK PROMOTIONAL BANNER */}
+              <div style={cardStyles.blackBanner}>
+                <FiAward style={cardStyles.crownIcon} />
+                <span style={cardStyles.bannerText}>
+                  VISIT 3 TIMES. YOUR 4TH VISIT IS <span style={cardStyles.freeHighlightBanner}>FREE!</span>
+                </span>
               </div>
-              <p className="text-center text-[0.68rem] text-gray-400 mt-3">Show this QR at the studio when you visit. Save the card image for easy access.</p>
+
+              {/* GOLD FOOTER */}
+              <div style={cardStyles.goldFooter}>
+                <div style={cardStyles.footerSection}>
+                  <FiStar style={cardStyles.footerIcon} />
+                  <span style={cardStyles.footerTitle}>Beauty Services</span>
+                </div>
+                <div style={cardStyles.footerDivider} />
+                <div style={cardStyles.footerSection}>
+                  <FiDiamond style={cardStyles.footerIcon} />
+                  <span style={cardStyles.footerTitle}>Premium Care</span>
+                </div>
+                <div style={cardStyles.footerDivider} />
+                <div style={cardStyles.footerSection}>
+                  <FiHeart style={cardStyles.footerIcon} />
+                  <span style={cardStyles.footerTitle}>Customer Loyalty</span>
+                </div>
+                <div style={cardStyles.thankYouArea}>
+                  <div style={cardStyles.thankYouCurve} />
+                  <div style={{ textAlign: 'center' }}>
+                    <span style={cardStyles.thankYouText}>Thank you for choosing us!</span>
+                    <div style={cardStyles.thankYouUnderline} />
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {/* Summary */}
+            {/* ACTION BUTTONS */}
+            <div style={cardStyles.actionButtons}>
+              <button onClick={handleDownload} disabled={saving} style={cardStyles.saveButton}>
+                <FiDownload size={16} /> {saving ? 'Saving...' : 'SAVE CARD'}
+              </button>
+              <button onClick={handleRefresh} disabled={refreshing} style={cardStyles.refreshButton}>
+                <FiRefreshCw size={16} className={refreshing ? 'animate-spin' : ''} /> REFRESH
+              </button>
+            </div>
+
+            {/* SUMMARY CARDS */}
             <div className="grid grid-cols-3 gap-3">
               <div className="glass-card rounded-xl p-4 text-center">
                 <p className="font-cormorant font-bold text-2xl text-black">{visitCount}</p>
@@ -201,7 +760,7 @@ const MyRewards = () => {
               </div>
             </div>
 
-            {/* How it works */}
+            {/* HOW IT WORKS */}
             <div className="glass-card rounded-xl p-5">
               <h2 className="font-cormorant font-semibold text-xl text-black mb-3">How it works</h2>
               <div className="space-y-3">
@@ -221,17 +780,17 @@ const MyRewards = () => {
               </div>
             </div>
 
-            {/* Visit history */}
+            {/* VISIT HISTORY */}
             <div className="glass-card rounded-xl overflow-hidden">
               <div className="px-5 py-4 border-b border-black/5 flex items-center gap-2">
                 <FiCalendar size={16} className="text-gold" />
                 <h2 className="font-cormorant font-semibold text-xl text-black">Visit History</h2>
               </div>
-              {visits.length === 0 ? (
+              {profile?.recentVisits?.length === 0 ? (
                 <p className="px-5 py-8 text-center text-sm text-gray-400">No visits yet. Your visits will appear here after your first scan.</p>
               ) : (
                 <div className="divide-y divide-black/5">
-                  {visits.map((v) => (
+                  {profile.recentVisits.map((v) => (
                     <div key={v._id} className="px-5 py-3 flex items-center justify-between gap-3">
                       <div>
                         <p className="text-sm font-medium text-black">{v.service}</p>
