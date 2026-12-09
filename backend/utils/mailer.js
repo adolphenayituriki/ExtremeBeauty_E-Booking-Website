@@ -9,6 +9,22 @@ function getFromAddress() {
 }
 
 async function sendViaBrevoApi({ to, subject, html, text, from }) {
+  if (!to || !String(to).trim()) {
+    throw new Error('Brevo: recipient email (to) is required');
+  }
+  if (!from || !String(from).trim()) {
+    throw new Error('Brevo: sender email (from) is required');
+  }
+  if (!subject || !String(subject).trim()) {
+    throw new Error('Brevo: subject is required');
+  }
+  if ((!html || !String(html).trim()) && (!text || !String(text).trim())) {
+    throw new Error('Brevo: htmlContent or textContent is required');
+  }
+  if (!process.env.BREVO_API_KEY) {
+    throw new Error('Brevo: BREVO_API_KEY environment variable is not set');
+  }
+
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: {
@@ -31,7 +47,8 @@ async function sendViaBrevoApi({ to, subject, html, text, from }) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.message || `Brevo API error ${res.status}`);
+    const msg = data.message || data.error || `Brevo API error ${res.status}`;
+    throw new Error(`Brevo: ${msg}`);
   }
   return { delivered: true };
 }

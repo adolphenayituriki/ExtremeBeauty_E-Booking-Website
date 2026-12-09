@@ -51,6 +51,7 @@ const trackByPhone = async (req, res) => {
 
 const createBooking = async (req, res) => {
   try {
+    const emailErrors = {};
     const { trackingPin, ...rest } = req.body;
     const booking = new Booking(rest);
     booking.bookingRef = 'EB-' + require('crypto').randomBytes(3).toString('hex').toUpperCase();
@@ -74,6 +75,7 @@ const createBooking = async (req, res) => {
         await sendBookingConfirmation(saved.email, notify);
       } catch (e) {
         console.log(`[Booking] Confirmation email error: ${e.message}`);
+        emailErrors.confirmation = e.message;
       }
     }
     try {
@@ -88,8 +90,9 @@ const createBooking = async (req, res) => {
       });
     } catch (e) {
       console.log(`[Booking] Admin notification error: ${e.message}`);
+      emailErrors.admin = e.message;
     }
-    res.status(201).json({ success: true, data: safe });
+    res.status(201).json({ success: true, data: safe, emailErrors });
   } catch (error) {
     res.status(400).json({ success: false, message: error.message });
   }
