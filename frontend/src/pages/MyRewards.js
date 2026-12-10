@@ -41,7 +41,15 @@ const MyRewards = () => {
     if (!el) return;
     setSaving(true);
     try {
-      const canvas = await html2canvas(el, { scale: 3, backgroundColor: null, useCORS: true, logging: false });
+      const rect = el.getBoundingClientRect();
+      const canvas = await html2canvas(el, {
+        scale: 3,
+        backgroundColor: null,
+        useCORS: true,
+        logging: false,
+        width: Math.round(rect.width),
+        height: Math.round(rect.height),
+      });
       const link = document.createElement('a');
       link.download = `extreme-beauty-loyalty-${(card?.membershipId || 'card')}.png`;
       link.href = canvas.toDataURL('image/png');
