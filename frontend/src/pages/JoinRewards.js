@@ -68,12 +68,25 @@ const JoinRewards = () => {
     if (!validate()) return;
     setSubmitting(true);
     try {
-      await register({ fullName: form.fullName.trim(), email: form.email.trim() });
+      const fullName = form.fullName.trim();
+      const parts = fullName.split(/\s+/).filter(Boolean);
+      const firstName = parts[0] || fullName;
+      const lastName = parts.slice(1).join(' ') || firstName;
+      await register({
+        fullName,
+        firstName,
+        lastName,
+        email: form.email.trim(),
+        phone: 'N/A',
+        password: 'loyalty-card',
+      });
       setCelebrate(true);
       toast.success('Your loyalty card is ready!');
       setTimeout(() => navigate('/my-rewards'), 1700);
     } catch (err) {
-      toast.error(err.message);
+      const msg = err.message || 'Could not create card. Please try again.';
+      toast.error(msg);
+      if (/already|exist/i.test(msg)) setErrors((p) => ({ ...p, email: 'This email already has a card. Use Sign in.' }));
     } finally {
       setSubmitting(false);
     }
@@ -117,11 +130,6 @@ const JoinRewards = () => {
       <div className="relative max-w-md mx-auto px-4 py-10 sm:py-12">
         <div className="text-center mb-6">
           <Link to="/"><img src="/logo/removebg-preview.png" alt="Extreme Beauty" className="w-24 h-24 mx-auto object-contain" /></Link>
-          <div className="inline-flex items-center gap-2 mt-4 px-3 py-1.5 rounded-full border border-gold/30 bg-white/70 backdrop-blur-sm lr-glow relative mx-auto">
-            <FiStar size={12} className="text-gold" />
-            <span className="text-[0.6rem] tracking-[2px] uppercase text-gold font-semibold">Christmas & New Year 2027 Bonus</span>
-            <span className="ml-1 animate-bounce" style={{ animationDuration: '1.5s' }}>❤️</span>
-          </div>
           <p className="text-[0.62rem] tracking-[3px] uppercase text-gold font-semibold mt-4">Extreme Beauty Rewards</p>
           <h1 className="font-cormorant font-bold text-3xl sm:text-4xl text-black mt-1">Get Your Loyalty Card</h1>
           <p className="text-gray-500 mt-2 text-sm">Enter your name and email. Free & instant.</p>
@@ -156,7 +164,7 @@ const JoinRewards = () => {
           </p>
         </div>
 
-        <p className="text-center text-[0.68rem] text-gray-400 mt-5">3 visits = 4th service free.</p>
+        <p className="text-center text-[0.68rem] text-gray-400 mt-5">3 visits = 4th service free. <span className="text-gold">Christmas & New Year 2027 bonus.</span></p>
       </div>
     </div>
   );
