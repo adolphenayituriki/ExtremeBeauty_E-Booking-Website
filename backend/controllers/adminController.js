@@ -16,11 +16,16 @@ const registerAdmin = async (req, res) => {
     if (!name || !email || !password) {
       return res.status(400).json({ success: false, message: 'Name, email and password are required' });
     }
+    // Public sign-up is only for the very first account (fresh install), which becomes the owner.
+    // After that, the owner adds staff from the dashboard (Team page -> POST /api/admin/admins).
+    if (await Admin.estimatedDocumentCount() > 0) {
+      return res.status(403).json({ success: false, message: 'Admin accounts are created by the studio owner in the dashboard (Team).' });
+    }
     const existing = await Admin.findOne({ email });
     if (existing) {
       return res.status(400).json({ success: false, message: 'An admin with this email already exists' });
     }
-    const admin = await Admin.create({ name, email, password });
+    const admin = await Admin.create({ name, email, password, role: 'superadmin' });
     const token = generateToken(admin._id);
     res.status(201).json({
       success: true,

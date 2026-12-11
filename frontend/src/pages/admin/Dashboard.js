@@ -4,16 +4,18 @@ import { toast } from 'react-toastify';
 import {
   FiCalendar, FiClock, FiCheckCircle, FiXCircle, FiInbox, FiLayers, FiArrowRight,
   FiUser, FiMail, FiPhone, FiX, FiMessageSquare, FiTrash2, FiChevronRight, FiLoader,
-  FiSend, FiCheck,
+  FiSend, FiCheck, FiCamera, FiAward, FiGift, FiUsers, FiRefreshCw, FiPlus,
 } from 'react-icons/fi';
 import { adminFetch } from '../../utils/adminApi';
+import { adminLoyaltyApi } from '../../utils/loyaltyApi';
+import { StatCard, Panel, Spinner, btn, timeAgo } from './adminUi';
 
 const statusConfig = {
-  pending: { label: 'Pending', color: 'bg-amber-100 text-amber-700' },
-  approved: { label: 'Approved', color: 'bg-emerald-100 text-emerald-700' },
-  confirmed: { label: 'Confirmed', color: 'bg-emerald-100 text-emerald-700' },
-  cancelled: { label: 'Cancelled', color: 'bg-red-100 text-red-700' },
-  completed: { label: 'Completed', color: 'bg-indigo-100 text-indigo-700' },
+  pending: { label: 'Pending', color: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200' },
+  approved: { label: 'Approved', color: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' },
+  confirmed: { label: 'Confirmed', color: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' },
+  cancelled: { label: 'Cancelled', color: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200' },
+  completed: { label: 'Completed', color: 'bg-sky-50 text-sky-700 ring-1 ring-sky-200' },
 };
 
 const statusOrder = ['pending', 'approved', 'confirmed', 'cancelled', 'completed'];
@@ -33,12 +35,14 @@ const Dashboard = () => {
   const [replySubject, setReplySubject] = useState('');
   const [replyMessage, setReplyMessage] = useState('');
   const [sendingContactReply, setSendingContactReply] = useState(false);
+  const [loyalty, setLoyalty] = useState(null);
 
   const loadStats = useCallback(async () => {
     setLoading(true);
+    adminLoyaltyApi.getDashboard().then((d) => setLoyalty(d?.stats || null)).catch(() => setLoyalty(null));
     try {
       const data = await adminFetch('/api/stats');
-      setStats(data);
+      setStats({ ...data, upcomingBookings: data.upcomingBookings || [] });
     } catch (error) {
       setStats(null);
       toast.error(error.message);
@@ -58,7 +62,8 @@ const Dashboard = () => {
         method: 'PUT',
         body: JSON.stringify({ status }),
       });
-      setStats((prev) => ({ ...prev, recentBookings: prev.recentBookings.map((b) => (b._id === id ? updated : b)) }));
+      const swap = (list) => list.map((b) => (b._id === id ? updated : b));
+      setStats((prev) => ({ ...prev, recentBookings: swap(prev.recentBookings), upcomingBookings: swap(prev.upcomingBookings) }));
       toast.success(`Status updated to ${status}`);
     } catch (error) {
       toast.error(error.message);
@@ -75,6 +80,7 @@ const Dashboard = () => {
       setStats((prev) => ({
         ...prev,
         recentBookings: prev.recentBookings.filter((b) => b._id !== id),
+        upcomingBookings: prev.upcomingBookings.filter((b) => b._id !== id),
         totals: { ...prev.totals, bookings: prev.totals.bookings - 1 },
       }));
       setSelectedBooking(null);
@@ -129,27 +135,11 @@ const Dashboard = () => {
     }
   };
 
-  const activeBooking = selectedBooking ? stats.recentBookings.find((b) => b._id === selectedBooking) : null;
+  const activeBooking = selectedBooking ? [...stats.recentBookings, ...stats.upcomingBookings].find((b) => b._id === selectedBooking) : null;
   const activeContact = selectedContact ? stats.recentContacts.find((c) => c._id === selectedContact) : null;
 
-  const statCards = stats
-    ? [
-        { label: 'Total Bookings', value: stats.totals.bookings, icon: <FiCalendar size={16} />, to: '/admin/bookings' },
-        { label: 'Pending / Approved', value: stats.totals.pending + stats.totals.confirmed, icon: <FiClock size={16} />, to: '/admin/bookings' },
-        { label: 'Completed', value: stats.totals.completed, icon: <FiCheckCircle size={16} />, to: '/admin/bookings' },
-        { label: 'Cancelled', value: stats.totals.cancelled, icon: <FiXCircle size={16} />, to: '/admin/bookings' },
-        { label: 'Messages', value: stats.totals.contacts, icon: <FiInbox size={16} />, to: '/admin/contacts' },
-        { label: 'Services', value: stats.totals.services, icon: <FiLayers size={16} />, to: '/admin/services' },
-      ]
-    : [];
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-32">
-        <div className="w-8 h-8 border-2 border-gray-300 border-t-gold rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (loading && !stats) return <Spinner className="py-32" />;
 
   if (!stats) {
     return (
@@ -170,113 +160,162 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6">
-      {/* Stat cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
-        {statCards.map((card) => (
-          <Link
-            key={card.label}
-            to={card.to}
-            className="group relative glass-card rounded-xl p-3 overflow-hidden hover:-translate-y-0.5 transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]"
-          >
-            <span className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-gold/0 via-gold/40 to-gold/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-            <div className="flex items-center justify-between mb-2">
-              <div className="w-6 h-6 rounded-md bg-white/60 shadow-[inset_0_1px_0_rgba(0,0,0,0.03)] border border-black/5 text-black flex items-center justify-center group-hover:bg-gold group-hover:text-black transition-all duration-300">
-                {card.icon}
+      {/* Greeting + quick actions */}
+      <div className="rounded-3xl bg-gradient-to-br from-[#1f1406] via-[#2a1c09] to-[#3a2a0d] text-white p-5 sm:p-7 relative overflow-hidden">
+        <div className="absolute -right-16 -top-20 w-72 h-72 rounded-full bg-[radial-gradient(closest-side,rgba(242,207,99,0.25),transparent)] pointer-events-none" />
+        <div className="relative flex items-end justify-between gap-5 flex-wrap">
+          <div>
+            <p className="text-[0.65rem] tracking-[3px] uppercase text-[#f2cf63] font-semibold m-0">{new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+            <h1 className="font-cormorant font-bold text-3xl sm:text-4xl text-white leading-tight mt-1 mb-0">Studio dashboard</h1>
+            <p className="text-white/70 text-sm mt-1.5 mb-0">
+              {stats.totals.today > 0 ? `${stats.totals.today} appointment${stats.totals.today === 1 ? '' : 's'} today` : 'No appointments today'}
+              {' \u00B7 '}{stats.totals.pending} pending approval{stats.totals.unreplied > 0 ? ` \u00B7 ${stats.totals.unreplied} message${stats.totals.unreplied === 1 ? '' : 's'} to answer` : ''}
+            </p>
+          </div>
+          <div className="flex gap-2 flex-wrap">
+            <Link to="/admin/loyalty/scan" className={`${btn.gold} py-2.5`}><FiCamera size={15} /> Scan card</Link>
+            <Link to="/admin/bookings" className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white border border-white/20 hover:bg-white/10 transition-colors"><FiCalendar size={15} /> Bookings</Link>
+            <Link to="/admin/services" className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white border border-white/20 hover:bg-white/10 transition-colors"><FiPlus size={15} /> Services</Link>
+            <button onClick={loadStats} aria-label="Refresh" className="inline-flex items-center justify-center w-10 rounded-xl text-white border border-white/20 hover:bg-white/10 bg-transparent cursor-pointer"><FiRefreshCw size={15} className={loading ? 'animate-spin' : ''} /></button>
+          </div>
+        </div>
+      </div>
+
+      {/* Key numbers */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <StatCard as={Link} to="/admin/bookings" icon={<FiClock size={17} />} label="Pending" value={stats.totals.pending} hint="Waiting for your approval" accent={stats.totals.pending > 0} />
+        <StatCard as={Link} to="/admin/bookings" icon={<FiCalendar size={17} />} label="Bookings" value={stats.totals.bookings.toLocaleString()} hint={`${stats.totals.confirmed} approved \u00B7 ${stats.totals.completed} completed`} />
+        <StatCard as={Link} to="/admin/contacts" icon={<FiInbox size={17} />} label="Messages" value={stats.totals.contacts.toLocaleString()} hint={stats.totals.unreplied > 0 ? `${stats.totals.unreplied} not answered yet` : 'All answered'} />
+        <StatCard as={Link} to="/admin/services" icon={<FiLayers size={17} />} label="Services" value={stats.totals.services} hint={`${stats.totals.cancelled} cancelled bookings`} />
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        {/* Upcoming appointments */}
+        <Panel
+          className="xl:col-span-2"
+          title="Upcoming appointments"
+          icon={<FiCalendar size={15} />}
+          action={<Link to="/admin/bookings" className="text-xs font-semibold text-[#a07a2a] hover:underline inline-flex items-center gap-1">All bookings <FiArrowRight size={12} /></Link>}
+        >
+          {stats.upcomingBookings.length === 0 ? (
+            <p className="px-5 py-10 text-center text-sm text-gray-400">No upcoming appointments.</p>
+          ) : (
+            <ul className="divide-y divide-black/[0.05] list-none m-0 p-0">
+              {stats.upcomingBookings.map((b) => {
+                const d = new Date(b.date);
+                const isToday = d.toDateString() === new Date().toDateString();
+                return (
+                  <li key={b._id}>
+                    <button onClick={() => setSelectedBooking(b._id)} className="w-full text-left px-5 py-3 flex items-center gap-4 bg-transparent border-none cursor-pointer hover:bg-[#fdf8ec] transition-colors">
+                      <div className={`w-14 shrink-0 rounded-xl text-center py-1.5 ${isToday ? 'bg-[#1f1406] text-[#f6d873]' : 'bg-[#fbf3dc] text-[#5a3d0a]'}`}>
+                        <p className="m-0 text-[0.6rem] uppercase tracking-[1.5px] font-semibold opacity-80">{isToday ? 'Today' : d.toLocaleDateString('en-US', { month: 'short' })}</p>
+                        <p className={`m-0 leading-none ${isToday ? 'font-bold text-[0.85rem] mt-0.5' : 'font-cormorant font-bold text-xl'}`}>{isToday ? b.time : d.getDate()}</p>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-black truncate m-0">{b.firstName} {b.lastName}</p>
+                        <p className="text-xs text-gray-500 truncate m-0 mt-0.5">{b.service}{!isToday && b.time ? ` \u00B7 ${b.time}` : ''}</p>
+                      </div>
+                      <span className={`px-2.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider rounded-full shrink-0 ${statusConfig[b.status]?.color || 'bg-gray-100 text-gray-600'}`}>{statusConfig[b.status]?.label || b.status}</span>
+                      <FiChevronRight size={16} className="text-gray-300 shrink-0 hidden sm:block" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Panel>
+
+        {/* Loyalty snapshot */}
+        <Panel title="Loyalty" icon={<FiAward size={15} />} action={<Link to="/admin/loyalty" className="text-xs font-semibold text-[#a07a2a] hover:underline inline-flex items-center gap-1">Open <FiArrowRight size={12} /></Link>}>
+          {!loyalty ? (
+            <p className="px-5 py-10 text-center text-sm text-gray-400">Loyalty data unavailable.</p>
+          ) : (
+            <div className="p-5 space-y-3">
+              <Link to="/admin/loyalty/members?filter=reward" className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#fbefb0] to-[#f1d98a] p-3.5 text-[#2a1a07] hover:brightness-[1.03]">
+                <span className="w-10 h-10 rounded-full bg-[#1f1406] text-[#f6d873] flex items-center justify-center shrink-0"><FiGift size={17} /></span>
+                <div className="flex-1">
+                  <p className="m-0 font-cormorant font-bold text-2xl leading-none">{loyalty.rewardsAvailable || 0}</p>
+                  <p className="m-0 text-xs font-semibold mt-1">Free services waiting</p>
+                </div>
+                <FiChevronRight className="shrink-0" />
+              </Link>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  [<FiUsers size={14} />, loyalty.totalMembers || 0, 'Members', `${loyalty.newMembersThisMonth || 0} new this month`],
+                  [<FiCheckCircle size={14} />, loyalty.visitsThisMonth || 0, 'Visits this month', `${loyalty.totalVisits || 0} in total`],
+                ].map(([icon, value, label, hint]) => (
+                  <div key={label} className="rounded-xl border border-black/[0.06] p-3">
+                    <span className="text-[#a07a2a]">{icon}</span>
+                    <p className="m-0 mt-1.5 font-cormorant font-bold text-2xl leading-none text-black">{value}</p>
+                    <p className="m-0 mt-1 text-[0.65rem] uppercase tracking-[1.2px] font-semibold text-gray-500">{label}</p>
+                    <p className="m-0 text-[0.68rem] text-gray-400">{hint}</p>
+                  </div>
+                ))}
               </div>
-              <span className="text-[0.52rem] text-gold/80 font-semibold leading-none">
-                {card.label === 'Messages' ? 'Inbox' : card.label === 'Services' ? 'Catalog' : 'Live'}
-              </span>
+              <Link to="/admin/loyalty/scan" className={`${btn.primary} w-full`}><FiCamera size={15} /> Scan a customer card</Link>
             </div>
-            <div className="flex items-baseline gap-1 mb-0.5">
-              <p className="font-cormorant font-bold leading-none text-[1.1rem] sm:text-[1.25rem] text-black tabular-nums">
-                {typeof card.value === 'number' ? card.value.toLocaleString() : card.value}
-              </p>
-              {card.delta && <span className="text-[0.52rem] font-medium text-gold leading-none">{card.delta}</span>}
-            </div>
-            <p className="text-[0.52rem] text-gray-500 uppercase tracking-[1.3px] font-medium leading-none">{card.label}</p>
-          </Link>
-        ))}
+          )}
+        </Panel>
       </div>
 
       {/* Recent bookings + messages */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Recent bookings */}
-        <div className="glass-card rounded-2xl overflow-hidden hover:border-gold/20 transition-colors duration-300">
-          <div className="px-4 py-3 border-b border-black/5 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-black text-gold flex items-center justify-center shrink-0"><FiCalendar size={15} /></span>
-              <div>
-                <h3 className="text-[0.98rem] font-cormorant font-semibold text-black leading-tight">Recent Bookings</h3>
-                <p className="text-[0.6rem] text-gray-400 uppercase tracking-[2px] leading-none mt-0.5">Overview</p>
-              </div>
-            </div>
-            <Link to="/admin/bookings" className="flex items-center gap-1 text-[0.7rem] text-gray-500 hover:text-black font-medium hover:text-gold transition-colors">View all <FiArrowRight size={12} /></Link>
-          </div>
+        <Panel title="Latest bookings" icon={<FiCalendar size={15} />} action={<Link to="/admin/bookings" className="text-xs font-semibold text-[#a07a2a] hover:underline inline-flex items-center gap-1">View all <FiArrowRight size={12} /></Link>}>
           {stats.recentBookings.length === 0 ? (
-            <p className="p-5 text-[0.8rem] text-gray-400">No bookings yet.</p>
+            <p className="px-5 py-10 text-center text-sm text-gray-400">No bookings yet.</p>
           ) : (
-            <div className="divide-y divide-black/5">
+            <ul className="divide-y divide-black/[0.05] list-none m-0 p-0">
               {stats.recentBookings.slice(0, 5).map((b) => (
-                <div key={b._id} onClick={() => setSelectedBooking(b._id)} className="px-4 py-2.5 flex items-center gap-3 cursor-pointer hover:bg-white/70 transition-colors duration-150">
-                  <div className="w-9 h-9 rounded-full bg-black text-white flex items-center justify-center text-[0.7rem] font-semibold shrink-0">
-                    {(b.firstName?.[0] || '') + (b.lastName?.[0] || '')}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[0.8rem] font-semibold text-black truncate leading-tight">{b.firstName} {b.lastName}</p>
-                    <p className="text-[0.66rem] text-gray-400 truncate mt-0.5">
-                      {b.service} <span className="text-gray-300">·</span> <span className="text-black/70 font-medium">{b.bookingRef || ''}</span>
-                    </p>
-                  </div>
-                  <div className="flex flex-col items-end gap-1 shrink-0">
-                    <span className="text-[0.58rem] text-gray-400 whitespace-nowrap">
-                      {new Date(b.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · {b.time}
-                    </span>
-                    <span className={`px-2.5 py-0.5 text-[0.58rem] font-semibold uppercase tracking-wider rounded-full ${statusConfig[b.status]?.color || 'bg-gray-100 text-gray-600'}`}>
-                      {statusConfig[b.status]?.label || b.status}
-                    </span>
-                  </div>
-                  <FiChevronRight size={15} className="text-gray-200 shrink-0" />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Recent messages */}
-        <div className="glass-card rounded-2xl overflow-hidden hover:border-gold/20 transition-colors duration-300">
-          <div className="px-4 py-3 border-b border-black/5 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-black text-gold flex items-center justify-center shrink-0"><FiInbox size={15} /></span>
-              <div>
-                <h3 className="text-[0.98rem] font-cormorant font-semibold text-black leading-tight">Recent Messages</h3>
-                <p className="text-[0.6rem] text-gray-400 uppercase tracking-[2px] leading-none mt-0.5">Inbox</p>
-              </div>
-            </div>
-            <Link to="/admin/contacts" className="flex items-center gap-1 text-[0.7rem] text-gray-500 hover:text-black font-medium hover:text-gold transition-colors">View all <FiArrowRight size={12} /></Link>
-          </div>
-          {stats.recentContacts.length === 0 ? (
-            <p className="p-5 text-[0.8rem] text-gray-400">No messages yet.</p>
-          ) : (
-            <div className="divide-y divide-black/5">
-              {stats.recentContacts.slice(0, 5).map((c) => (
-                <div key={c._id} onClick={() => setSelectedContact(c._id)} className="px-4 py-2.5 flex items-start gap-3 cursor-pointer hover:bg-white/70 transition-colors duration-150">
-                  <div className="w-9 h-9 rounded-full bg-black text-white flex items-center justify-center text-[0.7rem] font-semibold shrink-0">
-                    {(c.name?.[0] || '?').toUpperCase()}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-[0.8rem] font-medium text-black truncate">{c.name} {c.phone && <span className="text-gray-400 font-normal text-[0.66rem]">({c.phone})</span>}</p>
-                      <p className="text-[0.62rem] text-gray-400 shrink-0">{new Date(c.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
+                <li key={b._id}>
+                  <button onClick={() => setSelectedBooking(b._id)} className="w-full text-left px-5 py-3 flex items-center gap-3 bg-transparent border-none cursor-pointer hover:bg-[#fdf8ec] transition-colors">
+                    <div className="w-9 h-9 rounded-full bg-[#1f1406] text-[#f2cf63] flex items-center justify-center text-[0.7rem] font-semibold shrink-0">
+                      {((b.firstName?.[0] || '') + (b.lastName?.[0] || '')).toUpperCase()}
                     </div>
-                    <p className="text-[0.72rem] text-black font-semibold truncate mt-0.5">{c.subject}</p>
-                    <p className="text-[0.7rem] text-gray-500 truncate mt-0.5">{c.message}</p>
-                  </div>
-                  <FiChevronRight size={15} className="text-gray-200 shrink-0 mt-2" />
-                </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-black truncate m-0">{b.firstName} {b.lastName}</p>
+                      <p className="text-xs text-gray-500 truncate m-0 mt-0.5">{b.service}{b.bookingRef ? ` \u00B7 ${b.bookingRef}` : ''}</p>
+                    </div>
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <span className={`px-2.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider rounded-full ${statusConfig[b.status]?.color || 'bg-gray-100 text-gray-600'}`}>{statusConfig[b.status]?.label || b.status}</span>
+                      <span className="text-[0.68rem] text-gray-400 whitespace-nowrap">booked {timeAgo(b.createdAt)}</span>
+                    </div>
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
-        </div>
+        </Panel>
+
+        <Panel title="Latest messages" icon={<FiInbox size={15} />} action={<Link to="/admin/contacts" className="text-xs font-semibold text-[#a07a2a] hover:underline inline-flex items-center gap-1">View all <FiArrowRight size={12} /></Link>}>
+          {stats.recentContacts.length === 0 ? (
+            <p className="px-5 py-10 text-center text-sm text-gray-400">No messages yet.</p>
+          ) : (
+            <ul className="divide-y divide-black/[0.05] list-none m-0 p-0">
+              {stats.recentContacts.slice(0, 5).map((c) => (
+                <li key={c._id}>
+                  <button onClick={() => setSelectedContact(c._id)} className="w-full text-left px-5 py-3 flex items-start gap-3 bg-transparent border-none cursor-pointer hover:bg-[#fdf8ec] transition-colors">
+                    <div className="w-9 h-9 rounded-full bg-[#fbf3dc] text-[#8a6628] flex items-center justify-center text-[0.75rem] font-bold shrink-0">
+                      {(c.name?.[0] || '?').toUpperCase()}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-semibold text-black truncate m-0">{c.name}</p>
+                        <span className="text-[0.68rem] text-gray-400 shrink-0">{timeAgo(c.createdAt)}</span>
+                      </div>
+                      <p className="text-xs text-black/80 font-medium truncate m-0 mt-0.5">{c.subject}</p>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <p className="text-xs text-gray-500 truncate m-0 flex-1">{c.message}</p>
+                        {c.replied
+                          ? <span className="text-[0.58rem] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full shrink-0">Replied</span>
+                          : <span className="text-[0.58rem] font-semibold uppercase tracking-wider text-[#8a6628] bg-[#fbefb0] px-1.5 py-0.5 rounded-full shrink-0">New</span>}
+                      </div>
+                    </div>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
       </div>
 
       {/* Booking detail modal */}
@@ -284,7 +323,7 @@ const Dashboard = () => {
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setSelectedBooking(null)} />
           <div className="relative w-full sm:max-w-[440px] bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col animate-fade-in-up">
-            <div className="relative bg-gray-950 text-white px-4 py-3 shrink-0">
+            <div className="relative bg-gradient-to-br from-[#1f1406] to-[#3a2a0d] text-white px-4 py-3.5 shrink-0">
               <button onClick={() => setSelectedBooking(null)} className="absolute top-2.5 right-2.5 text-gray-400 hover:text-white bg-transparent border-none cursor-pointer z-10" aria-label="Close">
                 <FiX size={19} />
               </button>
@@ -352,7 +391,7 @@ const Dashboard = () => {
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setSelectedContact(null)} />
           <div className="relative w-full sm:max-w-[440px] bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col animate-fade-in-up">
-            <div className="relative bg-gray-950 text-white px-4 py-3 shrink-0">
+            <div className="relative bg-gradient-to-br from-[#1f1406] to-[#3a2a0d] text-white px-4 py-3.5 shrink-0">
               <button onClick={() => setSelectedContact(null)} className="absolute top-2.5 right-2.5 text-gray-400 hover:text-white bg-transparent border-none cursor-pointer z-10" aria-label="Close">
                 <FiX size={19} />
               </button>

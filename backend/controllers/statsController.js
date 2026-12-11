@@ -4,8 +4,14 @@ const Service = require('../models/Service');
 
 const getStats = async (req, res) => {
   try {
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const tomorrowStart = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
+    const OPEN = { $in: ['pending', 'approved', 'confirmed'] };
+
     const [totalBookings, pendingBookings, confirmedBookings, completedBookings, cancelledBookings,
-      totalContacts, totalServices, recentBookings, recentContacts] = await Promise.all([
+      totalContacts, totalServices, recentBookings, recentContacts,
+      bookingsToday, unrepliedContacts, upcomingBookings] = await Promise.all([
       Booking.countDocuments(),
       Booking.countDocuments({ status: 'pending' }),
       Booking.countDocuments({ status: { $in: ['approved', 'confirmed'] } }),
@@ -15,6 +21,10 @@ const getStats = async (req, res) => {
       Service.countDocuments(),
       Booking.find().sort({ createdAt: -1 }).limit(8),
       Contact.find().sort({ createdAt: -1 }).limit(6),
+      Booking.countDocuments({ date: { $gte: todayStart, $lt: tomorrowStart }, status: OPEN }),
+      Contact.countDocuments({ replied: { $ne: true } }),
+      // Next appointments by date (not by when they were booked)
+      Booking.find({ date: { $gte: todayStart }, status: OPEN }).sort({ date: 1, time: 1 }).limit(6),
     ]);
 
     res.json({
@@ -28,7 +38,10 @@ const getStats = async (req, res) => {
           cancelled: cancelledBookings,
           contacts: totalContacts,
           services: totalServices,
+          today: bookingsToday,
+          unreplied: unrepliedContacts,
         },
+        upcomingBookings,
         recentBookings,
         recentContacts,
       },

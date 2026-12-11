@@ -165,3 +165,28 @@
 .Toastify__toast-container {
   z-index: 9999 !important;
 }
+
+/* Admin panel: calm, solid cards (no floating glass / hover jump) to match the admin design.
+   Scoped to .admin-ui so the public website keeps its glass look. */
+.admin-ui .glass-card {
+  background: #fff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: none;
+}
+.admin-ui .glass-card:hover {
+  background: #fff;
+  transform: none;
+  border-color: rgba(217, 178, 74, 0.45);
+  box-shadow: 0 10px 30px rgba(120, 80, 10, 0.06);
+}
+.admin-ui .glass-input {
+  background: #fff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.admin-ui .glass-input:focus {
+  border-color: #d9b24a;
+  box-shadow: 0 0 0 3px rgba(241, 217, 138, 0.45);
+}

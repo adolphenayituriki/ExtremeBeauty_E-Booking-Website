@@ -1,4 +1,4 @@
-﻿import { adminFetch } from './adminApi';
+import { adminFetch } from './adminApi';
 import { API_URL } from './apiConfig';
 
 async function request(path, options = {}) {
@@ -38,5 +38,5 @@ export const adminLoyaltyApi = {
   updateMemberStatus: (id, status) => adminRequest(`/api/admin/loyalty/members/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) }),
   scanQR: (data) => adminRequest('/api/admin/loyalty/scan', { method: 'POST', body: JSON.stringify(data) }),
   confirmVisit: (data) => adminRequest('/api/admin/loyalty/visits', { method: 'POST', body: JSON.stringify(data) }),
-  redeemReward: (id) => adminRequest(`/api/admin/loyalty/members/${id}/redeem`, { method: 'POST' }),
+  redeemReward: (id, service) => adminRequest(`/api/admin/loyalty/members/${id}/redeem`, { method: 'POST', body: JSON.stringify({ service }) }),
 };

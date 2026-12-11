@@ -52,7 +52,10 @@ export async function fetchJson(path, options = {}) {
   }
 
   if (!response.ok) {
-    throw new Error(json.message || 'Request failed');
+    const error = new Error(json.message || 'Request failed');
+    error.status = response.status;
+    error.code = json.code;
+    throw error;
   }
 
   return json.data !== undefined ? json.data : json;

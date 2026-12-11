@@ -1,15 +1,16 @@
-﻿import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, Outlet, useNavigate, useLocation, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import {
   FiGrid, FiCalendar, FiInbox, FiLayers, FiFileText, FiLogOut, FiUsers,
   FiMenu, FiX, FiExternalLink, FiBell, FiCheckCircle, FiArrowRight, FiClock, FiLock, FiLoader,
-  FiAward, FiCamera,
+  FiAward, FiCamera, FiShield,
 } from 'react-icons/fi';
 import { useAuth } from '../../context/AdminAuthContext';
 import { adminFetch } from '../../utils/adminApi';
 import { SITE_URL } from '../../utils/apiConfig';
 import { SeoNoindex } from '../../utils/Seo';
+import { BrandMark, btn } from './adminUi';
 
 const SEEN_KEY = 'eb_admin_last_seen';
 
@@ -28,23 +29,30 @@ const fmtTime = (d) => {
   return date.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
 };
 
-const BASE_NAV = [
-  { to: '/admin', label: 'Dashboard', icon: <FiGrid size={17} />, end: true },
-  { to: '/admin/bookings', label: 'Bookings', icon: <FiCalendar size={17} /> },
-  { to: '/admin/contacts', label: 'Messages', icon: <FiInbox size={17} /> },
-  { to: '/admin/services', label: 'Services & Prices', icon: <FiLayers size={17} /> },
-  { to: '/admin/content', label: 'Site Content', icon: <FiFileText size={17} /> },
-  { to: '/admin/loyalty', label: 'Loyalty', icon: <FiAward size={17} />, end: true },
-  { to: '/admin/loyalty/members', label: 'Loyalty Members', icon: <FiUsers size={17} /> },
-  { to: '/admin/loyalty/scan', label: 'Scan Card', icon: <FiCamera size={17} /> },
+// Menu, grouped by what staff are doing. `badge` picks a live count (new bookings / new messages).
+const NAV_GROUPS = [
+  { title: 'Studio', items: [
+    { to: '/admin', label: 'Dashboard', icon: <FiGrid size={17} />, end: true },
+    { to: '/admin/bookings', label: 'Bookings', icon: <FiCalendar size={17} />, badge: 'booking' },
+    { to: '/admin/contacts', label: 'Messages', icon: <FiInbox size={17} />, badge: 'contact' },
+  ] },
+  { title: 'Loyalty', items: [
+    { to: '/admin/loyalty', label: 'Overview', icon: <FiAward size={17} />, end: true },
+    { to: '/admin/loyalty/members', label: 'Members', icon: <FiUsers size={17} /> },
+    { to: '/admin/loyalty/scan', label: 'Scan Card', icon: <FiCamera size={17} /> },
+  ] },
+  { title: 'Website', items: [
+    { to: '/admin/services', label: 'Services & Prices', icon: <FiLayers size={17} /> },
+    { to: '/admin/content', label: 'Site Content', icon: <FiFileText size={17} /> },
+  ] },
 ];
+const OWNER_GROUP = { title: 'Settings', items: [{ to: '/admin/admins', label: 'Team', icon: <FiShield size={17} /> }] };
 
 const AdminLayout = () => {
   const { admin, logout } = useAuth();
   const isOwner = admin?.role === 'superadmin';
-  const NAV = isOwner
-    ? [...BASE_NAV, { to: '/admin/admins', label: 'Team', icon: <FiUsers size={17} /> }]
-    : BASE_NAV;
+  const groups = isOwner ? [...NAV_GROUPS, OWNER_GROUP] : NAV_GROUPS;
+  const NAV = groups.flatMap((g) => g.items.map((item) => ({ ...item, group: g.title })));
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -59,7 +67,9 @@ const AdminLayout = () => {
   const [pwLoading, setPwLoading] = useState(false);
 
   const lastSeen = () => { const v = localStorage.getItem(SEEN_KEY); return v ? new Date(parseInt(v, 10)) : new Date(0); };
-  const unreadCount = notifs.filter((n) => new Date(n.createdAt) > lastSeen()).length;
+  const unread = notifs.filter((n) => new Date(n.createdAt) > lastSeen());
+  const unreadCount = unread.length;
+  const badgeCount = (kind) => unread.filter((n) => n.kind === kind).length;
 
   const loadNotifications = async () => {
     try { const data = await adminFetch('/api/admin/notifications'); setNotifs(data.recent || []); } catch { /* ignore */ }
@@ -95,79 +105,90 @@ const AdminLayout = () => {
 
   const openPw = () => { setShowPw(true); setPwStep(1); setPwCurrent(''); setPwOtp(''); setPwNew(''); };
   const current = NAV.find((n) => (n.end ? location.pathname === n.to : location.pathname.startsWith(n.to)));
-  const left = current?.to?.replace('/admin', '')?.replace('/', '');
-  const eyebrow = left ? `Admin · ${current.label}` : 'Admin Panel';
+  const onScanPage = location.pathname.startsWith('/admin/loyalty/scan');
+  const hour = new Date().getHours();
 
-  const linkClass = ({ isActive }) => `relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-[0.82rem] font-medium transition-all duration-200 ${isActive ? 'bg-white/10 text-white' : 'text-gray-300 hover:bg-white/5 hover:text-white border border-transparent'}`;
+  const linkClass = ({ isActive }) => `relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[0.85rem] font-medium transition-colors duration-200 ${isActive ? 'bg-[#f2cf63]/[0.12] text-[#f6d873]' : 'text-white/65 hover:bg-white/[0.06] hover:text-white'}`;
 
   return (
     <>
       <SeoNoindex />
-      <div className="min-h-screen bg-[#faf8f6] flex">
-      {sidebarOpen && <div className="fixed inset-0 bg-black/50 z-30 lg:hidden" onClick={() => setSidebarOpen(false)} />}
+      <div className="admin-ui min-h-screen bg-[#f6f3ed] flex">
+      {sidebarOpen && <div className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-30 lg:hidden" onClick={() => setSidebarOpen(false)} />}
 
-      <aside className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-[205px] bg-gray-950 text-white flex flex-col transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
-        <div className="px-6 pt-6 pb-6 border-b border-white/10 shrink-0">
-          <div className="flex items-center justify-between">
-            <Link to="/" className="flex items-center justify-center flex-1">
-              <div className="w-[140px] h-[46px] flex items-center justify-center overflow-hidden">
-                <img src="/logo/removebg-preview.png" alt="Extreme Beauty" className="w-full h-full object-contain scale-[4] brightness-0 invert transition-all duration-300 hover:scale-[4.2] mt-6" />
-              </div>
-            </Link>
-            <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-gray-400 hover:text-white bg-transparent border-none cursor-pointer shrink-0"><FiX size={20} /></button>
-          </div>
-          <p className="mt-3 text-[0.58rem] text-white uppercase tracking-[3px] pl-1 text-center">Admin Panel</p>
+      <aside className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-[250px] bg-gradient-to-b from-[#1a1208] via-[#120c05] to-[#0b0703] text-white flex flex-col border-r border-[#e2b23f]/10 transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+        <div className="px-5 pt-6 pb-5 shrink-0 flex items-center justify-between">
+          <Link to="/admin" onClick={() => setSidebarOpen(false)} className="no-underline"><BrandMark subtitle="Admin" /></Link>
+          <button onClick={() => setSidebarOpen(false)} aria-label="Close menu" className="lg:hidden w-9 h-9 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 bg-transparent border-none cursor-pointer"><FiX size={20} /></button>
         </div>
+        <div className="mx-5 h-px bg-gradient-to-r from-[#e2b23f]/40 via-[#e2b23f]/10 to-transparent shrink-0" />
 
-        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto pt-6 min-h-0">
-          {NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end} className={linkClass} onClick={() => setSidebarOpen(false)}>
-              {({ isActive }) => (
-                <>
-                  {isActive && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-r-full bg-gold" />}
-                  <span className={isActive ? 'text-white' : ''}>{item.icon}</span>
-                  <span className="flex-1">{item.label}</span>
-                </>
-              )}
-            </NavLink>
+        <nav className="flex-1 px-3 py-4 overflow-y-auto min-h-0 space-y-5" aria-label="Admin menu">
+          {groups.map((g) => (
+            <div key={g.title}>
+              <p className="px-3.5 mb-1.5 text-[0.6rem] uppercase tracking-[2.5px] text-white/35 font-semibold">{g.title}</p>
+              <div className="space-y-0.5">
+                {g.items.map((item) => {
+                  const count = item.badge ? badgeCount(item.badge) : 0;
+                  return (
+                    <NavLink key={item.to} to={item.to} end={item.end} className={linkClass} onClick={() => setSidebarOpen(false)}>
+                      {({ isActive }) => (
+                        <>
+                          {isActive && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-[#f2cf63]" />}
+                          <span className={isActive ? 'text-[#f2cf63]' : 'text-white/50'}>{item.icon}</span>
+                          <span className="flex-1">{item.label}</span>
+                          {count > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#f2cf63] text-[#1f1406] text-[0.65rem] font-bold flex items-center justify-center">{count > 99 ? '99+' : count}</span>}
+                        </>
+                      )}
+                    </NavLink>
+                  );
+                })}
+              </div>
+            </div>
           ))}
         </nav>
 
-        <div className="p-4 border-t border-white/10 shrink-0">
-          <div className="flex items-center gap-3 mb-3 px-2">
-            <div className="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-white font-semibold text-[0.78rem]">{(admin?.name || 'A').charAt(0).toUpperCase()}</div>
-            <div className="min-w-0">
-              <p className="text-[0.78rem] font-medium truncate">{admin?.name || 'Admin'}</p>
-              <p className="text-[0.6rem] text-gray-400 truncate">{admin?.role || 'Administrator'}</p>
+        <div className="p-3 shrink-0">
+          <div className="rounded-2xl bg-white/[0.05] border border-white/10 p-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-b from-[#f7dc7c] to-[#d9a73a] text-[#1f1406] flex items-center justify-center font-bold text-sm shrink-0">{(admin?.name || 'A').charAt(0).toUpperCase()}</div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold truncate m-0">{admin?.name || 'Admin'}</p>
+                <p className="text-[0.65rem] text-[#f2cf63]/80 m-0">{isOwner ? 'Owner' : 'Staff'}</p>
+              </div>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button onClick={openPw} className="flex items-center justify-center gap-1.5 py-2 rounded-lg text-[0.72rem] font-semibold text-white/80 hover:text-[#1f1406] hover:bg-[#f2cf63] border border-white/10 bg-transparent cursor-pointer transition-colors"><FiLock size={13} /> Password</button>
+              <button onClick={handleLogout} className="flex items-center justify-center gap-1.5 py-2 rounded-lg text-[0.72rem] font-semibold text-white/80 hover:text-white hover:bg-white/10 border border-white/10 bg-transparent cursor-pointer transition-colors"><FiLogOut size={13} /> Log out</button>
             </div>
           </div>
-          <button onClick={openPw} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[0.72rem] font-semibold uppercase tracking-[1.5px] border border-gold/25 text-gold hover:text-black hover:bg-gold cursor-pointer transition-all duration-200 bg-transparent mb-2"><FiLock size={14} /> Change Password</button>
-          <button onClick={handleLogout} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[0.72rem] font-semibold uppercase tracking-[1.5px] border border-white/10 text-gray-300 hover:text-white hover:border-white/30 hover:bg-white/10 cursor-pointer transition-all duration-200 bg-transparent"><FiLogOut size={14} /> Logout</button>
         </div>
       </aside>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-20 relative bg-gray-950 text-white border-b border-white/10">
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(184,149,106,0.14)_0%,transparent_55%)] pointer-events-none" />
-          </div>
-          <div className="relative z-10 flex items-center justify-between gap-4 px-5 lg:px-8 py-2.5">
+        <header className="sticky top-0 z-20 bg-[#f6f3ed]/85 backdrop-blur-md border-b border-black/[0.06]">
+          <div className="flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 h-16">
             <div className="flex items-center gap-3 min-w-0">
-              <button onClick={() => setSidebarOpen(true)} className="lg:hidden text-gray-300 hover:text-white bg-transparent border-none cursor-pointer shrink-0"><FiMenu size={22} /></button>
+              <button onClick={() => setSidebarOpen(true)} aria-label="Open menu" className="lg:hidden w-10 h-10 rounded-xl flex items-center justify-center text-[#1f1406] bg-white border border-black/10 cursor-pointer shrink-0"><FiMenu size={19} /></button>
               <div className="min-w-0">
-                <p className="text-[0.5rem] tracking-[3px] uppercase text-gold font-medium mb-0.5">{eyebrow}</p>
-                <h1 className="flex items-center gap-2 text-[1.05rem] font-cormorant font-semibold text-white leading-none">
-                  <span className="w-7 h-7 rounded-lg bg-white/[0.06] border border-white/10 flex items-center justify-center text-gold shrink-0">{current?.icon}</span>
-                  <span className="truncate">{current?.label || 'Admin'}</span>
-                </h1>
+                <p className="text-[0.62rem] tracking-[2.5px] uppercase text-[#a07a2a] font-semibold m-0 truncate">
+                  {current && current.to !== '/admin' ? `${current.group} \u203A ${current.label}` : `Good ${hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}`}
+                </p>
+                <p className="text-[0.95rem] font-semibold text-[#1f1406] m-0 truncate">
+                  {current && current.to !== '/admin' ? current.label : (admin?.name ? admin.name.split(' ')[0] : 'Welcome')}
+                </p>
               </div>
             </div>
-            <div className="flex items-center gap-2 md:gap-3">
+            <div className="flex items-center gap-2">
+              {!onScanPage && (
+                <Link to="/admin/loyalty/scan" className={`${btn.primary} px-3 sm:px-4 py-2`} title="Scan a loyalty card">
+                  <FiCamera size={15} /><span className="hidden sm:inline">Scan card</span>
+                </Link>
+              )}
               <div className="relative" ref={notifRef}>
-                <button onClick={() => setNotifOpen((o) => !o)} className="relative inline-flex items-center justify-center w-8 h-8 rounded-lg text-gray-300 hover:text-gold hover:bg-white/10 border border-white/15 bg-white/[0.06] cursor-pointer transition-all duration-300" aria-label="Notifications">
-                  <FiBell size={15} />
-                  {unreadCount > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-gold text-black text-[0.55rem] font-bold flex items-center justify-center">{unreadCount > 99 ? '99+' : unreadCount}</span>}
+                <button onClick={() => setNotifOpen((o) => !o)} className="relative inline-flex items-center justify-center w-10 h-10 rounded-xl text-[#1f1406] hover:bg-[#fbf3dc] border border-black/10 bg-white cursor-pointer transition-colors" aria-label="Notifications">
+                  <FiBell size={17} />
+                  {unreadCount > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#e2b23f] text-[#1f1406] text-[0.6rem] font-bold ring-2 ring-[#f6f3ed] flex items-center justify-center">{unreadCount > 99 ? '99+' : unreadCount}</span>}
                 </button>
                 {notifOpen && (
                   <div className="fixed md:absolute left-2 right-2 top-[4.25rem] md:left-auto md:right-0 md:top-11 z-50 w-auto md:w-[360px] max-h-[min(70vh,calc(100vh-5.5rem))] bg-white rounded-2xl shadow-2xl ring-1 ring-black/5 overflow-hidden text-black animate-fade-in-up flex flex-col">
@@ -205,20 +226,20 @@ const AdminLayout = () => {
                   </div>
                 )}
               </div>
-              <a href={`${SITE_URL}/`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[0.68rem] font-semibold uppercase tracking-[1.5px] text-white bg-white/[0.06] border border-white/15 backdrop-blur-sm hover:bg-gold hover:text-black hover:border-gold cursor-pointer transition-all duration-300 whitespace-nowrap"><FiExternalLink size={12} /> View Site</a>
+              <a href={`${SITE_URL}/`} target="_blank" rel="noreferrer" title="Open the website" className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-xl text-[#1f1406] hover:bg-[#fbf3dc] border border-black/10 bg-white transition-colors"><FiExternalLink size={16} /></a>
             </div>
           </div>
         </header>
 
-        <main className="flex-1 p-5 lg:p-7"><Outlet /></main>
+        <main className="flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7"><div className="max-w-[1400px] mx-auto"><Outlet /></div></main>
       </div>
 
       {showPw && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowPw(false)} />
           <div className="relative w-full sm:max-w-[400px] bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden animate-fade-in-up">
-            <div className="bg-gray-950 text-white px-5 py-3.5 flex items-center justify-between">
-              <div className="flex items-center gap-2.5"><span className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center"><FiLock size={15} /></span><h3 className="text-[1rem] font-cormorant font-semibold">Change Password</h3></div>
+            <div className="bg-gradient-to-br from-[#1f1406] to-[#3a2a0d] text-white px-5 py-4 flex items-center justify-between">
+              <div className="flex items-center gap-2.5"><span className="w-9 h-9 rounded-lg bg-[#f2cf63] text-[#1f1406] flex items-center justify-center"><FiLock size={16} /></span><h3 className="text-xl font-cormorant font-semibold text-white m-0">Change password</h3></div>
               <button onClick={() => setShowPw(false)} className="text-gray-400 hover:text-white bg-transparent border-none cursor-pointer" aria-label="Close"><FiX size={19} /></button>
             </div>
             <div className="px-5 py-4">
@@ -229,7 +250,7 @@ const AdminLayout = () => {
                     <label className="text-[0.6rem] uppercase tracking-[1.5px] text-gray-400 mb-1 block font-medium">Current Password</label>
                     <input type="password" value={pwCurrent} onChange={(e) => setPwCurrent(e.target.value)} placeholder="Enter current password" className="w-full px-3 py-2.5 glass-input border border-black/10 text-[0.82rem] text-black outline-none rounded-lg placeholder:text-gray-400 focus:border-gold/50" />
                   </div>
-                  <button onClick={requestPasswordOtp} disabled={pwLoading} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-black text-white text-[0.72rem] font-semibold uppercase tracking-[1.5px] hover:bg-gold cursor-pointer disabled:opacity-50 transition-all duration-300 border-none">
+                  <button onClick={requestPasswordOtp} disabled={pwLoading} className={`${btn.primary} w-full`}>
                     {pwLoading ? <><FiLoader size={14} className="animate-spin" /> Sending...</> : <>Send Verification Code <FiArrowRight size={13} /></>}
                   </button>
                 </div>
@@ -245,8 +266,8 @@ const AdminLayout = () => {
                     <input type="password" value={pwNew} onChange={(e) => setPwNew(e.target.value)} placeholder="Min. 6 characters" className="w-full px-3 py-2.5 glass-input border border-black/10 text-[0.82rem] text-black outline-none rounded-lg placeholder:text-gray-400 focus:border-gold/50" />
                   </div>
                   <div className="flex gap-2">
-                    <button onClick={() => setPwStep(1)} className="flex-1 py-2.5 rounded-lg border border-gray-200 bg-white text-[0.72rem] font-semibold uppercase tracking-[1px] text-gray-600 hover:text-black hover:border-black/30 cursor-pointer transition-all">Back</button>
-                    <button onClick={confirmPasswordChange} disabled={pwLoading} className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg bg-black text-white text-[0.72rem] font-semibold uppercase tracking-[1.5px] hover:bg-gold cursor-pointer disabled:opacity-50 transition-all duration-300 border-none">
+                    <button onClick={() => setPwStep(1)} className={`${btn.ghost} flex-1`}>Back</button>
+                    <button onClick={confirmPasswordChange} disabled={pwLoading} className={`${btn.primary} flex-1`}>
                       {pwLoading ? <><FiLoader size={14} className="animate-spin" /> Saving...</> : <>Change Password <FiCheckCircle size={13} /></>}
                     </button>
                   </div>

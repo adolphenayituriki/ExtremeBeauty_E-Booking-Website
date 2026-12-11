@@ -1,14 +1,18 @@
 ﻿import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { FiUsers, FiActivity, FiGift, FiArrowRight, FiCamera, FiCheckCircle } from 'react-icons/fi';
+import { FiUsers, FiActivity, FiGift, FiArrowRight, FiCamera, FiCheckCircle, FiAward, FiRefreshCw, FiUserPlus } from 'react-icons/fi';
 import { adminLoyaltyApi } from '../../utils/loyaltyApi';
+import { Avatar, StampProgress, StatCard, Spinner, PageHeader, Panel, RewardBadge, fullNameOf, timeAgo, fmtDate, btn } from './adminUi';
 
-const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const memberLink = (m) => `/admin/loyalty/members?member=${m._id}`;
+
+const Empty = ({ children }) => <p className="px-5 py-10 text-center text-sm text-gray-400">{children}</p>;
 
 const LoyaltyDashboard = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -18,105 +22,150 @@ const LoyaltyDashboard = () => {
       toast.error(e.message);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, []);
 
   useEffect(() => { load(); }, [load]);
 
-  if (loading) return <div className="flex items-center justify-center py-32"><div className="w-8 h-8 border-2 border-gray-300 border-t-gold rounded-full animate-spin" /></div>;
+  if (loading) return <Spinner className="py-32" />;
 
   const s = data?.stats || {};
   const members = data?.recentMembers || [];
   const visits = data?.recentVisits || [];
-
-  const cards = [
-    { label: 'Total Members', value: s.totalMembers || 0, icon: <FiUsers size={16} />, to: '/admin/loyalty/members' },
-    { label: 'Active Members', value: s.activeMembers || 0, icon: <FiCheckCircle size={16} />, to: '/admin/loyalty/members' },
-    { label: 'Visits Recorded', value: s.totalVisits || 0, icon: <FiActivity size={16} />, to: '/admin/loyalty/scan' },
-    { label: 'Free Rewards Ready', value: s.rewardsAvailable || 0, icon: <FiGift size={16} />, to: '/admin/loyalty/members' },
-  ];
+  const ready = data?.rewardReadyMembers || [];
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="font-cormorant font-bold text-2xl text-black">Loyalty Program</h1>
-          <p className="text-gray-500 mt-1 text-sm">Simple stamp card: 3 visits, 4th service free.</p>
-        </div>
-        <Link to="/admin/loyalty/scan" className="btn-primary px-5 py-2.5 text-[0.72rem] inline-flex items-center gap-2"><FiCamera size={15} /> Scan Customer Card</Link>
+      <PageHeader title="Overview" subtitle="3 paid visits earn the 4th service free.">
+        <button onClick={() => { setRefreshing(true); load(); }} className={btn.ghost} aria-label="Refresh">
+          <FiRefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />
+        </button>
+        <Link to="/admin/loyalty/members" className={btn.ghost}><FiUsers size={15} /> Members</Link>
+        <Link to="/admin/loyalty/scan" className={btn.primary}><FiCamera size={15} /> Scan card</Link>
+      </PageHeader>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <StatCard as={Link} to="/admin/loyalty/members" icon={<FiUsers size={17} />} label="Members" value={s.totalMembers || 0}
+          hint={`${s.newMembersThisMonth || 0} new this month${s.suspendedMembers ? ` · ${s.suspendedMembers} suspended` : ''}`} />
+        <StatCard as={Link} to="/admin/loyalty/scan" icon={<FiActivity size={17} />} label="Paid visits" value={s.totalVisits || 0}
+          hint={`${s.visitsThisMonth || 0} this month`} />
+        <StatCard as={Link} to="/admin/loyalty/members?filter=reward" accent icon={<FiGift size={17} />} label="Rewards ready" value={s.rewardsAvailable || 0}
+          hint="Free services waiting" />
+        <StatCard icon={<FiAward size={17} />} label="Rewards redeemed" value={s.rewardsRedeemed || 0} hint="Free services given" />
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        {cards.map((c) => (
-          <Link key={c.label} to={c.to} className="group glass-card rounded-xl p-4 hover:-translate-y-0.5 transition-all duration-300">
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-8 h-8 rounded-lg bg-black text-gold flex items-center justify-center">{c.icon}</div>
-              <FiArrowRight size={13} className="text-gray-300 group-hover:text-gold transition-colors" />
-            </div>
-            <p className="font-cormorant font-bold text-2xl text-black leading-none">{c.value}</p>
-            <p className="text-[0.6rem] text-gray-500 uppercase tracking-[1.5px] font-medium mt-1.5">{c.label}</p>
-          </Link>
-        ))}
-      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        {/* Rewards ready: the list staff act on */}
+        <div className="lg:col-span-2">
+          <Panel
+            title="Free service ready"
+            action={<Link to="/admin/loyalty/members?filter=reward" className="text-xs font-semibold text-[#a07a2a] hover:underline inline-flex items-center gap-1">All <FiArrowRight size={12} /></Link>}
+          >
+            {ready.length === 0 ? <Empty>No customer has a free service waiting.</Empty> : (
+              <ul className="divide-y divide-black/[0.05] list-none m-0 p-0">
+                {ready.map((m) => (
+                  <li key={m._id}>
+                    <Link to={memberLink(m)} className="px-5 py-3 flex items-center gap-3 hover:bg-[#fdf8ec] transition-colors">
+                      <Avatar member={m} size="sm" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-black truncate">{fullNameOf(m)}</p>
+                        <p className="text-xs text-gray-500 truncate">{m.membershipId} {'·'} last visit {timeAgo(m.lastVisitAt)}</p>
+                      </div>
+                      <RewardBadge count={m.freeRewards} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        </div>
 
-      <div className="glass-card rounded-xl p-5 border border-gold/15 bg-gold/[0.03]">
-        <h3 className="font-cormorant font-semibold text-lg text-black mb-2">How it works</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-          <div className="flex gap-3"><span className="w-6 h-6 rounded-full bg-gold/10 text-gold text-[0.65rem] font-bold flex items-center justify-center shrink-0">1</span><p className="text-gray-600"><span className="text-black font-medium">Customer creates a card</span> on the website and shows their QR code.</p></div>
-          <div className="flex gap-3"><span className="w-6 h-6 rounded-full bg-gold/10 text-gold text-[0.65rem] font-bold flex items-center justify-center shrink-0">2</span><p className="text-gray-600"><span className="text-black font-medium">You scan it</span> after a service and confirm the visit. +1 stamp.</p></div>
-          <div className="flex gap-3"><span className="w-6 h-6 rounded-full bg-gold/10 text-gold text-[0.65rem] font-bold flex items-center justify-center shrink-0">3</span><p className="text-gray-600"><span className="text-black font-medium">After 3 visits</span>, the 4th service is free. Redeem it from the member page.</p></div>
+        {/* Recent activity */}
+        <div className="lg:col-span-3">
+          <Panel
+            title="Recent activity"
+            action={<Link to="/admin/loyalty/scan" className="text-xs font-semibold text-[#a07a2a] hover:underline inline-flex items-center gap-1">Scan card <FiArrowRight size={12} /></Link>}
+          >
+            {visits.length === 0 ? <Empty>No visits recorded yet. Scan a customer's card after their service.</Empty> : (
+              <ul className="divide-y divide-black/[0.05] list-none m-0 p-0">
+                {visits.map((v) => {
+                  const redemption = v.kind === 'redemption';
+                  const content = (
+                    <>
+                      <span className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${redemption ? 'bg-[#1f1406] text-[#f6d873]' : v.rewardEarned ? 'bg-[#fbefb0] text-[#8a6628]' : 'bg-emerald-50 text-emerald-600'}`}>
+                        {redemption || v.rewardEarned ? <FiGift size={15} /> : <FiCheckCircle size={15} />}
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-black truncate">{v.member ? fullNameOf(v.member) : 'Deleted member'}</p>
+                        <p className="text-xs text-gray-500 truncate">
+                          {redemption ? 'Redeemed free service' : v.service}
+                          {v.recordedByName ? ` · by ${v.recordedByName}` : ''}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        {redemption
+                          ? <p className="text-[0.6rem] font-bold uppercase tracking-wider text-[#1f1406] bg-[#f6d873] px-2 py-0.5 rounded-full mb-1">Redeemed</p>
+                          : v.rewardEarned && <p className="text-[0.6rem] font-bold uppercase tracking-wider text-[#8a6628] bg-[#fbefb0] px-2 py-0.5 rounded-full mb-1">Reward earned</p>}
+                        <p className="text-[0.7rem] text-gray-400">{timeAgo(v.visitedAt)}</p>
+                      </div>
+                    </>
+                  );
+                  return (
+                    <li key={v._id}>
+                      {v.member
+                        ? <Link to={memberLink(v.member)} className="px-5 py-3 flex items-center gap-3 hover:bg-[#fdf8ec] transition-colors">{content}</Link>
+                        : <div className="px-5 py-3 flex items-center gap-3">{content}</div>}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Panel>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="glass-card rounded-2xl overflow-hidden">
-          <div className="px-4 py-3 border-b border-black/5 flex items-center justify-between">
-            <h3 className="text-[0.98rem] font-cormorant font-semibold text-black">Recent Members</h3>
-            <Link to="/admin/loyalty/members" className="text-[0.7rem] text-gray-500 hover:text-gold flex items-center gap-1">View all <FiArrowRight size={12} /></Link>
-          </div>
-          {members.length === 0 ? <p className="p-5 text-sm text-gray-400">No members yet.</p> : (
-            <div className="divide-y divide-black/5">
-              {members.map((m) => (
-                <Link key={m._id} to="/admin/loyalty/members" className="px-4 py-3 flex items-center gap-3 hover:bg-white/70 transition-colors">
-                  <div className="w-9 h-9 rounded-full bg-black text-white flex items-center justify-center text-[0.68rem] font-semibold shrink-0">{(m.firstName?.[0] || '') + (m.lastName?.[0] || '')}</div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[0.82rem] font-semibold text-black truncate">{m.firstName} {m.lastName}</p>
-                    <p className="text-[0.66rem] text-gray-400 truncate">{m.membershipId} · {m.phone}</p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <p className="text-[0.72rem] font-medium text-black">{m.stamps || 0}/3 stamps</p>
-                    <p className="text-[0.6rem] text-gray-400">{fmtDate(m.createdAt)}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="glass-card rounded-2xl overflow-hidden">
-          <div className="px-4 py-3 border-b border-black/5 flex items-center justify-between">
-            <h3 className="text-[0.98rem] font-cormorant font-semibold text-black">Recent Visits</h3>
-            <Link to="/admin/loyalty/scan" className="text-[0.7rem] text-gray-500 hover:text-gold flex items-center gap-1">Scan card <FiArrowRight size={12} /></Link>
-          </div>
-          {visits.length === 0 ? <p className="p-5 text-sm text-gray-400">No visits recorded yet.</p> : (
-            <div className="divide-y divide-black/5">
-              {visits.map((v) => (
-                <div key={v._id} className="px-4 py-3 flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-gold/10 text-gold flex items-center justify-center shrink-0"><FiCheckCircle size={15} /></div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[0.82rem] font-semibold text-black truncate">{v.member?.firstName} {v.member?.lastName}</p>
-                    <p className="text-[0.66rem] text-gray-400 truncate">{v.service}</p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    {v.rewardEarned && <p className="text-[0.58rem] font-semibold uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full mb-1">Free reward</p>}
-                    <p className="text-[0.6rem] text-gray-400">{fmtDate(v.visitedAt)}</p>
-                  </div>
+      {/* New members */}
+      <Panel
+        title="Newest members"
+        action={<Link to="/admin/loyalty/members" className="text-xs font-semibold text-[#a07a2a] hover:underline inline-flex items-center gap-1">View all <FiArrowRight size={12} /></Link>}
+      >
+        {members.length === 0 ? <Empty>No members yet. Customers join from the website's Rewards page.</Empty> : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 divide-black/[0.05]">
+            {members.map((m) => (
+              <Link key={m._id} to={memberLink(m)} className="px-5 py-4 flex items-center gap-3 hover:bg-[#fdf8ec] transition-colors">
+                <Avatar member={m} />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-black truncate">{fullNameOf(m)}</p>
+                  <p className="text-xs text-gray-500 truncate flex items-center gap-1"><FiUserPlus size={11} className="shrink-0" /> Joined {fmtDate(m.createdAt)}</p>
+                  <div className="mt-1.5"><StampProgress stamps={m.stamps || 0} freeRewards={m.freeRewards || 0} /></div>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </Panel>
+
+      {/* How it works */}
+      <section className="rounded-2xl border border-[#d9b24a]/30 bg-gradient-to-br from-[#fdf8ec] to-white p-5">
+        <h2 className="font-cormorant font-semibold text-xl text-black mb-3">How staff use it</h2>
+        <ol className="grid grid-cols-1 sm:grid-cols-3 gap-4 list-none m-0 p-0">
+          {[
+            ['Scan the card', 'After a paid service, open Scan card and point the camera at the customer’s QR code (or type their member ID).'],
+            ['Record the visit', 'Pick the service and confirm. That adds 1 stamp; the 3rd stamp earns a free service.'],
+            ['Redeem the free service', 'When they come for their free 4th service, scan again and press Redeem.'],
+          ].map(([title, text], i) => (
+            <li key={title} className="flex gap-3">
+              <span className="w-7 h-7 rounded-full bg-[#1f1406] text-[#f6d873] text-xs font-bold flex items-center justify-center shrink-0">{i + 1}</span>
+              <div>
+                <p className="text-sm font-semibold text-black">{title}</p>
+                <p className="text-sm text-gray-600 mt-0.5">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 };

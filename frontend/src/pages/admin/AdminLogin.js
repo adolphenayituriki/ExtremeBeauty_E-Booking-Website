@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { FiMail, FiArrowRight, FiArrowLeft, FiLoader, FiLock, FiEye, FiEyeOff, FiCheck } from 'react-icons/fi';
 import { useAuth } from '../../context/AdminAuthContext';
 import { SeoNoindex } from '../../utils/Seo';
+import { BrandMark } from './adminUi';
 
 const Field = ({
   icon, type, value, onChange, showToggle, onToggle, show,
@@ -33,7 +34,7 @@ const Field = ({
         type={type}
         value={value}
         onChange={onChange}
-        placeholder={placeholder}
+        aria-label={placeholder}
         autoComplete={autoComplete}
         onPaste={onPaste}
         onInput={onInput}
@@ -60,7 +61,8 @@ const AdminLogin = () => {
   const navigate = useNavigate();
 
   const [step, setStep] = useState('creds'); // 'creds' | 'otp'
-  const [email, setEmail] = useState('extremebeautyrw.com@gmail.com');
+  // Not pre-filled: the login page is public, so it should not reveal the owner's address.
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [code, setCode] = useState('');
@@ -111,10 +113,11 @@ const AdminLogin = () => {
   return (
     <>
       <SeoNoindex />
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center p-3 sm:p-4 relative overflow-hidden">
+      <div className="min-h-screen bg-gradient-to-b from-[#1a1208] to-[#0b0703] flex items-center justify-center p-3 sm:p-4 relative overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(184,149,106,0.12)_0%,transparent_60%)]" />
 
       <div className="relative z-10 w-full max-w-[380px] animate-fade-in-up">
+        <div className="flex justify-center mb-6"><BrandMark subtitle="Admin panel" /></div>
         <div className="relative">
           <div className="absolute -inset-[2px] rounded-[26px] bg-gradient-to-r from-gold/50 via-gold-light to-gold/50 opacity-70 blur-[1px] hidden sm:block" />
 
