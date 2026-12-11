@@ -47,11 +47,10 @@ const serviceSchema = new mongoose.Schema({
   timestamps: true,
 });
 
-serviceSchema.pre('save', function (next) {
+serviceSchema.pre('save', function () {
   if (this.price !== undefined && (this.priceFormatted === undefined || this.priceFormatted === '')) {
     this.priceFormatted = 'RWF ' + this.price.toLocaleString('en-US');
   }
-  next();
 });
 
 module.exports = mongoose.model('Service', serviceSchema);

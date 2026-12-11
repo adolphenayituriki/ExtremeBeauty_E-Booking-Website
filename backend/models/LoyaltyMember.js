@@ -33,21 +33,19 @@ const loyaltyMemberSchema = new mongoose.Schema({
   agreedToTermsAt: { type: Date },
 }, { timestamps: true });
 
-loyaltyMemberSchema.pre('save', async function (next) {
+loyaltyMemberSchema.pre('save', async function () {
   if (!this.membershipId) {
     const count = await this.constructor.countDocuments();
     this.membershipId = `EBR-${String(count + 1).padStart(4, '0')}`;
   }
   if (!this.qrToken) this.qrToken = crypto.randomBytes(16).toString('hex');
   if (!this.qrCode) this.qrCode = this.qrToken;
-  next();
 });
 
-loyaltyMemberSchema.pre('save', async function (next) {
-  if (!this.isModified('password') || !this.password) return next();
+loyaltyMemberSchema.pre('save', async function () {
+  if (!this.isModified('password') || !this.password) return;
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
-  next();
 });
 
 loyaltyMemberSchema.methods.matchPassword = async function (enteredPassword) {

@@ -118,7 +118,7 @@ const AdminLayout = () => {
 
       <aside className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-[250px] bg-gradient-to-b from-[#1a1208] via-[#120c05] to-[#0b0703] text-white flex flex-col border-r border-[#e2b23f]/10 transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
         <div className="px-5 pt-6 pb-5 shrink-0 flex items-center justify-between">
-          <Link to="/admin" onClick={() => setSidebarOpen(false)} className="no-underline"><BrandMark subtitle="Admin" /></Link>
+          <Link to="/admin" onClick={() => setSidebarOpen(false)} className="no-underline flex-1 flex justify-center"><BrandMark subtitle="Admin" width={168} /></Link>
           <button onClick={() => setSidebarOpen(false)} aria-label="Close menu" className="lg:hidden w-9 h-9 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 bg-transparent border-none cursor-pointer"><FiX size={20} /></button>
         </div>
         <div className="mx-5 h-px bg-gradient-to-r from-[#e2b23f]/40 via-[#e2b23f]/10 to-transparent shrink-0" />

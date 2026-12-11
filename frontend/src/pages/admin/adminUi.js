@@ -145,16 +145,31 @@ export const Panel = ({ title, icon, action, children, className = '' }) => (
   </section>
 );
 
-/** Brand mark used in the sidebar and login: crown badge + wordmark. */
-export const BrandMark = ({ subtitle = 'Admin' }) => (
-  <div className="flex items-center gap-3">
-    <span className="w-11 h-11 rounded-full bg-[#1f1406] border-2 border-[#e2b23f] flex items-center justify-center text-[#f2cf63] shadow-[0_4px_14px_rgba(226,178,63,0.25)] shrink-0">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 18zm0 2h18v1.5H3V20z" /></svg>
-    </span>
-    <div className="leading-none">
-      <p className="m-0 font-extrabold tracking-[0.06em] text-white text-[0.95rem]">EXTREME</p>
-      <p className="m-0 mt-0.5 font-extrabold tracking-[0.06em] text-[#e2b23f] text-[1.05rem]">BEAUTY</p>
-      {subtitle && <p className="m-0 mt-1 text-[0.55rem] uppercase tracking-[3px] text-white/50">{subtitle}</p>}
-    </div>
+/**
+ * The studio's real logo (/logo/removebg-preview.png, transparent 500x500 with the artwork at
+ * x 84-448, y 158-292). Shown as a background so only the artwork area is used, with no zoom hacks.
+ * tone="light" turns it white for dark backgrounds (sidebar, login).
+ */
+const LOGO_CROP = { x: 80, y: 154, w: 372, h: 142, src: 500 };
+export const BrandMark = ({ subtitle = 'Admin', tone = 'light', width = 170 }) => (
+  <div className="inline-flex flex-col items-center">
+    <div
+      role="img"
+      aria-label="Extreme Beauty Lashes & Brows"
+      style={{
+        width,
+        aspectRatio: `${LOGO_CROP.w} / ${LOGO_CROP.h}`,
+        backgroundImage: 'url(/logo/removebg-preview.png)',
+        backgroundRepeat: 'no-repeat',
+        backgroundSize: `${(LOGO_CROP.src / LOGO_CROP.w) * 100}%`,
+        backgroundPosition: `${(LOGO_CROP.x / (LOGO_CROP.src - LOGO_CROP.w)) * 100}% ${(LOGO_CROP.y / (LOGO_CROP.src - LOGO_CROP.h)) * 100}%`,
+        filter: tone === 'light' ? 'brightness(0) invert(1)' : 'none',
+      }}
+    />
+    {subtitle && (
+      <span className="mt-2 inline-flex items-center gap-2 text-[0.58rem] uppercase tracking-[3px] text-[#e2b23f] font-semibold">
+        <span className="w-4 h-px bg-[#e2b23f]/60" />{subtitle}<span className="w-4 h-px bg-[#e2b23f]/60" />
+      </span>
+    )}
   </div>
 );

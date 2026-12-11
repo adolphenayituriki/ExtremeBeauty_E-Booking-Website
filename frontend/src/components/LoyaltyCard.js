@@ -1,5 +1,5 @@
 import React, { forwardRef } from 'react';
-import { FaCrown, FaGem, FaHeart, FaUser, FaGift, FaCheck, FaGlobe } from 'react-icons/fa';
+import { FaGem, FaHeart, FaUser, FaGift, FaCheck, FaGlobe } from 'react-icons/fa';
 import { GiLotus } from 'react-icons/gi';
 
 /*
@@ -23,6 +23,7 @@ const SCRIPT = '"Great Vibes", "Brush Script MT", cursive';
 const SERIF = '"Cormorant Garamond", Georgia, serif';
 
 const abs = (style) => ({ position: 'absolute', ...style });
+const LOGO_RATIO = 144 / 374; // public/logo/logo-dark.png height ÷ width
 
 const LoyaltyCard = forwardRef(function LoyaltyCard(
   { fullName, membershipId, qrCodeUrl, stamps, stampsPerReward = 3, freeRewards = 0 },
@@ -68,20 +69,8 @@ const LoyaltyCard = forwardRef(function LoyaltyCard(
       </div>
 
       {/* ---------- Brand (top left) ---------- */}
-      <div style={abs({ left: u(5.5), top: u(4.2), display: 'flex', alignItems: 'center', gap: u(1.8) })}>
-        <div aria-hidden="true" style={{ width: u(8.4), height: u(8.4), borderRadius: '50%', background: INK, border: `${u(0.35)} solid #e2b23f`, boxShadow: '0 4px 10px rgba(0,0,0,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#f2cf63' }}>
-          <FaCrown style={{ width: u(4.4), height: u(4.4) }} />
-        </div>
-        <div style={{ lineHeight: 1 }}>
-          <p style={{ margin: 0, fontSize: u(3.9), fontWeight: 800, letterSpacing: '0.02em', color: INK }}>EXTREME</p>
-          <p style={{ margin: `${u(0.2)} 0 0`, fontSize: u(4.4), fontWeight: 800, letterSpacing: '0.02em', color: GOLD }}>BEAUTY</p>
-          <div style={{ marginTop: u(0.7), display: 'flex', alignItems: 'center', gap: u(0.8) }}>
-            <span aria-hidden="true" style={{ width: u(1.8), height: '1px', background: INK }} />
-            <span style={{ fontSize: u(1.15), fontWeight: 600, letterSpacing: '0.32em', color: INK }}>LASHES &amp; BROWS</span>
-            <span aria-hidden="true" style={{ width: u(1.8), height: '1px', background: INK }} />
-          </div>
-        </div>
-      </div>
+      {/* Studio logo (cropped PNG; background-image so html2canvas keeps its proportions) */}
+      <div role="img" aria-label="Extreme Beauty Lashes & Brows" style={abs({ left: u(4.5), top: u(5), width: u(31), height: u(31 * LOGO_RATIO), backgroundImage: 'url(/logo/logo-dark.png)', backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' })} />
 
       {/* Divider + tagline */}
       <div aria-hidden="true" style={abs({ left: u(38.5), top: u(5), width: '2px', height: u(13), background: GOLD_GRAD })} />
@@ -178,8 +167,7 @@ const LoyaltyCard = forwardRef(function LoyaltyCard(
       </div>
 
       {/* ---------- Black promise band ---------- */}
-      <div style={abs({ left: 0, top: u(51), width: u(80), height: u(7), background: 'linear-gradient(90deg, #0d0a05 0%, #1e1709 70%, #2b200b 100%)', borderTop: `${u(0.35)} solid #e2b23f`, borderRadius: `0 ${u(4)} 0 0`, display: 'flex', alignItems: 'center', gap: u(3), padding: `0 ${u(5.5)}` })}>
-        <FaCrown aria-hidden="true" style={{ width: u(4), height: u(4), color: '#f0c652', flexShrink: 0 }} />
+      <div style={abs({ left: 0, top: u(51), width: u(80), height: u(7), background: 'linear-gradient(90deg, #0d0a05 0%, #1e1709 70%, #2b200b 100%)', borderTop: `${u(0.35)} solid #e2b23f`, borderRadius: `0 ${u(4)} 0 0`, display: 'flex', alignItems: 'center', padding: `0 ${u(5.5)}` })}>
         <p style={{ margin: 0, fontSize: u(2.9), fontWeight: 900, fontStyle: 'italic', color: '#fff', whiteSpace: 'nowrap', letterSpacing: '0.01em' }}>
           VISIT 3 TIMES. YOUR 4TH VISIT IS <span style={{ color: '#f5c842', fontSize: u(3.5) }}>FREE!</span>
         </p>

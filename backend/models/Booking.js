@@ -74,7 +74,7 @@ const bookingSchema = new mongoose.Schema({
   timestamps: true,
 });
 
-bookingSchema.pre('save', async function (next) {
+bookingSchema.pre('save', async function () {
   if (!this.bookingRef) {
     this.bookingRef = 'EB-' + crypto.randomBytes(3).toString('hex').toUpperCase();
   }
@@ -82,7 +82,6 @@ bookingSchema.pre('save', async function (next) {
     const salt = await bcrypt.genSalt(10);
     this.trackingPin = await bcrypt.hash(this.trackingPin, salt);
   }
-  next();
 });
 
 bookingSchema.methods.matchTrackingPin = async function (enteredPin) {

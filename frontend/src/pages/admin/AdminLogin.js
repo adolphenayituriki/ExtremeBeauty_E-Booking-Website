@@ -117,7 +117,7 @@ const AdminLogin = () => {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(184,149,106,0.12)_0%,transparent_60%)]" />
 
       <div className="relative z-10 w-full max-w-[380px] animate-fade-in-up">
-        <div className="flex justify-center mb-6"><BrandMark subtitle="Admin panel" /></div>
+        <div className="flex justify-center mb-6"><BrandMark subtitle="Admin panel" width={220} /></div>
         <div className="relative">
           <div className="absolute -inset-[2px] rounded-[26px] bg-gradient-to-r from-gold/50 via-gold-light to-gold/50 opacity-70 blur-[1px] hidden sm:block" />
 
