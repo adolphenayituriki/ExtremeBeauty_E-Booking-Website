@@ -61,13 +61,13 @@ const LoyaltyDashboard = () => {
         <div className="lg:col-span-2">
           <Panel
             title="Free service ready"
-            action={<Link to="/admin/loyalty/members?filter=reward" className="text-xs font-semibold text-[#a07a2a] hover:underline inline-flex items-center gap-1">All <FiArrowRight size={12} /></Link>}
+            action={<Link to="/admin/loyalty/members?filter=reward" className="text-xs font-semibold text-[#7a5d3b] hover:underline inline-flex items-center gap-1">All <FiArrowRight size={12} /></Link>}
           >
             {ready.length === 0 ? <Empty>No customer has a free service waiting.</Empty> : (
               <ul className="divide-y divide-black/[0.05] list-none m-0 p-0">
                 {ready.map((m) => (
                   <li key={m._id}>
-                    <Link to={memberLink(m)} className="px-5 py-3 flex items-center gap-3 hover:bg-[#fdf8ec] transition-colors">
+                    <Link to={memberLink(m)} className="px-5 py-3 flex items-center gap-3 hover:bg-[#faf8f5] transition-colors">
                       <Avatar member={m} size="sm" />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-black truncate">{fullNameOf(m)}</p>
@@ -86,7 +86,7 @@ const LoyaltyDashboard = () => {
         <div className="lg:col-span-3">
           <Panel
             title="Recent activity"
-            action={<Link to="/admin/loyalty/scan" className="text-xs font-semibold text-[#a07a2a] hover:underline inline-flex items-center gap-1">Scan card <FiArrowRight size={12} /></Link>}
+            action={<Link to="/admin/loyalty/scan" className="text-xs font-semibold text-[#7a5d3b] hover:underline inline-flex items-center gap-1">Scan card <FiArrowRight size={12} /></Link>}
           >
             {visits.length === 0 ? <Empty>No visits recorded yet. Scan a customer's card after their service.</Empty> : (
               <ul className="divide-y divide-black/[0.05] list-none m-0 p-0">
@@ -94,7 +94,7 @@ const LoyaltyDashboard = () => {
                   const redemption = v.kind === 'redemption';
                   const content = (
                     <>
-                      <span className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${redemption ? 'bg-[#1f1406] text-[#f6d873]' : v.rewardEarned ? 'bg-[#fbefb0] text-[#8a6628]' : 'bg-emerald-50 text-emerald-600'}`}>
+                      <span className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${redemption ? 'bg-[#111111] text-[#e3cfae]' : v.rewardEarned ? 'bg-[#ecdfcb] text-[#6b5132]' : 'bg-emerald-50 text-emerald-600'}`}>
                         {redemption || v.rewardEarned ? <FiGift size={15} /> : <FiCheckCircle size={15} />}
                       </span>
                       <div className="flex-1 min-w-0">
@@ -106,8 +106,8 @@ const LoyaltyDashboard = () => {
                       </div>
                       <div className="text-right shrink-0">
                         {redemption
-                          ? <p className="text-[0.6rem] font-bold uppercase tracking-wider text-[#1f1406] bg-[#f6d873] px-2 py-0.5 rounded-full mb-1">Redeemed</p>
-                          : v.rewardEarned && <p className="text-[0.6rem] font-bold uppercase tracking-wider text-[#8a6628] bg-[#fbefb0] px-2 py-0.5 rounded-full mb-1">Reward earned</p>}
+                          ? <p className="text-[0.6rem] font-bold uppercase tracking-wider text-[#111111] bg-[#e3cfae] px-2 py-0.5 rounded-full mb-1">Redeemed</p>
+                          : v.rewardEarned && <p className="text-[0.6rem] font-bold uppercase tracking-wider text-[#6b5132] bg-[#ecdfcb] px-2 py-0.5 rounded-full mb-1">Reward earned</p>}
                         <p className="text-[0.7rem] text-gray-400">{timeAgo(v.visitedAt)}</p>
                       </div>
                     </>
@@ -115,7 +115,7 @@ const LoyaltyDashboard = () => {
                   return (
                     <li key={v._id}>
                       {v.member
-                        ? <Link to={memberLink(v.member)} className="px-5 py-3 flex items-center gap-3 hover:bg-[#fdf8ec] transition-colors">{content}</Link>
+                        ? <Link to={memberLink(v.member)} className="px-5 py-3 flex items-center gap-3 hover:bg-[#faf8f5] transition-colors">{content}</Link>
                         : <div className="px-5 py-3 flex items-center gap-3">{content}</div>}
                     </li>
                   );
@@ -129,12 +129,12 @@ const LoyaltyDashboard = () => {
       {/* New members */}
       <Panel
         title="Newest members"
-        action={<Link to="/admin/loyalty/members" className="text-xs font-semibold text-[#a07a2a] hover:underline inline-flex items-center gap-1">View all <FiArrowRight size={12} /></Link>}
+        action={<Link to="/admin/loyalty/members" className="text-xs font-semibold text-[#7a5d3b] hover:underline inline-flex items-center gap-1">View all <FiArrowRight size={12} /></Link>}
       >
         {members.length === 0 ? <Empty>No members yet. Customers join from the website's Rewards page.</Empty> : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 divide-black/[0.05]">
             {members.map((m) => (
-              <Link key={m._id} to={memberLink(m)} className="px-5 py-4 flex items-center gap-3 hover:bg-[#fdf8ec] transition-colors">
+              <Link key={m._id} to={memberLink(m)} className="px-5 py-4 flex items-center gap-3 hover:bg-[#faf8f5] transition-colors">
                 <Avatar member={m} />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-black truncate">{fullNameOf(m)}</p>
@@ -148,7 +148,7 @@ const LoyaltyDashboard = () => {
       </Panel>
 
       {/* How it works */}
-      <section className="rounded-2xl border border-[#d9b24a]/30 bg-gradient-to-br from-[#fdf8ec] to-white p-5">
+      <section className="rounded-2xl border border-[#b8956a]/30 bg-gradient-to-br from-[#faf8f5] to-white p-5">
         <h2 className="font-cormorant font-semibold text-xl text-black mb-3">How staff use it</h2>
         <ol className="grid grid-cols-1 sm:grid-cols-3 gap-4 list-none m-0 p-0">
           {[
@@ -157,7 +157,7 @@ const LoyaltyDashboard = () => {
             ['Redeem the free service', 'When they come for their free 4th service, scan again and press Redeem.'],
           ].map(([title, text], i) => (
             <li key={title} className="flex gap-3">
-              <span className="w-7 h-7 rounded-full bg-[#1f1406] text-[#f6d873] text-xs font-bold flex items-center justify-center shrink-0">{i + 1}</span>
+              <span className="w-7 h-7 rounded-full bg-[#111111] text-[#e3cfae] text-xs font-bold flex items-center justify-center shrink-0">{i + 1}</span>
               <div>
                 <p className="text-sm font-semibold text-black">{title}</p>
                 <p className="text-sm text-gray-600 mt-0.5">{text}</p>

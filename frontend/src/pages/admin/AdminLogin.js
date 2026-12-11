@@ -113,7 +113,7 @@ const AdminLogin = () => {
   return (
     <>
       <SeoNoindex />
-      <div className="min-h-screen bg-gradient-to-b from-[#1a1208] to-[#0b0703] flex items-center justify-center p-3 sm:p-4 relative overflow-hidden">
+      <div className="min-h-screen bg-gradient-to-b from-[#1a1a1a] to-[#0a0a0a] flex items-center justify-center p-3 sm:p-4 relative overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(184,149,106,0.12)_0%,transparent_60%)]" />
 
       <div className="relative z-10 w-full max-w-[380px] animate-fade-in-up">
@@ -121,7 +121,7 @@ const AdminLogin = () => {
         <div className="relative">
           <div className="absolute -inset-[2px] rounded-[26px] bg-gradient-to-r from-gold/50 via-gold-light to-gold/50 opacity-70 blur-[1px] hidden sm:block" />
 
-          <div className="relative bg-[#0d0b09] rounded-3xl p-5 sm:p-7 shadow-[0_40px_90px_rgba(0,0,0,0.6)]">
+          <div className="relative bg-[#0d0d0d] rounded-3xl p-5 sm:p-7 shadow-[0_40px_90px_rgba(0,0,0,0.6)]">
             {step === 'creds' ? (
               <form onSubmit={(e) => { e.preventDefault(); sendCode(); }}>
                 <h2 className="text-[1.25rem] sm:text-[1.3rem] font-cormorant font-semibold text-white mb-1">Secure Sign In</h2>

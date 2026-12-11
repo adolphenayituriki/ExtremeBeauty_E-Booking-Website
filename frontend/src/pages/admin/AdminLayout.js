@@ -108,20 +108,20 @@ const AdminLayout = () => {
   const onScanPage = location.pathname.startsWith('/admin/loyalty/scan');
   const hour = new Date().getHours();
 
-  const linkClass = ({ isActive }) => `relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[0.85rem] font-medium transition-colors duration-200 ${isActive ? 'bg-[#f2cf63]/[0.12] text-[#f6d873]' : 'text-white/65 hover:bg-white/[0.06] hover:text-white'}`;
+  const linkClass = ({ isActive }) => `relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[0.85rem] font-medium transition-colors duration-200 ${isActive ? 'bg-[#d4b896]/[0.12] text-[#e3cfae]' : 'text-white/65 hover:bg-white/[0.06] hover:text-white'}`;
 
   return (
     <>
       <SeoNoindex />
-      <div className="admin-ui min-h-screen bg-[#f6f3ed] flex">
+      <div className="admin-ui min-h-screen bg-[#f6f3ef] flex">
       {sidebarOpen && <div className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-30 lg:hidden" onClick={() => setSidebarOpen(false)} />}
 
-      <aside className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-[250px] bg-gradient-to-b from-[#1a1208] via-[#120c05] to-[#0b0703] text-white flex flex-col border-r border-[#e2b23f]/10 transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+      <aside className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-[250px] bg-gradient-to-b from-[#1a1a1a] via-[#121212] to-[#0a0a0a] text-white flex flex-col border-r border-[#b8956a]/10 transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
         <div className="px-5 pt-6 pb-5 shrink-0 flex items-center justify-between">
           <Link to="/admin" onClick={() => setSidebarOpen(false)} className="no-underline flex-1 flex justify-center"><BrandMark subtitle="Admin" width={168} /></Link>
           <button onClick={() => setSidebarOpen(false)} aria-label="Close menu" className="lg:hidden w-9 h-9 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 bg-transparent border-none cursor-pointer"><FiX size={20} /></button>
         </div>
-        <div className="mx-5 h-px bg-gradient-to-r from-[#e2b23f]/40 via-[#e2b23f]/10 to-transparent shrink-0" />
+        <div className="mx-5 h-px bg-gradient-to-r from-[#b8956a]/40 via-[#b8956a]/10 to-transparent shrink-0" />
 
         <nav className="flex-1 px-3 py-4 overflow-y-auto min-h-0 space-y-5" aria-label="Admin menu">
           {groups.map((g) => (
@@ -134,10 +134,10 @@ const AdminLayout = () => {
                     <NavLink key={item.to} to={item.to} end={item.end} className={linkClass} onClick={() => setSidebarOpen(false)}>
                       {({ isActive }) => (
                         <>
-                          {isActive && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-[#f2cf63]" />}
-                          <span className={isActive ? 'text-[#f2cf63]' : 'text-white/50'}>{item.icon}</span>
+                          {isActive && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-[#d4b896]" />}
+                          <span className={isActive ? 'text-[#d4b896]' : 'text-white/50'}>{item.icon}</span>
                           <span className="flex-1">{item.label}</span>
-                          {count > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#f2cf63] text-[#1f1406] text-[0.65rem] font-bold flex items-center justify-center">{count > 99 ? '99+' : count}</span>}
+                          {count > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#d4b896] text-[#111111] text-[0.65rem] font-bold flex items-center justify-center">{count > 99 ? '99+' : count}</span>}
                         </>
                       )}
                     </NavLink>
@@ -151,14 +151,14 @@ const AdminLayout = () => {
         <div className="p-3 shrink-0">
           <div className="rounded-2xl bg-white/[0.05] border border-white/10 p-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-b from-[#f7dc7c] to-[#d9a73a] text-[#1f1406] flex items-center justify-center font-bold text-sm shrink-0">{(admin?.name || 'A').charAt(0).toUpperCase()}</div>
+              <div className="w-10 h-10 rounded-full bg-gradient-to-b from-[#d4b896] to-[#a68560] text-[#111111] flex items-center justify-center font-bold text-sm shrink-0">{(admin?.name || 'A').charAt(0).toUpperCase()}</div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold truncate m-0">{admin?.name || 'Admin'}</p>
-                <p className="text-[0.65rem] text-[#f2cf63]/80 m-0">{isOwner ? 'Owner' : 'Staff'}</p>
+                <p className="text-[0.65rem] text-[#d4b896]/80 m-0">{isOwner ? 'Owner' : 'Staff'}</p>
               </div>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <button onClick={openPw} className="flex items-center justify-center gap-1.5 py-2 rounded-lg text-[0.72rem] font-semibold text-white/80 hover:text-[#1f1406] hover:bg-[#f2cf63] border border-white/10 bg-transparent cursor-pointer transition-colors"><FiLock size={13} /> Password</button>
+              <button onClick={openPw} className="flex items-center justify-center gap-1.5 py-2 rounded-lg text-[0.72rem] font-semibold text-white/80 hover:text-[#111111] hover:bg-[#d4b896] border border-white/10 bg-transparent cursor-pointer transition-colors"><FiLock size={13} /> Password</button>
               <button onClick={handleLogout} className="flex items-center justify-center gap-1.5 py-2 rounded-lg text-[0.72rem] font-semibold text-white/80 hover:text-white hover:bg-white/10 border border-white/10 bg-transparent cursor-pointer transition-colors"><FiLogOut size={13} /> Log out</button>
             </div>
           </div>
@@ -166,15 +166,15 @@ const AdminLayout = () => {
       </aside>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-20 bg-[#f6f3ed]/85 backdrop-blur-md border-b border-black/[0.06]">
+        <header className="sticky top-0 z-20 bg-[#f6f3ef]/85 backdrop-blur-md border-b border-black/[0.06]">
           <div className="flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 h-16">
             <div className="flex items-center gap-3 min-w-0">
-              <button onClick={() => setSidebarOpen(true)} aria-label="Open menu" className="lg:hidden w-10 h-10 rounded-xl flex items-center justify-center text-[#1f1406] bg-white border border-black/10 cursor-pointer shrink-0"><FiMenu size={19} /></button>
+              <button onClick={() => setSidebarOpen(true)} aria-label="Open menu" className="lg:hidden w-10 h-10 rounded-xl flex items-center justify-center text-[#111111] bg-white border border-black/10 cursor-pointer shrink-0"><FiMenu size={19} /></button>
               <div className="min-w-0">
-                <p className="text-[0.62rem] tracking-[2.5px] uppercase text-[#a07a2a] font-semibold m-0 truncate">
+                <p className="text-[0.62rem] tracking-[2.5px] uppercase text-[#7a5d3b] font-semibold m-0 truncate">
                   {current && current.to !== '/admin' ? `${current.group} \u203A ${current.label}` : `Good ${hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}`}
                 </p>
-                <p className="text-[0.95rem] font-semibold text-[#1f1406] m-0 truncate">
+                <p className="text-[0.95rem] font-semibold text-[#111111] m-0 truncate">
                   {current && current.to !== '/admin' ? current.label : (admin?.name ? admin.name.split(' ')[0] : 'Welcome')}
                 </p>
               </div>
@@ -186,9 +186,9 @@ const AdminLayout = () => {
                 </Link>
               )}
               <div className="relative" ref={notifRef}>
-                <button onClick={() => setNotifOpen((o) => !o)} className="relative inline-flex items-center justify-center w-10 h-10 rounded-xl text-[#1f1406] hover:bg-[#fbf3dc] border border-black/10 bg-white cursor-pointer transition-colors" aria-label="Notifications">
+                <button onClick={() => setNotifOpen((o) => !o)} className="relative inline-flex items-center justify-center w-10 h-10 rounded-xl text-[#111111] hover:bg-[#f3ece2] border border-black/10 bg-white cursor-pointer transition-colors" aria-label="Notifications">
                   <FiBell size={17} />
-                  {unreadCount > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#e2b23f] text-[#1f1406] text-[0.6rem] font-bold ring-2 ring-[#f6f3ed] flex items-center justify-center">{unreadCount > 99 ? '99+' : unreadCount}</span>}
+                  {unreadCount > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#b8956a] text-[#111111] text-[0.6rem] font-bold ring-2 ring-[#f6f3ef] flex items-center justify-center">{unreadCount > 99 ? '99+' : unreadCount}</span>}
                 </button>
                 {notifOpen && (
                   <div className="fixed md:absolute left-2 right-2 top-[4.25rem] md:left-auto md:right-0 md:top-11 z-50 w-auto md:w-[360px] max-h-[min(70vh,calc(100vh-5.5rem))] bg-white rounded-2xl shadow-2xl ring-1 ring-black/5 overflow-hidden text-black animate-fade-in-up flex flex-col">
@@ -226,7 +226,7 @@ const AdminLayout = () => {
                   </div>
                 )}
               </div>
-              <a href={`${SITE_URL}/`} target="_blank" rel="noreferrer" title="Open the website" className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-xl text-[#1f1406] hover:bg-[#fbf3dc] border border-black/10 bg-white transition-colors"><FiExternalLink size={16} /></a>
+              <a href={`${SITE_URL}/`} target="_blank" rel="noreferrer" title="Open the website" className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-xl text-[#111111] hover:bg-[#f3ece2] border border-black/10 bg-white transition-colors"><FiExternalLink size={16} /></a>
             </div>
           </div>
         </header>
@@ -238,8 +238,8 @@ const AdminLayout = () => {
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowPw(false)} />
           <div className="relative w-full sm:max-w-[400px] bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden animate-fade-in-up">
-            <div className="bg-gradient-to-br from-[#1f1406] to-[#3a2a0d] text-white px-5 py-4 flex items-center justify-between">
-              <div className="flex items-center gap-2.5"><span className="w-9 h-9 rounded-lg bg-[#f2cf63] text-[#1f1406] flex items-center justify-center"><FiLock size={16} /></span><h3 className="text-xl font-cormorant font-semibold text-white m-0">Change password</h3></div>
+            <div className="bg-gradient-to-br from-[#111111] to-[#2b2b2b] text-white px-5 py-4 flex items-center justify-between">
+              <div className="flex items-center gap-2.5"><span className="w-9 h-9 rounded-lg bg-[#d4b896] text-[#111111] flex items-center justify-center"><FiLock size={16} /></span><h3 className="text-xl font-cormorant font-semibold text-white m-0">Change password</h3></div>
               <button onClick={() => setShowPw(false)} className="text-gray-400 hover:text-white bg-transparent border-none cursor-pointer" aria-label="Close"><FiX size={19} /></button>
             </div>
             <div className="px-5 py-4">

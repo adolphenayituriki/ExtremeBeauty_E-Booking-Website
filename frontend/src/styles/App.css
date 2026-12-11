@@ -178,8 +178,8 @@
 .admin-ui .glass-card:hover {
   background: #fff;
   transform: none;
-  border-color: rgba(217, 178, 74, 0.45);
-  box-shadow: 0 10px 30px rgba(120, 80, 10, 0.06);
+  border-color: rgba(184, 149, 106, 0.45);
+  box-shadow: 0 10px 30px rgba(40, 32, 22, 0.06);
 }
 .admin-ui .glass-input {
   background: #fff;
@@ -187,6 +187,6 @@
   -webkit-backdrop-filter: none;
 }
 .admin-ui .glass-input:focus {
-  border-color: #d9b24a;
-  box-shadow: 0 0 0 3px rgba(241, 217, 138, 0.45);
+  border-color: #b8956a;
+  box-shadow: 0 0 0 3px rgba(212, 184, 150, 0.45);
 }

@@ -55,7 +55,7 @@ export const parseCardCode = (raw) => {
 export const Avatar = ({ member, size = 'md', dark = true }) => {
   const sz = size === 'lg' ? 'w-12 h-12 text-sm' : size === 'sm' ? 'w-8 h-8 text-[0.62rem]' : 'w-10 h-10 text-[0.7rem]';
   return (
-    <div className={`${sz} rounded-full flex items-center justify-center font-semibold shrink-0 ${dark ? 'bg-[#1f1406] text-[#f2cf63] ring-2 ring-[#e2b23f]/40' : 'bg-white/10 text-white border border-white/20'}`}>
+    <div className={`${sz} rounded-full flex items-center justify-center font-semibold shrink-0 ${dark ? 'bg-[#111111] text-[#d4b896] ring-2 ring-[#b8956a]/40' : 'bg-white/10 text-white border border-white/20'}`}>
       {initialsOf(member)}
     </div>
   );
@@ -69,7 +69,7 @@ export const StatusBadge = ({ status }) => (
 );
 
 export const RewardBadge = ({ count }) => (count > 0 ? (
-  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-[#fbefb0] to-[#f1d98a] text-[#5a3d0a] ring-1 ring-[#d9b24a]/60 text-[0.62rem] font-bold uppercase tracking-wider whitespace-nowrap">
+  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-[#ecdfcb] to-[#d4b896] text-[#3d3d3d] ring-1 ring-[#b8956a]/60 text-[0.62rem] font-bold uppercase tracking-wider whitespace-nowrap">
     <FiGift size={11} /> {count} free
   </span>
 ) : null);
@@ -83,12 +83,12 @@ export const StampProgress = ({ stamps = 0, freeRewards = 0, size = 'sm' }) => {
       {Array.from({ length: STAMPS_PER_REWARD }, (_, i) => {
         const filled = i < stamps;
         return (
-          <span key={i} aria-hidden="true" className={`${box} rounded-full flex items-center justify-center ${filled ? 'bg-gradient-to-b from-[#f2c94c] to-[#d99a1b] text-white shadow-sm' : 'bg-white border-2 border-dashed border-gray-300 text-gray-300'}`}>
+          <span key={i} aria-hidden="true" className={`${box} rounded-full flex items-center justify-center ${filled ? 'bg-gradient-to-b from-[#c9a96e] to-[#a68560] text-white shadow-sm' : 'bg-white border-2 border-dashed border-gray-300 text-gray-300'}`}>
             {filled ? <FiCheck size={icon} strokeWidth={3} /> : size === 'sm' ? null : <span className="text-[0.65rem] font-bold">{i + 1}</span>}
           </span>
         );
       })}
-      <span aria-hidden="true" className={`${box} rounded-full flex items-center justify-center ${freeRewards > 0 ? 'bg-[#1f1406] text-[#f6d873] ring-2 ring-[#f1d98a]' : 'bg-gray-100 text-gray-300'}`}>
+      <span aria-hidden="true" className={`${box} rounded-full flex items-center justify-center ${freeRewards > 0 ? 'bg-[#111111] text-[#e3cfae] ring-2 ring-[#d4b896]' : 'bg-gray-100 text-gray-300'}`}>
         <FiGift size={icon} />
       </span>
     </div>
@@ -96,11 +96,11 @@ export const StampProgress = ({ stamps = 0, freeRewards = 0, size = 'sm' }) => {
 };
 
 export const StatCard = ({ icon, label, value, hint, accent = false, as: Tag = 'div', ...rest }) => (
-  <Tag {...rest} className={`group relative overflow-hidden rounded-2xl p-4 sm:p-5 border transition-all duration-300 ${accent ? 'bg-gradient-to-br from-[#1f1406] to-[#3a2a0d] text-white border-[#3a2a0d]' : 'bg-white border-black/[0.06] hover:border-[#d9b24a]/50 hover:shadow-[0_10px_30px_rgba(120,80,10,0.08)]'}`}>
+  <Tag {...rest} className={`group relative overflow-hidden rounded-2xl p-4 sm:p-5 border transition-all duration-300 ${accent ? 'bg-gradient-to-br from-[#111111] to-[#2b2b2b] text-white border-[#2b2b2b]' : 'bg-white border-black/[0.06] hover:border-[#b8956a]/50 hover:shadow-[0_10px_30px_rgba(40, 32, 22,0.08)]'}`}>
     <div className="flex items-center justify-between">
-      <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${accent ? 'bg-[#f2cf63] text-[#1f1406]' : 'bg-[#fbf3dc] text-[#a07a2a]'}`}>{icon}</span>
+      <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${accent ? 'bg-[#d4b896] text-[#111111]' : 'bg-[#f3ece2] text-[#7a5d3b]'}`}>{icon}</span>
     </div>
-    <p className={`mt-4 font-cormorant font-bold text-3xl leading-none ${accent ? 'text-[#f6d873]' : 'text-black'}`}>{value}</p>
+    <p className={`mt-4 font-cormorant font-bold text-3xl leading-none ${accent ? 'text-[#e3cfae]' : 'text-black'}`}>{value}</p>
     <p className={`mt-1.5 text-[0.68rem] uppercase tracking-[1.5px] font-semibold ${accent ? 'text-white/70' : 'text-gray-500'}`}>{label}</p>
     {hint && <p className={`mt-1 text-[0.7rem] ${accent ? 'text-white/50' : 'text-gray-400'}`}>{hint}</p>}
   </Tag>
@@ -108,14 +108,14 @@ export const StatCard = ({ icon, label, value, hint, accent = false, as: Tag = '
 
 export const Spinner = ({ className = 'py-24' }) => (
   <div className={`flex items-center justify-center ${className}`}>
-    <div className="w-8 h-8 border-2 border-gray-200 border-t-[#c9962b] rounded-full animate-spin" role="status" aria-label="Loading" />
+    <div className="w-8 h-8 border-2 border-gray-200 border-t-[#a68560] rounded-full animate-spin" role="status" aria-label="Loading" />
   </div>
 );
 
 export const PageHeader = ({ title, subtitle, eyebrow = 'Loyalty Program', children }) => (
   <div className="flex items-start justify-between gap-4 flex-wrap">
     <div>
-      {eyebrow && <p className="text-[0.65rem] tracking-[3px] uppercase text-[#a07a2a] font-semibold">{eyebrow}</p>}
+      {eyebrow && <p className="text-[0.65rem] tracking-[3px] uppercase text-[#7a5d3b] font-semibold">{eyebrow}</p>}
       <h1 className="font-cormorant font-bold text-3xl text-black leading-tight">{title}</h1>
       {subtitle && <p className="text-gray-500 mt-1 text-sm">{subtitle}</p>}
     </div>
@@ -124,9 +124,9 @@ export const PageHeader = ({ title, subtitle, eyebrow = 'Loyalty Program', child
 );
 
 export const btn = {
-  primary: 'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold bg-[#1f1406] text-[#f6d873] hover:bg-[#3a2a0d] border border-[#1f1406] cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed',
-  gold: 'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold bg-gradient-to-b from-[#f7dc7c] to-[#d9a73a] text-[#1f1406] hover:brightness-105 border border-[#c9962b] cursor-pointer transition disabled:opacity-50 disabled:cursor-not-allowed',
-  ghost: 'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold bg-white text-[#1f1406] hover:bg-[#fbf3dc] border border-black/10 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed',
+  primary: 'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold bg-[#111111] text-[#e3cfae] hover:bg-[#2b2b2b] border border-[#111111] cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed',
+  gold: 'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold bg-gradient-to-b from-[#d4b896] to-[#a68560] text-[#111111] hover:brightness-105 border border-[#a68560] cursor-pointer transition disabled:opacity-50 disabled:cursor-not-allowed',
+  ghost: 'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold bg-white text-[#111111] hover:bg-[#f3ece2] border border-black/10 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed',
   danger: 'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold bg-white text-rose-700 hover:bg-rose-50 border border-rose-200 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed',
   success: 'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold bg-white text-emerald-700 hover:bg-emerald-50 border border-emerald-200 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed',
 };
@@ -136,7 +136,7 @@ export const Panel = ({ title, icon, action, children, className = '' }) => (
   <section className={`bg-white rounded-2xl border border-black/[0.06] overflow-hidden ${className}`}>
     <div className="px-5 py-4 border-b border-black/[0.06] flex items-center justify-between gap-3">
       <h2 className="font-cormorant font-semibold text-xl text-black flex items-center gap-2.5">
-        {icon && <span className="w-8 h-8 rounded-lg bg-[#fbf3dc] text-[#a07a2a] flex items-center justify-center">{icon}</span>}
+        {icon && <span className="w-8 h-8 rounded-lg bg-[#f3ece2] text-[#7a5d3b] flex items-center justify-center">{icon}</span>}
         {title}
       </h2>
       {action}
@@ -167,8 +167,8 @@ export const BrandMark = ({ subtitle = 'Admin', tone = 'light', width = 170 }) =
       }}
     />
     {subtitle && (
-      <span className="mt-2 inline-flex items-center gap-2 text-[0.58rem] uppercase tracking-[3px] text-[#e2b23f] font-semibold">
-        <span className="w-4 h-px bg-[#e2b23f]/60" />{subtitle}<span className="w-4 h-px bg-[#e2b23f]/60" />
+      <span className="mt-2 inline-flex items-center gap-2 text-[0.58rem] uppercase tracking-[3px] text-[#b8956a] font-semibold">
+        <span className="w-4 h-px bg-[#b8956a]/60" />{subtitle}<span className="w-4 h-px bg-[#b8956a]/60" />
       </span>
     )}
   </div>

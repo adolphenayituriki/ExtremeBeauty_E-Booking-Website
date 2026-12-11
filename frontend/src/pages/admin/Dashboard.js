@@ -161,11 +161,11 @@ const Dashboard = () => {
   return (
     <div className="space-y-6">
       {/* Greeting + quick actions */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#1f1406] via-[#2a1c09] to-[#3a2a0d] text-white p-5 sm:p-7 relative overflow-hidden">
-        <div className="absolute -right-16 -top-20 w-72 h-72 rounded-full bg-[radial-gradient(closest-side,rgba(242,207,99,0.25),transparent)] pointer-events-none" />
+      <div className="rounded-3xl bg-gradient-to-br from-[#111111] via-[#1c1c1c] to-[#2b2b2b] text-white p-5 sm:p-7 relative overflow-hidden">
+        <div className="absolute -right-16 -top-20 w-72 h-72 rounded-full bg-[radial-gradient(closest-side,rgba(212, 184, 150,0.25),transparent)] pointer-events-none" />
         <div className="relative flex items-end justify-between gap-5 flex-wrap">
           <div>
-            <p className="text-[0.65rem] tracking-[3px] uppercase text-[#f2cf63] font-semibold m-0">{new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+            <p className="text-[0.65rem] tracking-[3px] uppercase text-[#d4b896] font-semibold m-0">{new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
             <h1 className="font-cormorant font-bold text-3xl sm:text-4xl text-white leading-tight mt-1 mb-0">Studio dashboard</h1>
             <p className="text-white/70 text-sm mt-1.5 mb-0">
               {stats.totals.today > 0 ? `${stats.totals.today} appointment${stats.totals.today === 1 ? '' : 's'} today` : 'No appointments today'}
@@ -195,7 +195,7 @@ const Dashboard = () => {
           className="xl:col-span-2"
           title="Upcoming appointments"
           icon={<FiCalendar size={15} />}
-          action={<Link to="/admin/bookings" className="text-xs font-semibold text-[#a07a2a] hover:underline inline-flex items-center gap-1">All bookings <FiArrowRight size={12} /></Link>}
+          action={<Link to="/admin/bookings" className="text-xs font-semibold text-[#7a5d3b] hover:underline inline-flex items-center gap-1">All bookings <FiArrowRight size={12} /></Link>}
         >
           {stats.upcomingBookings.length === 0 ? (
             <p className="px-5 py-10 text-center text-sm text-gray-400">No upcoming appointments.</p>
@@ -206,8 +206,8 @@ const Dashboard = () => {
                 const isToday = d.toDateString() === new Date().toDateString();
                 return (
                   <li key={b._id}>
-                    <button onClick={() => setSelectedBooking(b._id)} className="w-full text-left px-5 py-3 flex items-center gap-4 bg-transparent border-none cursor-pointer hover:bg-[#fdf8ec] transition-colors">
-                      <div className={`w-14 shrink-0 rounded-xl text-center py-1.5 ${isToday ? 'bg-[#1f1406] text-[#f6d873]' : 'bg-[#fbf3dc] text-[#5a3d0a]'}`}>
+                    <button onClick={() => setSelectedBooking(b._id)} className="w-full text-left px-5 py-3 flex items-center gap-4 bg-transparent border-none cursor-pointer hover:bg-[#faf8f5] transition-colors">
+                      <div className={`w-14 shrink-0 rounded-xl text-center py-1.5 ${isToday ? 'bg-[#111111] text-[#e3cfae]' : 'bg-[#f3ece2] text-[#3d3d3d]'}`}>
                         <p className="m-0 text-[0.6rem] uppercase tracking-[1.5px] font-semibold opacity-80">{isToday ? 'Today' : d.toLocaleDateString('en-US', { month: 'short' })}</p>
                         <p className={`m-0 leading-none ${isToday ? 'font-bold text-[0.85rem] mt-0.5' : 'font-cormorant font-bold text-xl'}`}>{isToday ? b.time : d.getDate()}</p>
                       </div>
@@ -226,13 +226,13 @@ const Dashboard = () => {
         </Panel>
 
         {/* Loyalty snapshot */}
-        <Panel title="Loyalty" icon={<FiAward size={15} />} action={<Link to="/admin/loyalty" className="text-xs font-semibold text-[#a07a2a] hover:underline inline-flex items-center gap-1">Open <FiArrowRight size={12} /></Link>}>
+        <Panel title="Loyalty" icon={<FiAward size={15} />} action={<Link to="/admin/loyalty" className="text-xs font-semibold text-[#7a5d3b] hover:underline inline-flex items-center gap-1">Open <FiArrowRight size={12} /></Link>}>
           {!loyalty ? (
             <p className="px-5 py-10 text-center text-sm text-gray-400">Loyalty data unavailable.</p>
           ) : (
             <div className="p-5 space-y-3">
-              <Link to="/admin/loyalty/members?filter=reward" className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#fbefb0] to-[#f1d98a] p-3.5 text-[#2a1a07] hover:brightness-[1.03]">
-                <span className="w-10 h-10 rounded-full bg-[#1f1406] text-[#f6d873] flex items-center justify-center shrink-0"><FiGift size={17} /></span>
+              <Link to="/admin/loyalty/members?filter=reward" className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#ecdfcb] to-[#d4b896] p-3.5 text-[#1c1c1c] hover:brightness-[1.03]">
+                <span className="w-10 h-10 rounded-full bg-[#111111] text-[#e3cfae] flex items-center justify-center shrink-0"><FiGift size={17} /></span>
                 <div className="flex-1">
                   <p className="m-0 font-cormorant font-bold text-2xl leading-none">{loyalty.rewardsAvailable || 0}</p>
                   <p className="m-0 text-xs font-semibold mt-1">Free services waiting</p>
@@ -245,7 +245,7 @@ const Dashboard = () => {
                   [<FiCheckCircle size={14} />, loyalty.visitsThisMonth || 0, 'Visits this month', `${loyalty.totalVisits || 0} in total`],
                 ].map(([icon, value, label, hint]) => (
                   <div key={label} className="rounded-xl border border-black/[0.06] p-3">
-                    <span className="text-[#a07a2a]">{icon}</span>
+                    <span className="text-[#7a5d3b]">{icon}</span>
                     <p className="m-0 mt-1.5 font-cormorant font-bold text-2xl leading-none text-black">{value}</p>
                     <p className="m-0 mt-1 text-[0.65rem] uppercase tracking-[1.2px] font-semibold text-gray-500">{label}</p>
                     <p className="m-0 text-[0.68rem] text-gray-400">{hint}</p>
@@ -260,15 +260,15 @@ const Dashboard = () => {
 
       {/* Recent bookings + messages */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Panel title="Latest bookings" icon={<FiCalendar size={15} />} action={<Link to="/admin/bookings" className="text-xs font-semibold text-[#a07a2a] hover:underline inline-flex items-center gap-1">View all <FiArrowRight size={12} /></Link>}>
+        <Panel title="Latest bookings" icon={<FiCalendar size={15} />} action={<Link to="/admin/bookings" className="text-xs font-semibold text-[#7a5d3b] hover:underline inline-flex items-center gap-1">View all <FiArrowRight size={12} /></Link>}>
           {stats.recentBookings.length === 0 ? (
             <p className="px-5 py-10 text-center text-sm text-gray-400">No bookings yet.</p>
           ) : (
             <ul className="divide-y divide-black/[0.05] list-none m-0 p-0">
               {stats.recentBookings.slice(0, 5).map((b) => (
                 <li key={b._id}>
-                  <button onClick={() => setSelectedBooking(b._id)} className="w-full text-left px-5 py-3 flex items-center gap-3 bg-transparent border-none cursor-pointer hover:bg-[#fdf8ec] transition-colors">
-                    <div className="w-9 h-9 rounded-full bg-[#1f1406] text-[#f2cf63] flex items-center justify-center text-[0.7rem] font-semibold shrink-0">
+                  <button onClick={() => setSelectedBooking(b._id)} className="w-full text-left px-5 py-3 flex items-center gap-3 bg-transparent border-none cursor-pointer hover:bg-[#faf8f5] transition-colors">
+                    <div className="w-9 h-9 rounded-full bg-[#111111] text-[#d4b896] flex items-center justify-center text-[0.7rem] font-semibold shrink-0">
                       {((b.firstName?.[0] || '') + (b.lastName?.[0] || '')).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -286,15 +286,15 @@ const Dashboard = () => {
           )}
         </Panel>
 
-        <Panel title="Latest messages" icon={<FiInbox size={15} />} action={<Link to="/admin/contacts" className="text-xs font-semibold text-[#a07a2a] hover:underline inline-flex items-center gap-1">View all <FiArrowRight size={12} /></Link>}>
+        <Panel title="Latest messages" icon={<FiInbox size={15} />} action={<Link to="/admin/contacts" className="text-xs font-semibold text-[#7a5d3b] hover:underline inline-flex items-center gap-1">View all <FiArrowRight size={12} /></Link>}>
           {stats.recentContacts.length === 0 ? (
             <p className="px-5 py-10 text-center text-sm text-gray-400">No messages yet.</p>
           ) : (
             <ul className="divide-y divide-black/[0.05] list-none m-0 p-0">
               {stats.recentContacts.slice(0, 5).map((c) => (
                 <li key={c._id}>
-                  <button onClick={() => setSelectedContact(c._id)} className="w-full text-left px-5 py-3 flex items-start gap-3 bg-transparent border-none cursor-pointer hover:bg-[#fdf8ec] transition-colors">
-                    <div className="w-9 h-9 rounded-full bg-[#fbf3dc] text-[#8a6628] flex items-center justify-center text-[0.75rem] font-bold shrink-0">
+                  <button onClick={() => setSelectedContact(c._id)} className="w-full text-left px-5 py-3 flex items-start gap-3 bg-transparent border-none cursor-pointer hover:bg-[#faf8f5] transition-colors">
+                    <div className="w-9 h-9 rounded-full bg-[#f3ece2] text-[#6b5132] flex items-center justify-center text-[0.75rem] font-bold shrink-0">
                       {(c.name?.[0] || '?').toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -307,7 +307,7 @@ const Dashboard = () => {
                         <p className="text-xs text-gray-500 truncate m-0 flex-1">{c.message}</p>
                         {c.replied
                           ? <span className="text-[0.58rem] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full shrink-0">Replied</span>
-                          : <span className="text-[0.58rem] font-semibold uppercase tracking-wider text-[#8a6628] bg-[#fbefb0] px-1.5 py-0.5 rounded-full shrink-0">New</span>}
+                          : <span className="text-[0.58rem] font-semibold uppercase tracking-wider text-[#6b5132] bg-[#ecdfcb] px-1.5 py-0.5 rounded-full shrink-0">New</span>}
                       </div>
                     </div>
                   </button>
@@ -323,7 +323,7 @@ const Dashboard = () => {
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setSelectedBooking(null)} />
           <div className="relative w-full sm:max-w-[440px] bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col animate-fade-in-up">
-            <div className="relative bg-gradient-to-br from-[#1f1406] to-[#3a2a0d] text-white px-4 py-3.5 shrink-0">
+            <div className="relative bg-gradient-to-br from-[#111111] to-[#2b2b2b] text-white px-4 py-3.5 shrink-0">
               <button onClick={() => setSelectedBooking(null)} className="absolute top-2.5 right-2.5 text-gray-400 hover:text-white bg-transparent border-none cursor-pointer z-10" aria-label="Close">
                 <FiX size={19} />
               </button>
@@ -391,7 +391,7 @@ const Dashboard = () => {
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setSelectedContact(null)} />
           <div className="relative w-full sm:max-w-[440px] bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col animate-fade-in-up">
-            <div className="relative bg-gradient-to-br from-[#1f1406] to-[#3a2a0d] text-white px-4 py-3.5 shrink-0">
+            <div className="relative bg-gradient-to-br from-[#111111] to-[#2b2b2b] text-white px-4 py-3.5 shrink-0">
               <button onClick={() => setSelectedContact(null)} className="absolute top-2.5 right-2.5 text-gray-400 hover:text-white bg-transparent border-none cursor-pointer z-10" aria-label="Close">
                 <FiX size={19} />
               </button>

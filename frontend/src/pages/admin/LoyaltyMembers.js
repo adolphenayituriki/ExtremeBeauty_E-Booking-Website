@@ -87,9 +87,9 @@ const MemberDrawer = ({ memberId, onClose, onChanged }) => {
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Member details">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={onClose} />
-      <aside className="relative w-full sm:max-w-[520px] h-full bg-[#faf8f3] shadow-2xl flex flex-col animate-fade-in-up sm:animate-none">
+      <aside className="relative w-full sm:max-w-[520px] h-full bg-[#faf8f5] shadow-2xl flex flex-col animate-fade-in-up sm:animate-none">
         {/* Header */}
-        <div className="bg-gradient-to-br from-[#1f1406] to-[#3a2a0d] text-white px-5 pt-5 pb-6 shrink-0">
+        <div className="bg-gradient-to-br from-[#111111] to-[#2b2b2b] text-white px-5 pt-5 pb-6 shrink-0">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               {m ? <Avatar member={m} size="lg" /> : <div className="w-12 h-12 rounded-full bg-white/10" />}
@@ -97,7 +97,7 @@ const MemberDrawer = ({ memberId, onClose, onChanged }) => {
                 <h2 className="font-cormorant font-bold text-2xl leading-tight truncate text-white">{m ? fullNameOf(m) : 'Loading…'}</h2>
                 {m && (
                   <div className="flex items-center gap-2 mt-1">
-                    <button onClick={() => copy(m.membershipId, 'Member ID')} className="font-mono text-xs text-[#f6d873] bg-transparent border-none p-0 cursor-pointer inline-flex items-center gap-1 hover:underline" title="Copy member ID">
+                    <button onClick={() => copy(m.membershipId, 'Member ID')} className="font-mono text-xs text-[#e3cfae] bg-transparent border-none p-0 cursor-pointer inline-flex items-center gap-1 hover:underline" title="Copy member ID">
                       {m.membershipId} <FiCopy size={11} />
                     </button>
                     <StatusBadge status={m.membershipStatus} />
@@ -115,7 +115,7 @@ const MemberDrawer = ({ memberId, onClose, onChanged }) => {
               <StampProgress stamps={m.stamps || 0} freeRewards={m.freeRewards || 0} size="md" />
               <p className="text-sm text-white/80">
                 {(m.freeRewards || 0) > 0
-                  ? <span className="font-semibold text-[#f6d873]">{m.freeRewards} free service{m.freeRewards === 1 ? '' : 's'} ready</span>
+                  ? <span className="font-semibold text-[#e3cfae]">{m.freeRewards} free service{m.freeRewards === 1 ? '' : 's'} ready</span>
                   : `${STAMPS_PER_REWARD - (m.stamps || 0)} visit${STAMPS_PER_REWARD - (m.stamps || 0) === 1 ? '' : 's'} to a free service`}
               </p>
             </div>
@@ -140,7 +140,7 @@ const MemberDrawer = ({ memberId, onClose, onChanged }) => {
               </div>
 
               {confirming === 'redeem' && (
-                <div className="rounded-xl border border-[#d9b24a]/60 bg-[#fdf8ec] p-3">
+                <div className="rounded-xl border border-[#b8956a]/60 bg-[#faf8f5] p-3">
                   <p className="text-sm text-black"><span className="font-semibold">Redeem 1 free service</span> for {fullNameOf(m)}? This can't be undone.</p>
                   <div className="mt-2 flex gap-2 justify-end">
                     <button onClick={() => setConfirming('')} className={btn.ghost}>Cancel</button>
@@ -169,8 +169,8 @@ const MemberDrawer = ({ memberId, onClose, onChanged }) => {
 
             {/* Contact */}
             <div className="px-5 py-4 bg-white border-b border-black/[0.06] grid grid-cols-1 gap-2.5 text-sm">
-              {m.phone && <a href={`tel:${m.phone}`} className="flex items-center gap-3 text-gray-800 hover:text-[#a07a2a]"><FiPhone size={15} className="text-gray-400 shrink-0" />{m.phone}</a>}
-              <a href={`mailto:${m.email}`} className="flex items-center gap-3 text-gray-800 hover:text-[#a07a2a] break-all"><FiMail size={15} className="text-gray-400 shrink-0" />{m.email}</a>
+              {m.phone && <a href={`tel:${m.phone}`} className="flex items-center gap-3 text-gray-800 hover:text-[#7a5d3b]"><FiPhone size={15} className="text-gray-400 shrink-0" />{m.phone}</a>}
+              <a href={`mailto:${m.email}`} className="flex items-center gap-3 text-gray-800 hover:text-[#7a5d3b] break-all"><FiMail size={15} className="text-gray-400 shrink-0" />{m.email}</a>
               <p className="flex items-center gap-3 text-gray-800 m-0"><FiCalendar size={15} className="text-gray-400 shrink-0" />Joined {fmtDate(m.createdAt)}</p>
               <p className="flex items-center gap-3 text-gray-800 m-0"><FiClock size={15} className="text-gray-400 shrink-0" />Last visit {timeAgo(m.lastVisitAt)}</p>
             </div>
@@ -181,12 +181,12 @@ const MemberDrawer = ({ memberId, onClose, onChanged }) => {
               {visits.length === 0 ? (
                 <p className="text-sm text-gray-400 py-4">No visits recorded yet.</p>
               ) : (
-                <ol className="relative list-none m-0 p-0 border-l-2 border-[#ecdcb4] ml-2 space-y-4">
+                <ol className="relative list-none m-0 p-0 border-l-2 border-[#e3d5c0] ml-2 space-y-4">
                   {visits.map((v) => {
                     const redemption = v.kind === 'redemption';
                     return (
                       <li key={v._id} className="pl-5 relative">
-                        <span className={`absolute -left-[9px] top-1 w-4 h-4 rounded-full ring-4 ring-[#faf8f3] ${redemption ? 'bg-[#1f1406]' : v.rewardEarned ? 'bg-[#e2b23f]' : 'bg-emerald-500'}`} />
+                        <span className={`absolute -left-[9px] top-1 w-4 h-4 rounded-full ring-4 ring-[#faf8f5] ${redemption ? 'bg-[#111111]' : v.rewardEarned ? 'bg-[#b8956a]' : 'bg-emerald-500'}`} />
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <p className="text-sm font-semibold text-black">{redemption ? 'Free service redeemed' : v.service}</p>
@@ -194,8 +194,8 @@ const MemberDrawer = ({ memberId, onClose, onChanged }) => {
                             {v.note && !redemption && <p className="text-xs text-gray-600 mt-1 italic">{'“'}{v.note}{'”'}</p>}
                           </div>
                           {redemption
-                            ? <span className="text-[0.6rem] font-bold uppercase tracking-wider text-[#1f1406] bg-[#f6d873] px-2 py-0.5 rounded-full shrink-0">Redeemed</span>
-                            : v.rewardEarned && <span className="text-[0.6rem] font-bold uppercase tracking-wider text-[#8a6628] bg-[#fbefb0] px-2 py-0.5 rounded-full shrink-0">Reward earned</span>}
+                            ? <span className="text-[0.6rem] font-bold uppercase tracking-wider text-[#111111] bg-[#e3cfae] px-2 py-0.5 rounded-full shrink-0">Redeemed</span>
+                            : v.rewardEarned && <span className="text-[0.6rem] font-bold uppercase tracking-wider text-[#6b5132] bg-[#ecdfcb] px-2 py-0.5 rounded-full shrink-0">Reward earned</span>}
                         </div>
                       </li>
                     );
@@ -299,7 +299,7 @@ const LoyaltyMembers = () => {
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search name, phone, email or member ID"
             aria-label="Search members"
-            className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-black/10 bg-[#faf8f3] text-sm text-black placeholder:text-gray-400 focus:outline-none focus:border-[#d9b24a] focus:ring-2 focus:ring-[#f1d98a]/50"
+            className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-black/10 bg-[#faf8f5] text-sm text-black placeholder:text-gray-400 focus:outline-none focus:border-[#b8956a] focus:ring-2 focus:ring-[#d4b896]/50"
           />
           {searchInput && (
             <button onClick={() => setSearchInput('')} aria-label="Clear search" className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-black hover:bg-black/5 bg-transparent border-none cursor-pointer">
@@ -314,7 +314,7 @@ const LoyaltyMembers = () => {
               role="tab"
               aria-selected={filter === key}
               onClick={() => setFilter(key)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border cursor-pointer transition-colors ${filter === key ? 'bg-[#1f1406] text-[#f6d873] border-[#1f1406]' : 'bg-white text-gray-600 border-black/10 hover:border-[#d9b24a]'}`}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border cursor-pointer transition-colors ${filter === key ? 'bg-[#111111] text-[#e3cfae] border-[#111111]' : 'bg-white text-gray-600 border-black/10 hover:border-[#b8956a]'}`}
             >
               {key === 'reward' && <FiGift size={11} className="inline mr-1 -mt-0.5" />}{label}
             </button>
@@ -334,7 +334,7 @@ const LoyaltyMembers = () => {
             {/* Desktop table */}
             <table className="w-full hidden md:table">
               <thead>
-                <tr className="border-b border-black/[0.06] bg-[#faf8f3]">
+                <tr className="border-b border-black/[0.06] bg-[#faf8f5]">
                   {['Member', 'Contact', 'Progress', 'Last visit', 'Status', ''].map((h) => (
                     <th key={h} className="px-4 py-3 text-left text-[0.62rem] uppercase tracking-[1.5px] text-gray-500 font-semibold">{h}</th>
                   ))}
@@ -342,13 +342,13 @@ const LoyaltyMembers = () => {
               </thead>
               <tbody className="divide-y divide-black/[0.05]">
                 {members.map((m) => (
-                  <tr key={m._id} onClick={() => openMember(m)} className="hover:bg-[#fdf8ec] transition-colors cursor-pointer">
+                  <tr key={m._id} onClick={() => openMember(m)} className="hover:bg-[#faf8f5] transition-colors cursor-pointer">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <Avatar member={m} size="sm" />
                         <div className="min-w-0">
                           <p className="font-semibold text-black text-sm truncate max-w-[200px]">{fullNameOf(m)}</p>
-                          <p className="text-xs text-[#a07a2a] font-mono">{m.membershipId}</p>
+                          <p className="text-xs text-[#7a5d3b] font-mono">{m.membershipId}</p>
                         </div>
                       </div>
                     </td>
@@ -365,7 +365,7 @@ const LoyaltyMembers = () => {
                     <td className="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">{timeAgo(m.lastVisitAt)}</td>
                     <td className="px-4 py-3"><StatusBadge status={m.membershipStatus} /></td>
                     <td className="px-4 py-3 text-right">
-                      <button onClick={(e) => { e.stopPropagation(); openMember(m); }} className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#1f1406] bg-white border border-black/10 hover:border-[#d9b24a] hover:bg-[#fbf3dc] cursor-pointer">
+                      <button onClick={(e) => { e.stopPropagation(); openMember(m); }} className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#111111] bg-white border border-black/10 hover:border-[#b8956a] hover:bg-[#f3ece2] cursor-pointer">
                         Open
                       </button>
                     </td>
@@ -378,14 +378,14 @@ const LoyaltyMembers = () => {
             <ul className="md:hidden divide-y divide-black/[0.05] list-none m-0 p-0">
               {members.map((m) => (
                 <li key={m._id}>
-                  <button onClick={() => openMember(m)} className="w-full text-left px-4 py-3.5 flex items-center gap-3 bg-transparent border-none cursor-pointer hover:bg-[#fdf8ec]">
+                  <button onClick={() => openMember(m)} className="w-full text-left px-4 py-3.5 flex items-center gap-3 bg-transparent border-none cursor-pointer hover:bg-[#faf8f5]">
                     <Avatar member={m} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <p className="font-semibold text-black text-sm truncate">{fullNameOf(m)}</p>
                         {m.membershipStatus !== 'active' && <StatusBadge status={m.membershipStatus} />}
                       </div>
-                      <p className="text-xs text-gray-500 truncate"><span className="font-mono text-[#a07a2a]">{m.membershipId}</span>{m.phone ? ` · ${m.phone}` : ''}</p>
+                      <p className="text-xs text-gray-500 truncate"><span className="font-mono text-[#7a5d3b]">{m.membershipId}</span>{m.phone ? ` · ${m.phone}` : ''}</p>
                       <div className="mt-1.5 flex items-center gap-2">
                         <StampProgress stamps={m.stamps || 0} freeRewards={m.freeRewards || 0} />
                         <RewardBadge count={m.freeRewards || 0} />
@@ -400,7 +400,7 @@ const LoyaltyMembers = () => {
         )}
 
         {pagination.total > 0 && (
-          <div className="px-4 py-3 border-t border-black/[0.06] flex items-center justify-between gap-3 bg-[#faf8f3]">
+          <div className="px-4 py-3 border-t border-black/[0.06] flex items-center justify-between gap-3 bg-[#faf8f5]">
             <p className="text-xs text-gray-500">{from}{'–'}{to} of {pagination.total} member{pagination.total === 1 ? '' : 's'}</p>
             {pagination.pages > 1 && (
               <div className="flex gap-2">
