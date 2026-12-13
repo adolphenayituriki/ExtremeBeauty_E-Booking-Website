@@ -16,6 +16,8 @@ const otpRoutes = require('./routes/otp');
 const uploadRoutes = require('./routes/upload');
 const loyaltyRoutes = require('./routes/loyalty');
 const loyaltyAdminRoutes = require('./routes/loyaltyAdmin');
+const premiumRoutes = require('./routes/premium');
+const premiumAdminRoutes = require('./routes/premiumAdmin');
 
 const app = express();
 
@@ -55,6 +57,8 @@ app.use('/api/admin/otp', otpRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/loyalty', loyaltyRoutes);
 app.use('/api/admin/loyalty', loyaltyAdminRoutes);
+app.use('/api/premium', premiumRoutes);
+app.use('/api/admin/premium', premiumAdminRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({

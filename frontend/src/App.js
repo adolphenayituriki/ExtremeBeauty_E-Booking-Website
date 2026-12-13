@@ -30,6 +30,8 @@ import LoyaltyScanner from './pages/admin/LoyaltyScanner';
 import MyRewards from './pages/MyRewards';
 import JoinRewards from './pages/JoinRewards';
 import LoginRewards from './pages/LoginRewards';
+import Premium from './pages/Premium';
+import PremiumAdmin from './pages/admin/PremiumAdmin';
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -82,6 +84,7 @@ function App() {
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/tracking" element={<Tracking />} />
                 <Route path="/teaching" element={<Teaching />} />
+                <Route path="/premium" element={<Premium />} />
 
                 <Route path="/join-rewards" element={<JoinRewards />} />
                 <Route path="/login-rewards" element={<LoginRewards />} />
@@ -99,6 +102,7 @@ function App() {
                   <Route path="loyalty" element={<LoyaltyDashboard />} />
                   <Route path="loyalty/members" element={<LoyaltyMembers />} />
                   <Route path="loyalty/scan" element={<LoyaltyScanner />} />
+                  <Route path="premium" element={<PremiumAdmin />} />
                 </Route>
               </Routes>
             </main>

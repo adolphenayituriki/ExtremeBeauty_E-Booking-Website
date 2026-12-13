@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 import {
   FiGrid, FiCalendar, FiInbox, FiLayers, FiFileText, FiLogOut, FiUsers,
   FiMenu, FiX, FiExternalLink, FiBell, FiCheckCircle, FiArrowRight, FiClock, FiLock, FiLoader,
-  FiAward, FiCamera, FiShield,
+  FiAward, FiCamera, FiShield, FiStar,
 } from 'react-icons/fi';
 import { useAuth } from '../../context/AdminAuthContext';
 import { adminFetch } from '../../utils/adminApi';
@@ -40,6 +40,9 @@ const NAV_GROUPS = [
     { to: '/admin/loyalty', label: 'Overview', icon: <FiAward size={17} />, end: true },
     { to: '/admin/loyalty/members', label: 'Members', icon: <FiUsers size={17} /> },
     { to: '/admin/loyalty/scan', label: 'Scan Card', icon: <FiCamera size={17} /> },
+  ] },
+  { title: 'Membership', items: [
+    { to: '/admin/premium', label: 'Premium Requests', icon: <FiStar size={17} /> },
   ] },
   { title: 'Website', items: [
     { to: '/admin/services', label: 'Services & Prices', icon: <FiLayers size={17} /> },
