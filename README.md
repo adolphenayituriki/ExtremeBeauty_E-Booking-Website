@@ -37,6 +37,15 @@ The backend connects to the first reachable database in this order:
 
 If both are unreachable it keeps retrying every 30 seconds, and `GET /api/health` reports which database is in use (`mode`: `local` or `remote`). Note that data is not synced between the two databases.
 
+To copy the live data (admin account, services, content, bookings, loyalty members, etc.) into your local MongoDB:
+
+```bash
+cd backend
+npm run db:sync
+```
+
+Use `npm run db:sync -- --fresh` to empty the local collections before copying. The sync only ever reads from the live database and writes to the local one.
+
 ### 3. Run Development
 
 ```bash
