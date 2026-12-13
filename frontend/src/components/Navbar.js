@@ -251,6 +251,9 @@ const Navbar = () => {
             <button onClick={() => { setMobileOpen(true); setTimeout(() => { const input = document.querySelector('.mobile-search-input'); if (input) input.focus(); }, 300); }} className="w-11 h-11 flex items-center justify-center text-gray-600 hover:text-black transition-colors bg-transparent border-none cursor-pointer p-0">
               <FiSearch size={20} />
             </button>
+            <Link to="/my-rewards" aria-label="My Rewards" className="w-11 h-11 flex items-center justify-center text-gold bg-gold/10 rounded-lg transition-colors">
+              <FiAward size={20} />
+            </Link>
             <Link to="/booking" className="bg-black text-white !px-4 !py-2 text-[0.75rem] font-semibold uppercase tracking-wider rounded-lg">
               Book
             </Link>

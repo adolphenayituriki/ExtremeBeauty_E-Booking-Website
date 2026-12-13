@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { FiPhone, FiArrowUp } from 'react-icons/fi';
+import { Link } from 'react-router-dom';
+import { FiPhone, FiArrowUp, FiAward } from 'react-icons/fi';
 import { useSiteInfo } from '../utils/content';
 
 const WHATSAPP_NUMBER = '250787035643';
@@ -20,7 +21,21 @@ const FloatingButtons = () => {
   }, []);
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+    <>
+      {/* Floating loyalty card access - visible on every public page */}
+      <Link
+        to="/my-rewards"
+        aria-label="My Rewards loyalty card"
+        className="fixed bottom-6 left-4 sm:left-6 z-50 inline-flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-full text-[0.72rem] font-semibold uppercase tracking-[1.5px] text-white cursor-pointer transition-all duration-300 hover:scale-105 shadow-[0_8px_28px_rgba(184,149,106,0.45)] hover:shadow-[0_10px_36px_rgba(184,149,106,0.6)]"
+        style={{ background: 'linear-gradient(135deg, #d8b45a 0%, #b8934a 45%, #8a6320 100%)' }}
+      >
+        <span className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
+          <FiAward size={15} />
+        </span>
+        My Rewards
+      </Link>
+
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
       {/* Scroll to top */}
       <button
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
@@ -66,6 +81,7 @@ const FloatingButtons = () => {
         </svg>
       </a>
     </div>
+    </>
   );
 };
 
