@@ -26,13 +26,17 @@ const FloatingButtons = () => {
       <Link
         to="/my-rewards"
         aria-label="My Rewards loyalty card"
-        className="fixed bottom-6 left-4 sm:left-6 z-50 inline-flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-full text-[0.72rem] font-semibold uppercase tracking-[1.5px] text-white cursor-pointer transition-all duration-300 hover:scale-105 shadow-[0_8px_28px_rgba(184,149,106,0.45)] hover:shadow-[0_10px_36px_rgba(184,149,106,0.6)]"
-        style={{ background: 'linear-gradient(135deg, #d8b45a 0%, #b8934a 45%, #8a6320 100%)' }}
+        className="group fixed bottom-6 left-4 sm:left-6 z-50 inline-flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-lg text-[0.72rem] font-semibold uppercase tracking-[1.5px] text-white cursor-pointer transition-all duration-300 hover:pr-5 shadow-[0_4px_14px_rgba(138,99,32,0.35),0_1px_2px_rgba(0,0,0,0.15)] hover:shadow-[0_8px_24px_rgba(184,149,106,0.55)] hover:-translate-y-0.5 border border-white/25"
+        style={{ background: 'linear-gradient(135deg, #e2c072 0%, #b8934a 50%, #7d5717 100%)' }}
       >
-        <span className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
-          <FiAward size={15} />
+        <span className="relative w-8 h-8 rounded-md bg-white/15 group-hover:bg-white/25 border border-white/25 flex items-center justify-center transition-colors duration-300 overflow-hidden">
+          <span className="absolute inset-0 bg-gradient-to-b from-white/40 to-transparent opacity-60" />
+          <FiAward size={16} className="relative drop-shadow-[0_1px_1px_rgba(0,0,0,0.3)]" />
         </span>
-        My Rewards
+        <span className="flex flex-col leading-none">
+          <span className="text-[0.58rem] tracking-[2px] text-white/70 font-medium">Loyalty</span>
+          <span className="text-[0.75rem] tracking-[1.2px] font-bold mt-0.5 drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]">My Rewards</span>
+        </span>
       </Link>
 
       <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
