@@ -5,6 +5,7 @@ const fs = require('fs');
 require('dotenv').config();
 
 const connectDB = require('./config/db');
+const { isDbConnected, isDbAvailable } = require('./config/db');
 const bookingRoutes = require('./routes/bookings');
 const contactRoutes = require('./routes/contacts');
 const adminRoutes = require('./routes/admin');
@@ -31,6 +32,19 @@ app.use((req, res, next) => {
 
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+// Don't let requests hang for 10s with a vague buffering timeout when the
+// database is unreachable. Return a clear 503 instead.
+app.use('/api', (req, res, next) => {
+  if (req.path === '/health') return next();
+  if (!isDbAvailable()) {
+    return res.status(503).json({
+      success: false,
+      message: 'Database unavailable. The API cannot reach MongoDB — check MONGODB_URI and the Atlas IP allowlist.',
+    });
+  }
+  next();
+});
+
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/contacts', contactRoutes);
 app.use('/api/admin', adminRoutes);
@@ -43,7 +57,11 @@ app.use('/api/loyalty', loyaltyRoutes);
 app.use('/api/admin/loyalty', loyaltyAdminRoutes);
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'OK', message: 'Extreme Beauty API is running' });
+  res.json({
+    status: 'OK',
+    message: 'Extreme Beauty API is running',
+    database: isDbConnected() ? 'connected' : 'disconnected',
+  });
 });
 
 // Only serve the built frontend if it actually exists (single-service
