@@ -87,7 +87,16 @@ const AdminLogin = () => {
     if (!password) { toast.warning('Enter your password'); return; }
     setLoading(true);
     requestOtp(email.trim(), password)
-      .then(() => { setCode(''); setStep('otp'); setCountdown(180); toast.success('Code sent to your email'); })
+      .then((res) => {
+        setCode('');
+        setStep('otp');
+        setCountdown(180);
+        if (res && res.delivered === false) {
+          toast.warning('Code generated, but the email could not be delivered. Check the server email settings.');
+        } else {
+          toast.success('Code sent to your email');
+        }
+      })
       .catch((error) => toast.error(error.message))
       .finally(() => setLoading(false));
   };
@@ -180,17 +189,17 @@ const AdminLogin = () => {
                       Verification code
                     </label>
                     <div
-                      className="relative flex items-center justify-between gap-2 cursor-text"
+                      className="relative flex items-center justify-between gap-1.5 sm:gap-2 cursor-text"
                       onClick={() => codeRef.current?.focus()}
                     >
                       {[0,1,2,3,4,5].map((i) => (
                         <div
                           key={i}
-                          className={`w-[46px] h-[52px] flex items-center justify-center rounded-xl border transition-all duration-200 ${
+                          className={`relative w-9 h-12 sm:w-[46px] sm:h-[52px] flex items-center justify-center rounded-xl border transition-all duration-200 ${
                             code[i] ? 'bg-white/[0.06] border-gold/40' : 'bg-white/[0.03] border-white/15'
                           } ${code.length === i ? 'border-gold/60 bg-white/[0.08]' : ''}`}
                         >
-                          <span className="text-white text-[1.2rem] font-mono">{code[i] || ''}</span>
+                          <span className="text-white text-[1.05rem] sm:text-[1.2rem] font-mono">{code[i] || ''}</span>
                           {code.length === i && <span className="absolute w-[1.5px] h-5 bg-gold animate-pulse" />}
                         </div>
                       ))}
