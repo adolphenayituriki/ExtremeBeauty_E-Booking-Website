@@ -115,7 +115,7 @@ const MemberDrawer = ({ memberId, onClose, onChanged }) => {
               <StampProgress stamps={m.stamps || 0} freeRewards={m.freeRewards || 0} size="md" />
               <p className="text-sm text-white/80">
                 {(m.freeRewards || 0) > 0
-                  ? <span className="font-semibold text-[#e3cfae]">{m.freeRewards} free service{m.freeRewards === 1 ? '' : 's'} ready</span>
+                  ? <span className="font-semibold text-[#e3cfae]">{m.freeRewards} free service{m.freeRewards === 1 ? '' : 's'} waiting — redeem on the next visit</span>
                   : `${STAMPS_PER_REWARD - (m.stamps || 0)} visit${STAMPS_PER_REWARD - (m.stamps || 0) === 1 ? '' : 's'} to a free service`}
               </p>
             </div>

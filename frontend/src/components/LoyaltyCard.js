@@ -30,9 +30,11 @@ const LoyaltyCard = forwardRef(function LoyaltyCard(
   ref,
 ) {
   const rewardReady = freeRewards > 0;
-  const remaining = stampsPerReward - stamps;
+  const completedStamps = rewardReady ? stampsPerReward : Math.min(stamps, stampsPerReward);
+  const remaining = stampsPerReward - completedStamps;
+  const newCycleStamps = rewardReady ? Math.min(stamps, stampsPerReward) : 0;
   const pillText = rewardReady
-    ? (freeRewards > 1 ? `${freeRewards} FREE VISITS` : 'REWARD READY!')
+    ? (freeRewards > 1 ? `${freeRewards} FREE VISITS` : 'FREE VISIT WAITING')
     : `${remaining} MORE VISIT${remaining === 1 ? '' : 'S'}`;
   const pillSize = Math.min(3.2, 23 / (0.72 * pillText.length)); // shrink to fit the pill
   const nameSize = Math.min(3.2, 23 / (0.62 * Math.max(fullName.length, 1)));
@@ -41,7 +43,7 @@ const LoyaltyCard = forwardRef(function LoyaltyCard(
     <div
       ref={ref}
       role="group"
-      aria-label={`Loyalty card for ${fullName}, member ${membershipId}, ${stamps} of ${stampsPerReward} visits${rewardReady ? ', free reward ready' : ''}`}
+      aria-label={`Loyalty card for ${fullName}, member ${membershipId}, ${completedStamps} of ${stampsPerReward} visits${rewardReady ? ', free visit waiting for the next visit' : ''}`}
       style={{
         position: 'relative',
         width: '100%',
@@ -125,29 +127,46 @@ const LoyaltyCard = forwardRef(function LoyaltyCard(
       {/* ---------- Visit progress ---------- */}
       <div style={abs({ left: u(29.5), top: u(33), width: u(34), textAlign: 'center' })}>
         <p style={{ margin: 0, fontSize: u(3.3), fontWeight: 800, color: INK, letterSpacing: '0.01em' }}>
-          VISITS:&nbsp; <span style={{ color: GOLD }}>{stamps} / {stampsPerReward}</span>
+          VISITS:&nbsp; <span style={{ color: GOLD }}>{completedStamps} / {stampsPerReward}</span>
         </p>
-        <div style={{ position: 'relative', marginTop: u(1.6), display: 'flex', justifyContent: 'space-between', padding: `0 ${u(2)}` }}>
-          <div aria-hidden="true" style={abs({ left: u(5), right: u(5), top: u(3.3), height: u(0.45), background: GOLD })} />
-          {Array.from({ length: stampsPerReward }, (_, i) => {
-            const filled = i < stamps;
+        <div style={{ position: 'relative', marginTop: u(1.6), display: 'flex', justifyContent: 'space-between' }}>
+          <div aria-hidden="true" style={abs({ left: u(3.6), right: u(3.6), top: u(3.3), height: u(0.45), background: GOLD })} />
+          {Array.from({ length: stampsPerReward + 1 }, (_, i) => {
+            const isFree = i === stampsPerReward;
+            const filled = !isFree && i < completedStamps;
+            const freeActive = isFree && rewardReady;
             return (
-              <div key={i} style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: u(1) }}>
+              <div key={i} style={{ position: 'relative', width: u(7.2), flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: u(1) }}>
                 <div style={{
                   width: u(6.6), height: u(6.6), borderRadius: '50%', boxSizing: 'border-box',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  background: filled ? 'linear-gradient(180deg, #f2c94c 0%, #d99a1b 100%)' : '#fbfaf6',
-                  border: filled ? `${u(0.5)} solid #e9b93d` : `${u(0.5)} solid #9a9a9a`,
-                  boxShadow: filled ? '0 4px 10px rgba(150,100,10,0.3)' : 'none',
-                  color: '#fff',
+                  background: freeActive
+                    ? 'linear-gradient(180deg, #2a1d08 0%, #120c03 100%)'
+                    : isFree ? '#fbf7ec' : filled ? 'linear-gradient(180deg, #f2c94c 0%, #d99a1b 100%)' : '#fbfaf6',
+                  border: freeActive
+                    ? `${u(0.5)} solid #e9b93d`
+                    : isFree ? `${u(0.5)} solid #c9a35a` : filled ? `${u(0.5)} solid #e9b93d` : `${u(0.5)} solid #9a9a9a`,
+                  boxShadow: freeActive
+                    ? '0 0 0 3px rgba(245,215,120,0.45), 0 4px 10px rgba(0,0,0,0.25)'
+                    : filled ? '0 4px 10px rgba(150,100,10,0.3)' : 'none',
+                  color: freeActive ? '#f6d873' : isFree ? GOLD : '#fff',
                 }}>
-                  {filled && <FaCheck style={{ width: '46%', height: '46%' }} />}
+                  {isFree
+                    ? <FaGift style={{ width: '50%', height: '50%' }} />
+                    : filled && <FaCheck style={{ width: '46%', height: '46%' }} />}
                 </div>
-                <span style={{ fontSize: u(1.75), fontWeight: 500, color: INK }}>Visit {i + 1}</span>
+                <span style={{ fontSize: u(1.5), fontWeight: isFree ? 800 : 500, color: freeActive ? GOLD : isFree ? '#8a6a2f' : INK, whiteSpace: 'nowrap' }}>
+                  {isFree ? '4th Free' : `Visit ${i + 1}`}
+                </span>
               </div>
             );
           })}
         </div>
+        {rewardReady && newCycleStamps > 0 && (
+          <p style={{ margin: `${u(0.9)} 0 0`, fontSize: u(1.4), fontWeight: 600, color: '#6b5020' }}>
+            Next card: <span style={{ color: GOLD, fontWeight: 800 }}>{newCycleStamps} / {stampsPerReward}</span> stamps
+          </p>
+        )}
       </div>
 
 
@@ -161,8 +180,8 @@ const LoyaltyCard = forwardRef(function LoyaltyCard(
         </div>
         <p style={{ margin: `${u(1)} 0 0`, fontSize: u(1.85), fontWeight: 500, color: INK, whiteSpace: 'nowrap' }}>
           {rewardReady
-            ? <>Show this card to <span style={{ color: GOLD, fontWeight: 800 }}>redeem!</span></>
-            : <>until your <span style={{ color: GOLD, fontWeight: 800 }}>FREE</span> reward!</>}
+            ? <>Redeem on your <span style={{ color: GOLD, fontWeight: 800 }}>next visit!</span></>
+            : <>until your <span style={{ color: GOLD, fontWeight: 800 }}>FREE</span> reward on visit 4!</>}
         </p>
       </div>
 

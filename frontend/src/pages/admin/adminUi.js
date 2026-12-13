@@ -78,10 +78,11 @@ export const RewardBadge = ({ count }) => (count > 0 ? (
 export const StampProgress = ({ stamps = 0, freeRewards = 0, size = 'sm' }) => {
   const box = size === 'lg' ? 'w-11 h-11' : size === 'md' ? 'w-8 h-8' : 'w-5 h-5';
   const icon = size === 'lg' ? 18 : size === 'md' ? 14 : 10;
+  const shownStamps = freeRewards > 0 ? STAMPS_PER_REWARD : Math.min(stamps, STAMPS_PER_REWARD);
   return (
-    <div className="flex items-center gap-1.5" role="img" aria-label={`${stamps} of ${STAMPS_PER_REWARD} stamps${freeRewards > 0 ? `, ${freeRewards} free reward ready` : ''}`}>
+    <div className="flex items-center gap-1.5" role="img" aria-label={`${shownStamps} of ${STAMPS_PER_REWARD} stamps${freeRewards > 0 ? `, ${freeRewards} free reward ready for the next visit` : ''}`}>
       {Array.from({ length: STAMPS_PER_REWARD }, (_, i) => {
-        const filled = i < stamps;
+        const filled = i < shownStamps;
         return (
           <span key={i} aria-hidden="true" className={`${box} rounded-full flex items-center justify-center ${filled ? 'bg-gradient-to-b from-[#c9a96e] to-[#a68560] text-white shadow-sm' : 'bg-white border-2 border-dashed border-gray-300 text-gray-300'}`}>
             {filled ? <FiCheck size={icon} strokeWidth={3} /> : size === 'sm' ? null : <span className="text-[0.65rem] font-bold">{i + 1}</span>}

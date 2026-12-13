@@ -188,7 +188,7 @@ const confirmVisit = async (req, res) => {
         member: memberSummary(member),
         rewardEarned,
         message: rewardEarned
-          ? 'Visit recorded. The customer earned a FREE service!'
+          ? '3rd visit complete. The customer earned a FREE service that is waiting for their 4th visit!'
           : `Visit recorded. ${left} more visit${left === 1 ? '' : 's'} until a free service.`,
       },
     });

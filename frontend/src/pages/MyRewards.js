@@ -164,7 +164,9 @@ const MyRewards = () => {
   const rewardReady = freeRewards > 0;
   const remaining = STAMPS_PER_REWARD - stamps;
   const statusText = rewardReady
-    ? `${plural(freeRewards, 'free service')} ready`
+    ? (freeRewards > 1
+      ? `${plural(freeRewards, 'free service')} waiting — redeem one per visit`
+      : 'Your free service is waiting — redeem it on your next visit')
     : `${plural(remaining, 'visit')} to your free service`;
 
 
@@ -194,8 +196,14 @@ const MyRewards = () => {
               <div className="flex items-center gap-3 rounded-xl border border-[#d9b24a]/50 bg-gradient-to-r from-[#fbefb0] to-[#f1d98a] px-4 py-3 text-[#2a1a07]" role="status">
                 <span className="w-9 h-9 rounded-full bg-[#2a1a07] text-[#f6e39a] flex items-center justify-center shrink-0"><FiGift size={18} aria-hidden="true" /></span>
                 <p className="text-sm">
-                  <span className="font-semibold">You have {plural(freeRewards, 'free service')} waiting.</span>{' '}
-                  Show your QR code at your next visit to redeem it.
+                  <span className="font-semibold">
+                    {freeRewards > 1
+                      ? `You have ${plural(freeRewards, 'free service')} waiting.`
+                      : 'Your 3 visits are complete — your next visit is FREE!'}
+                  </span>{' '}
+                  {freeRewards > 1
+                    ? 'Show your QR code at each visit to redeem them.'
+                    : 'Show your QR code when you arrive to redeem it.'}
                 </p>
               </div>
             )}

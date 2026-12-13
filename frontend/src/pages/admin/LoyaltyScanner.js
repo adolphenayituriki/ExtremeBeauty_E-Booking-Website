@@ -299,7 +299,7 @@ const LoyaltyScanner = () => {
               <StampProgress stamps={stamps} freeRewards={freeRewards} size="lg" />
               <p className="text-sm text-white/85">
                 {freeRewards > 0
-                  ? <span className="font-semibold text-[#e3cfae]">{freeRewards} free service{freeRewards === 1 ? '' : 's'} ready</span>
+                  ? <span className="font-semibold text-[#e3cfae]">{freeRewards} free service{freeRewards === 1 ? '' : 's'} waiting — redeem on their next visit</span>
                   : `${left} more visit${left === 1 ? '' : 's'} to a free service`}
               </p>
             </div>
@@ -314,7 +314,7 @@ const LoyaltyScanner = () => {
                 </span>
                 <div className="flex-1">
                   <p className="font-semibold">
-                    {result.type === 'redeem' ? 'Free service redeemed' : result.rewardEarned ? `Visit recorded — ${member.firstName || 'customer'} earned a FREE service!` : 'Visit recorded'}
+                    {result.type === 'redeem' ? 'Free service redeemed' : result.rewardEarned ? '3rd visit complete - FREE service earned!' : 'Visit recorded'}
                   </p>
                   <p className="text-sm opacity-80 mt-0.5">{result.type === 'visit' && result.service ? `${result.service}. ` : ''}{result.message}</p>
                 </div>
@@ -336,7 +336,7 @@ const LoyaltyScanner = () => {
                     <span className="w-10 h-10 rounded-full bg-[#111111] text-[#e3cfae] flex items-center justify-center shrink-0"><FiGift size={18} /></span>
                     <div>
                       <p className="font-semibold text-black">Free service available</p>
-                      <p className="text-sm text-gray-600">Is today's service their free one? Redeem it instead of recording a paid visit.</p>
+                      <p className="text-sm text-gray-600">This is their free visit (the 4th). Redeem it instead of recording a paid visit.</p>
                     </div>
                   </div>
                   {!confirmRedeem && <button onClick={() => setConfirmRedeem(true)} className={btn.gold}><FiGift size={15} /> Redeem free service</button>}
@@ -359,7 +359,13 @@ const LoyaltyScanner = () => {
             {active && (
               <div>
                 <h3 className="font-semibold text-black">Record a paid visit</h3>
-                <p className="text-sm text-gray-500 mb-3">Adds 1 stamp. {left === 1 ? 'This visit earns them a free service.' : `${left} more visits earn a free service.`}</p>
+                <p className="text-sm text-gray-500 mb-3">
+                  {freeRewards > 0
+                    ? 'A free service is already waiting - redeem it above. A paid visit now starts their next card.'
+                    : stamps === STAMPS_PER_REWARD - 1
+                      ? 'Adds 1 stamp. This 3rd visit completes the card and earns them a free service for their 4th visit.'
+                      : `Adds 1 stamp. ${left} more visit${left === 1 ? '' : 's'} earn a free service.`}
+                </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label className="block">
                     <span className="block text-xs font-semibold text-gray-600 mb-1">Service <span className="text-rose-500">*</span></span>

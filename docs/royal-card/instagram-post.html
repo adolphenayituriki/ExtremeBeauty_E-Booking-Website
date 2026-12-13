@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Royal Card — Instagram Post</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#c9962b; --ink:#1b1407; --cream:#fbf6ea;
+    --grad:linear-gradient(135deg,#f7dc7c 0%,#e2b23f 45%,#b9861f 100%);
+    --grad-soft:linear-gradient(180deg,#f9e7a4 0%,#edc860 55%,#d9a73a 100%);
+    --serif:"Cormorant Garamond",Georgia,serif;
+    --sans:"Montserrat",Arial,sans-serif;
+    --script:"Great Vibes","Brush Script MT",cursive;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1080px}
+  body{font-family:var(--sans);color:var(--ink);background:var(--cream);position:relative;overflow:hidden;display:flex;flex-direction:column;padding:52px 54px 0}
+  .bg{position:absolute;border-radius:50%;pointer-events:none}
+  .bg1{left:-300px;top:-340px;width:780px;height:780px;background:radial-gradient(closest-side,rgba(240,205,110,.45),rgba(240,205,110,0))}
+  .bg2{right:-280px;top:180px;width:720px;height:720px;background:radial-gradient(closest-side,rgba(236,190,70,.42),rgba(236,190,70,0))}
+  .bg3{left:-200px;bottom:-320px;width:680px;height:680px;background:radial-gradient(closest-side,rgba(236,190,70,.35),rgba(236,190,70,0))}
+
+  header{position:relative;text-align:center}
+  .logo{width:212px;height:auto;display:block;margin:0 auto}
+  .kicker{margin-top:8px;font-size:12px;letter-spacing:5px;font-weight:700;color:#8a6628}
+  .kicker b{color:var(--ink)}
+
+  .hero{position:relative;margin-top:16px;text-align:center}
+  .eyebrow{font-size:13px;letter-spacing:4px;font-weight:700;color:#a8802f}
+  h1{font-family:var(--serif);font-weight:700;font-size:64px;line-height:.98;margin-top:6px;letter-spacing:-.3px}
+  h1 .gold{background:linear-gradient(135deg,#e9bd46 0%,#c9962b 55%,#a8781e 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{margin-top:10px;font-size:15px;line-height:1.5;font-weight:500;color:#4a3b22}
+
+  .card-wrap{position:relative;margin:18px auto 0;width:740px;filter:drop-shadow(0 26px 34px rgba(80,52,8,.30))}
+
+  /* ---------- Royal Card (same proportions as the website card) ---------- */
+  .card{position:relative;width:100%;aspect-ratio:3/2;container-type:inline-size;border-radius:3.4cqw;overflow:hidden;background:var(--cream);color:var(--ink);font-family:var(--sans);box-shadow:0 24px 60px rgba(60,40,8,.25),0 6px 18px rgba(0,0,0,.10)}
+  .card .glow{position:absolute;border-radius:50%}
+  .card .g1{left:-14cqw;top:-20cqw;width:48cqw;height:40cqw;background:radial-gradient(closest-side,rgba(240,205,110,.55),rgba(240,205,110,0))}
+  .card .g2{left:-10cqw;top:24cqw;width:30cqw;height:36cqw;background:radial-gradient(closest-side,rgba(240,205,110,.35),rgba(240,205,110,0))}
+  .card .g3{right:-8cqw;top:-6cqw;width:50cqw;height:52cqw;background:radial-gradient(closest-side,rgba(236,190,70,.65),rgba(236,190,70,0))}
+  .card .portrait-wrap{position:absolute;right:0;top:0;width:45cqw;height:45cqw}
+  .card .portrait{width:100%;height:100%;background:url("../../frontend/public/images/loyalty-portrait.png") 55% 15%/cover no-repeat}
+  .card .fade-l{position:absolute;inset:0;background:linear-gradient(90deg,#fbf6ea 0%,rgba(251,246,234,.45) 8%,rgba(251,246,234,0) 18%)}
+  .card .fade-b{position:absolute;inset:0;background:linear-gradient(0deg,#fbf6ea 0%,rgba(251,246,234,.6) 10%,rgba(251,246,234,0) 30%)}
+  .card .brand{position:absolute;left:4.5cqw;top:5cqw;width:31cqw;height:auto}
+  .card .divider{position:absolute;left:38.5cqw;top:5cqw;width:2px;height:13cqw;background:var(--grad)}
+  .card .tagline-box{position:absolute;left:41cqw;top:5cqw;width:20cqw}
+  .card .tagline{font-family:var(--serif);font-style:italic;font-weight:600;font-size:2.7cqw;line-height:1.1;color:var(--ink)}
+  .card .flourish{margin-top:.2cqw;margin-left:4cqw;width:12cqw;height:1.4cqw;border-bottom:.3cqw solid var(--gold);border-radius:0 0 50% 50%}
+  .card .site-pill{margin-top:1.3cqw;display:flex;width:max-content;align-items:center;gap:.8cqw;padding:.55cqw 1.3cqw;border-radius:999px;background:var(--ink);color:#f6d873}
+  .card .site-pill svg{width:1.5cqw;height:1.5cqw;flex-shrink:0}
+  .card .site-pill span{font-size:1.45cqw;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+  .card .qr-block{position:absolute;left:4.6cqw;top:20.5cqw;width:22.5cqw;border-radius:1.8cqw;background:var(--grad);padding:.45cqw;box-shadow:0 8px 22px rgba(120,80,10,.22)}
+  .card .qr-inner{background:#fff;border-radius:1.4cqw 1.4cqw 0 0;padding:1.4cqw 1.4cqw .6cqw;text-align:center}
+  .card .qr-inner img{width:100%;aspect-ratio:1;display:block}
+  .card .qr-id{margin-top:.5cqw;font-size:1.2cqw;font-weight:700;letter-spacing:.12em;color:#6b5020}
+  .card .qr-caption{display:flex;align-items:center;gap:1.2cqw;padding:.9cqw 1.4cqw;background:var(--grad-soft);border-radius:0 0 1.4cqw 1.4cqw}
+  .card .scan-icon{position:relative;width:3cqw;height:3cqw;flex-shrink:0}
+  .card .scan-icon i{position:absolute;width:.9cqw;height:.9cqw;border:0 solid var(--ink)}
+  .card .scan-icon .tl{top:0;left:0;border-top-width:.35cqw;border-left-width:.35cqw}
+  .card .scan-icon .tr{top:0;right:0;border-top-width:.35cqw;border-right-width:.35cqw}
+  .card .scan-icon .bl{bottom:0;left:0;border-bottom-width:.35cqw;border-left-width:.35cqw}
+  .card .scan-icon .br{bottom:0;right:0;border-bottom-width:.35cqw;border-right-width:.35cqw}
+  .card .scan-icon .line{position:absolute;left:20%;right:20%;top:50%;height:.3cqw;background:var(--ink);transform:translateY(-50%)}
+  .card .scan-me{font-size:2.1cqw;font-weight:800;line-height:1.1;color:var(--ink)}
+  .card .scan-sub{font-size:1.25cqw;font-weight:600;line-height:1.1;color:#3a2a0d}
+  .card .name-banner{position:absolute;left:29.5cqw;top:22.5cqw;width:35.5cqw;height:8.6cqw;border-radius:1.6cqw 6cqw 6cqw 1.6cqw;background:linear-gradient(90deg,#b9861f 0%,#d8a93a 60%,#e9c25a 100%);box-shadow:0 6px 16px rgba(120,80,10,.22);display:flex;align-items:center;gap:2cqw;padding:0 3cqw}
+  .card .name-banner svg{width:3.6cqw;height:3.6cqw;color:#fff;flex-shrink:0}
+  .card .name-label{font-size:1.75cqw;font-weight:600;color:#fff8e4;line-height:1.1}
+  .card .name-value{margin-top:.3cqw;font-size:3.2cqw;font-weight:800;color:#fff;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(90,60,5,.35)}
+  .card .visits{position:absolute;left:29.5cqw;top:33cqw;width:34cqw;text-align:center}
+  .card .visits-title{font-size:3.3cqw;font-weight:800;letter-spacing:.01em;color:var(--ink)}
+  .card .visits-title span{color:var(--gold)}
+  .card .stamp-row{position:relative;margin-top:1.6cqw;display:flex;justify-content:space-between}
+  .card .connector{position:absolute;left:3.6cqw;right:3.6cqw;top:3.3cqw;height:.45cqw;background:var(--gold)}
+  .card .stamp-item{position:relative;width:7.2cqw;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:1cqw}
+  .card .stamp{width:6.6cqw;height:6.6cqw;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fbfaf6;border:.5cqw solid #9a9a9a;color:#fff}
+  .card .stamp svg{width:46%;height:46%}
+  .card .stamp.filled{background:linear-gradient(180deg,#f2c94c 0%,#d99a1b 100%);border-color:#e9b93d;box-shadow:0 4px 10px rgba(150,100,10,.3)}
+  .card .stamp.free{background:#fbf7ec;border-color:#c9a35a;color:var(--gold)}
+  .card .stamp.free.active{background:linear-gradient(180deg,#2a1d08 0%,#120c03 100%);border-color:#e9b93d;color:#f6d873;box-shadow:0 0 0 3px rgba(245,215,120,.45),0 4px 10px rgba(0,0,0,.25)}
+  .card .stamp.free svg{width:50%;height:50%}
+  .card .stamp-item span{font-size:1.5cqw;font-weight:500;color:var(--ink);white-space:nowrap}
+  .card .stamp-item.free span{font-weight:800;color:var(--gold)}
+  .card .reward{position:absolute;left:67cqw;top:32cqw;width:29.5cqw;text-align:center;padding:1.2cqw .5cqw 1.4cqw;border-radius:2cqw;background:rgba(251,246,234,.9);border:1px solid rgba(201,150,43,.55);box-shadow:0 8px 22px rgba(90,60,10,.22)}
+  .card .gift-big{width:4.8cqw;height:4.8cqw;margin:0 auto;color:#e0a92a}
+  .card .gift-big svg{width:100%;height:100%;display:block}
+  .card .pill{margin-top:.8cqw;padding:1cqw 1.6cqw;border-radius:1.6cqw;background:linear-gradient(180deg,#2a1d08 0%,#120c03 100%);border:.3cqw solid #e9b93d;box-shadow:0 0 0 4px rgba(245,215,120,.45),0 6px 14px rgba(0,0,0,.2)}
+  .card .pill p{font-size:1.775cqw;font-weight:800;white-space:nowrap;color:#f6d873}
+  .card .reward-sub{margin-top:1cqw;font-size:1.85cqw;font-weight:500;color:var(--ink);white-space:nowrap}
+  .card .reward-sub b{color:var(--gold);font-weight:800}
+  .card .promise{position:absolute;left:0;top:51cqw;width:80cqw;height:7cqw;background:linear-gradient(90deg,#0d0a05 0%,#1e1709 70%,#2b200b 100%);border-top:.35cqw solid #e2b23f;border-radius:0 4cqw 0 0;display:flex;align-items:center;padding:0 5.5cqw}
+  .card .promise p{font-size:2.9cqw;font-weight:900;font-style:italic;color:#fff;white-space:nowrap;letter-spacing:.01em}
+  .card .promise span{color:#f5c842;font-size:3.5cqw}
+  .card .gold-footer{position:absolute;left:0;right:0;bottom:0;height:8.7cqw;background:linear-gradient(90deg,#f3d77e 0%,#e7bf55 50%,#d9a93c 100%)}
+  .card .footer-items{position:absolute;left:5cqw;bottom:2.3cqw;display:flex;align-items:center;gap:2.2cqw}
+  .card .footer-items .it{display:flex;align-items:center;gap:1cqw;white-space:nowrap;font-size:1.9cqw;font-weight:600;color:var(--ink)}
+  .card .footer-items svg{width:2.9cqw;height:2.9cqw;color:var(--ink)}
+  .card .footer-items .sep{width:2px;height:3.2cqw;background:var(--ink);opacity:.6}
+  .card .thank-circle{position:absolute;right:-9cqw;bottom:-14cqw;width:36cqw;height:30cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff5cf 0%,#f3d77e 45%,#d9a93c 100%);box-shadow:-4px -4px 14px rgba(120,80,10,.25)}
+  .card .thanks{position:absolute;right:3cqw;bottom:2.2cqw;font-family:var(--script);font-size:3.6cqw;line-height:1;color:var(--ink);text-align:center;transform:rotate(-12deg)}
+
+  /* ---------- Steps ---------- */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px;padding:0 26px}
+  .step{text-align:center}
+  .step .num{width:40px;height:40px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;font-size:21px;color:#fff8e4;background:linear-gradient(180deg,#f2c94c 0%,#d99a1b 100%);box-shadow:0 6px 14px rgba(150,100,10,.25)}
+  .step:last-child .num{background:linear-gradient(180deg,#2a1d08 0%,#120c03 100%);color:#f6d873;box-shadow:0 0 0 4px rgba(245,215,120,.35)}
+  .step:last-child .num svg{width:18px;height:18px}
+  .step p{margin-top:8px;font-size:13.5px;font-weight:700;color:#3a2a0d}
+
+  /* ---------- Footer ---------- */
+  footer{margin-top:auto;margin-left:-54px;margin-right:-54px;background:linear-gradient(90deg,#0d0a05 0%,#1e1709 60%,#2b200b 100%);border-top:4px solid #e2b23f;color:#f7e9c4;display:flex;align-items:center;gap:20px;padding:16px 40px}
+  .foot-qr{width:68px;height:68px;background:#fff;border-radius:8px;padding:5px;flex-shrink:0}
+  .foot-qr img{width:100%;height:100%;display:block}
+  .foot-copy .big{font-size:21px;font-weight:800;color:#fff}
+  .foot-copy .big b{color:#f5c842}
+  .foot-copy .small{margin-top:4px;font-size:12.5px;font-weight:500;color:#e8d7ae}
+</style>
+</head>
+<body>
+  <div class="bg bg1"></div><div class="bg bg2"></div><div class="bg bg3"></div>
+
+  <header>
+    <img class="logo" src="../../frontend/public/logo/logo-dark.png" alt="Extreme Beauty Lashes &amp; Brows">
+    <p class="kicker">LOYALTY PROGRAMME · <b>ROYAL CARD</b></p>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">INTRODUCING THE ROYAL CARD</p>
+    <h1>3 visits.<br><span class="gold">The 4th is on us.</span></h1>
+    <p class="sub">Gold rewards for every return — collect 3 stamps and your next service is free.</p>
+  </section>
+
+  <div class="card-wrap">
+    <div class="card" role="img" aria-label="Royal Card preview showing 3 of 3 stamps and a free visit waiting">
+      <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+      <div class="portrait-wrap"><div class="portrait"></div><div class="fade-l"></div><div class="fade-b"></div></div>
+      <img class="brand" src="../../frontend/public/logo/logo-dark.png" alt="">
+      <div class="divider"></div>
+      <div class="tagline-box">
+        <p class="tagline">Your beauty journey<br>deserves a reward.</p>
+        <div class="flourish"></div>
+        <div class="site-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg>
+          <span>extremebeautyrw.com</span>
+        </div>
+      </div>
+      <div class="qr-block">
+        <div class="qr-inner">
+          <img src="join-qr.png" alt="QR code to join the Royal Card">
+          <p class="qr-id">ID EBR-000001</p>
+        </div>
+        <div class="qr-caption">
+          <div class="scan-icon"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i><span class="line"></span></div>
+          <div><p class="scan-me">Scan Me</p><p class="scan-sub">for Loyalty Benefits</p></div>
+        </div>
+      </div>
+      <div class="name-banner">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2.5c-4.2 0-7.5 2.1-7.5 4.7V21h15v-1.8c0-2.6-3.3-4.7-7.5-4.7Z"/></svg>
+        <div><p class="name-label">Customer Name:</p><p class="name-value">Your Name</p></div>
+      </div>
+      <div class="visits">
+        <p class="visits-title">VISITS:&nbsp; <span>3 / 3</span></p>
+        <div class="stamp-row">
+          <div class="connector"></div>
+          <div class="stamp-item"><div class="stamp filled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></div><span>Visit 1</span></div>
+          <div class="stamp-item"><div class="stamp filled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></div><span>Visit 2</span></div>
+          <div class="stamp-item"><div class="stamp filled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></div><span>Visit 3</span></div>
+          <div class="stamp-item free"><div class="stamp free active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M3.5 13h17M12 9v11.5"/><path d="M12 9C10 9 8 7.6 8 6a2 2 0 0 1 4 0c0 1.6-2 3-4 3ZM12 9c2 0 4-1.4 4-3a2 2 0 0 0-4 0c0 1.6 2 3 4 3Z"/></svg></div><span>4th Free</span></div>
+        </div>
+      </div>
+      <div class="reward">
+        <div class="gift-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M3.5 13h17M12 9v11.5"/><path d="M12 9C10 9 8 7.6 8 6a2 2 0 0 1 4 0c0 1.6-2 3-4 3ZM12 9c2 0 4-1.4 4-3a2 2 0 0 0-4 0c0 1.6 2 3 4 3Z"/></svg></div>
+        <div class="pill"><p>FREE VISIT WAITING</p></div>
+        <p class="reward-sub">Redeem on your <b>next visit!</b></p>
+      </div>
+      <div class="promise"><p>VISIT 3 TIMES. YOUR 4TH VISIT IS <span>FREE!</span></p></div>
+      <div class="gold-footer"></div>
+      <div class="footer-items">
+        <span class="it"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2 3 3 5 3 7a3 3 0 0 1-6 0c0-2 1-4 3-7Zm-7 9c2 .3 3.6 1 5 2.3-1.4 2-2 4-1.6 6A7 7 0 0 1 5 11Zm14 0a7 7 0 0 1-3.4 8.3c.4-2-.2-4-1.6-6C15.4 12 17 11.3 19 11Z"/></svg>Beauty Services</span>
+        <span class="sep"></span>
+        <span class="it"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12l4 6-10 12L2 9l4-6Zm.5 2-2.2 3.3h4L9 5H6.5Zm7 0-1.3 3.3h4L14.5 5h-1Zm-4.4 0L10 8.3h4L12.6 5h-1.5Zm-3 5.3 4.9 6.6 4.9-6.6h-3.4L12 13.4l-1.5-2.1H6.1Z"/></svg>Premium Care</span>
+        <span class="sep"></span>
+        <span class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 20s-7-4.4-7-9.5C5 7.5 7 6 9 6c1.4 0 2.4 1 3 2 .6-1 1.6-2 3-2 2 0 4 1.5 4 4.5C19 15.6 12 20 12 20Z"/></svg>Customer Loyalty</span>
+      </div>
+      <div class="thank-circle"></div>
+      <p class="thanks">Thank you<br>for choosing us!</p>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="num">1</div><p>Join free</p></div>
+    <div class="step"><div class="num">2</div><p>Get scanned</p></div>
+    <div class="step"><div class="num">3</div><p>Collect 3</p></div>
+    <div class="step"><div class="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M3.5 13h17M12 9v11.5"/></svg></div><p>4th free</p></div>
+  </div>
+
+  <footer>
+    <div class="foot-qr"><img src="join-qr.png" alt="QR code to join the Royal Card"></div>
+    <div class="foot-copy">
+      <p class="big">Join free at <b>extremebeautyrw.com/join-rewards</b></p>
+      <p class="small">Scan to sign up — your first gold stamp is one visit away.</p>
+    </div>
+  </footer>
+</body>
+</html>
