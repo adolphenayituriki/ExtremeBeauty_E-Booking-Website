@@ -25,7 +25,17 @@ Edit `backend/.env` with your MongoDB connection string:
 ```
 PORT=5000
 MONGODB_URI=mongodb://<host>:<port>/<dbname>?authSource=admin
+MONGODB_LOCAL_URI=mongodb://127.0.0.1:27017/extreme_beauty
+# Optional: force which database is tried first (default: local in development, remote in production)
+# MONGODB_PREFER=local
 ```
+
+The backend connects to the first reachable database in this order:
+
+- **Development:** local MongoDB first, then `MONGODB_URI` (MongoDB Atlas) — so the app works offline.
+- **Production (`NODE_ENV=production`):** `MONGODB_URI` first, then local.
+
+If both are unreachable it keeps retrying every 30 seconds, and `GET /api/health` reports which database is in use (`mode`: `local` or `remote`). Note that data is not synced between the two databases.
 
 ### 3. Run Development
 

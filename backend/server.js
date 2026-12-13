@@ -5,7 +5,7 @@ const fs = require('fs');
 require('dotenv').config();
 
 const connectDB = require('./config/db');
-const { isDbConnected, isDbAvailable } = require('./config/db');
+const { isDbConnected, isDbAvailable, dbInfo } = require('./config/db');
 const bookingRoutes = require('./routes/bookings');
 const contactRoutes = require('./routes/contacts');
 const adminRoutes = require('./routes/admin');
@@ -41,7 +41,7 @@ app.use('/api', (req, res, next) => {
   if (!isDbAvailable()) {
     return res.status(503).json({
       success: false,
-      message: 'Database unavailable. The API cannot reach MongoDB — check MONGODB_URI and the Atlas IP allowlist.',
+      message: 'Database unavailable. The API cannot reach MongoDB — check MONGODB_LOCAL_URI (local) or MONGODB_URI and the Atlas IP allowlist (live).',
     });
   }
   next();
@@ -65,6 +65,7 @@ app.get('/api/health', (req, res) => {
     status: 'OK',
     message: 'Extreme Beauty API is running',
     database: isDbConnected() ? 'connected' : 'disconnected',
+    db: dbInfo(),
   });
 });
 
