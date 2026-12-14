@@ -63,8 +63,8 @@ const LoyaltyProtectedRoute = ({ children }) => {
 };
 
 const PublicNavbar = () => { const { pathname } = useLocation(); if (pathname.startsWith('/admin')) return null; return <Navbar />; };
-// The membership pages (application and private member page) are focused: no footer, floating buttons or pop-ups.
-const isFocused = (pathname) => /^\/membership(\/|$)/.test(pathname);
+// Focused pages (membership flow and the member rewards page): no footer, floating buttons or pop-ups.
+const isFocused = (pathname) => /^\/(membership|my-rewards)(\/|$)/.test(pathname);
 const PublicFooter = () => { const { pathname } = useLocation(); if (pathname.startsWith('/admin') || isFocused(pathname)) return null; return <Footer />; };
 const PublicFloating = () => { const { pathname } = useLocation(); if (pathname.startsWith('/admin') || isFocused(pathname)) return null; return <FloatingButtons />; };
 const PublicNewServiceNotice = () => { const { pathname } = useLocation(); if (pathname.startsWith('/admin') || isFocused(pathname)) return null; return <NewServiceNotice />; };
