@@ -1,12 +1,16 @@
 const Booking = require('../models/Booking');
 const Contact = require('../models/Contact');
+const PremiumRequest = require('../models/PremiumRequest');
+
+const PLAN_LABELS = { monthly: 'Monthly', annual: 'Annual VIP' };
 
 const getNotifications = async (req, res) => {
   try {
     const limit = Math.min(parseInt(req.query.limit, 10) || 8, 50);
-    const [bookings, contacts] = await Promise.all([
+    const [bookings, contacts, applications] = await Promise.all([
       Booking.find().sort({ createdAt: -1 }).limit(limit),
       Contact.find().sort({ createdAt: -1 }).limit(limit),
+      PremiumRequest.find().sort({ createdAt: -1 }).limit(limit).select('name plan createdAt'),
     ]);
 
     const recent = [
@@ -24,6 +28,13 @@ const getNotifications = async (req, res) => {
         title: c.name || 'New message',
         subtitle: c.subject || '',
         createdAt: c.createdAt,
+      })),
+      ...applications.map((p) => ({
+        kind: 'premium',
+        id: p._id,
+        title: p.name || 'New application',
+        subtitle: `${PLAN_LABELS[p.plan] || 'Lash'} membership`,
+        createdAt: p.createdAt,
       })),
     ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 

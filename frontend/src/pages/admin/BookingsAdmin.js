@@ -5,6 +5,7 @@ import {
   FiChevronRight, FiRefreshCw, FiLoader, FiDownload, FiX, FiMessageSquare,
 } from 'react-icons/fi';
 import { adminFetch } from '../../utils/adminApi';
+import { PremiumBadge } from './adminUi';
 
 const statusConfig = {
   pending: { label: 'Pending', color: 'bg-amber-100 text-amber-700' },
@@ -223,7 +224,7 @@ const BookingsAdmin = () => {
                               {`${b.firstName || ''} ${b.lastName || ''}`.trim().charAt(0).toUpperCase()}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-[0.8rem] font-medium text-black truncate leading-tight">{b.firstName} {b.lastName}</p>
+                              <p className="text-[0.8rem] font-medium text-black truncate leading-tight">{b.firstName} {b.lastName} <PremiumBadge premium={b.premium} className="ml-1" /></p>
                               <p className="text-[0.62rem] text-gray-500 truncate">
                                 <span className="text-gray-600 font-medium">{b.bookingRef}</span>
                                 {b.email ? <> · {b.email}</> : null}
@@ -311,6 +312,17 @@ const BookingsAdmin = () => {
                 <InfoTile icon={<FiClock size={13} />} label="Time" value={active.time} />
                 <InfoTile icon={<FiCalendar size={13} />} label="Service" value={active.service} />
               </div>
+              {active.premium?.membershipRef && (
+                <div className="mb-3 rounded-xl bg-[#111111] text-white px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+                  <div>
+                    <p className="text-[0.6rem] uppercase tracking-[2px] text-[#d4b896] font-semibold m-0">Lash Member · priority</p>
+                    <p className="text-[0.8rem] m-0 mt-0.5">{active.premium.membershipRef} · {active.premium.plan === 'annual' ? 'Annual VIP' : 'Monthly'}</p>
+                  </div>
+                  <span className={`text-[0.68rem] font-semibold px-2.5 py-1 rounded-full ${active.premium.covered ? 'bg-emerald-500/15 text-emerald-300' : 'bg-white/10 text-white/70'}`}>
+                    {active.premium.covered ? 'Covered by membership' : 'Not a lash service: charge normally'}
+                  </span>
+                </div>
+              )}
 
               {/* Notes */}
               {active.message && (

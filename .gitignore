@@ -1,14 +1,56 @@
+# ---------- Dependencies ----------
 node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# ---------- Secrets / environment ----------
 .env
-.DS_Store
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ---------- Builds / generated output ----------
+build/
 client/build/
 frontend/build/
-backend/node_modules/
+dist/
+coverage/
+.cache/
+
+# ---------- Runtime uploads (keep the folders) ----------
+backend/uploads/*
+!backend/uploads/.gitkeep
 server/uploads/*
 !server/uploads/.gitkeep
+
+# ---------- Logs ----------
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ---------- Local tools / environments ----------
+.venv/
+.kilo/
 .opencode/
-# Browser "Save Page As" artifacts in public/images
+.idea/
+.vscode/
+
+# ---------- OS junk ----------
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ---------- Browser "Save Page As" artifacts in public/images ----------
 **/*_files/
 **/public/images/*.html
 **/public/images/*_files*
+
+# ---------- Stray duplicate assets ----------
+frontend/public/logo/* copy.jpg
+frontend/public/logo/* copy.png
 .opencode

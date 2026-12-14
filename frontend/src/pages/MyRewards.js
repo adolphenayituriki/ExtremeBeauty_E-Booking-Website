@@ -8,7 +8,7 @@ import { loyaltyApi } from '../utils/loyaltyApi';
 import LoyaltyCard from '../components/LoyaltyCard';
 
 const STAMPS_PER_REWARD = 3;
-const EXPORT_WIDTH = 1800; // saved image is always 1800 x 1200, whatever the screen size
+const EXPORT_WIDTH = 2400; // saved image is always 2400 x 1600 (HD), whatever the screen size
 
 const formatDate = (d) => (d ? new Date(d).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 // html2canvas measures text baselines with a hidden <div><span/><img/></div> it adds to <body>.
@@ -199,7 +199,7 @@ const MyRewards = () => {
                   <span className="font-semibold">
                     {freeRewards > 1
                       ? `You have ${plural(freeRewards, 'free service')} waiting.`
-                      : 'Your 3 visits are complete — your next visit is FREE!'}
+                      : 'Your 3 visits are complete. Your next visit is FREE!'}
                   </span>{' '}
                   {freeRewards > 1
                     ? 'Show your QR code at each visit to redeem them.'

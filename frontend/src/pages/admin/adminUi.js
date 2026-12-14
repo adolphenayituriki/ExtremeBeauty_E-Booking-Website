@@ -97,7 +97,7 @@ export const StampProgress = ({ stamps = 0, freeRewards = 0, size = 'sm' }) => {
 };
 
 export const StatCard = ({ icon, label, value, hint, accent = false, as: Tag = 'div', ...rest }) => (
-  <Tag {...rest} className={`group relative overflow-hidden rounded-2xl p-4 sm:p-5 border transition-all duration-300 ${accent ? 'bg-gradient-to-br from-[#111111] to-[#2b2b2b] text-white border-[#2b2b2b]' : 'bg-white border-black/[0.06] hover:border-[#b8956a]/50 hover:shadow-[0_10px_30px_rgba(40, 32, 22,0.08)]'}`}>
+  <Tag {...rest} className={`group relative overflow-hidden rounded-2xl p-4 sm:p-5 border text-left w-full flex flex-col transition-all duration-300 ${accent ? 'bg-gradient-to-br from-[#111111] to-[#2b2b2b] text-white border-[#2b2b2b]' : 'bg-white border-black/[0.06] hover:border-[#b8956a]/50 hover:shadow-[0_10px_30px_rgba(40, 32, 22,0.08)]'}`}>
     <div className="flex items-center justify-between">
       <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${accent ? 'bg-[#d4b896] text-[#111111]' : 'bg-[#f3ece2] text-[#7a5d3b]'}`}>{icon}</span>
     </div>
@@ -174,3 +174,13 @@ export const BrandMark = ({ subtitle = 'Admin', tone = 'light', width = 170 }) =
     )}
   </div>
 );
+
+// Shown on bookings made by an active Lash Member (set by the server at booking time).
+export const PremiumBadge = ({ premium, className = '' }) => (premium?.membershipRef ? (
+  <span
+    title={`Lash Member ${premium.membershipRef}${premium.covered ? ' · covered by membership' : ' · priority (service not covered)'}`}
+    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#111111] text-[#d4b896] text-[0.58rem] font-bold uppercase tracking-wider whitespace-nowrap align-middle ${className}`}
+  >
+    &#9733; {premium.plan === 'annual' ? 'VIP member' : 'Member'}{premium.covered ? ' · covered' : ''}
+  </span>
+) : null);

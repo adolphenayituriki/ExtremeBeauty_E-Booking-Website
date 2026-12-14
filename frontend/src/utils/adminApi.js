@@ -68,7 +68,10 @@ export const requestJson = async (path, options = {}) => {
   });
   const json = await parseJson(response, path);
   if (!response.ok) {
-    throw new Error(json.message || 'Request failed');
+    const error = new Error(json.message || 'Request failed');
+    error.status = response.status;
+    error.code = json.code;
+    throw error;
   }
   return json;
 };

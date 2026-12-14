@@ -98,7 +98,7 @@ const PAGE_ROUTES = [
   { path: 'contact', changefreq: 'monthly', priority: 0.7 },
   { path: 'tracking', changefreq: 'monthly', priority: 0.5 },
   { path: 'join-rewards', changefreq: 'monthly', priority: 0.6 },
-  { path: 'premium', changefreq: 'monthly', priority: 0.7 },
+  { path: 'membership', changefreq: 'monthly', priority: 0.7 },
 ];
 
 const STATIC_ROUTES = PAGE_ROUTES.map((r) => r.path);
@@ -627,12 +627,12 @@ function routeSeo(route) {
     };
   }
 
-  if (route === 'premium') {
+  if (route === 'membership') {
     return {
-      title: 'Premium Membership | Extreme Beauty Lashes & Brows Kigali',
+      title: 'Lash Membership: Unlimited Lashes from RWF 100,000 | Extreme Beauty Kigali',
       description:
-        'Join the Extreme Beauty Premium Membership in Kigali for priority booking, member pricing, a dedicated specialist and exclusive privileges on lashes, lips and brows.',
-      canonical: SITE_URL + '/premium',
+        'Unlimited lash appointments with priority booking at Extreme Beauty Lashes & Brows, Kigali. Monthly membership RWF 100,000 or Annual VIP RWF 1,000,000 and save RWF 200,000. Paid in advance.',
+      canonical: SITE_URL + '/membership',
       blocks: GLOBAL_BLOCKS,
     };
   }

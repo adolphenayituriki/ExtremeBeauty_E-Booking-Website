@@ -154,7 +154,7 @@ const MOBILE_CSS = `<style>
   }
 </style>`;
 
-async function sendBookingConfirmation(to, { name, service, date, time, bookingRef, phone }) {
+async function sendBookingConfirmation(to, { name, service, date, time, bookingRef, phone, premiumCovered }) {
   const t = getTransporter();
   const fromName = 'Extreme Beauty';
 
@@ -163,7 +163,7 @@ async function sendBookingConfirmation(to, { name, service, date, time, bookingR
     return { delivered: false };
   }
 
-  const price = SERVICE_PRICES[service] || 'On Request';
+  const price = premiumCovered ? 'Covered by your Lash Membership' : (SERVICE_PRICES[service] || 'On Request');
   const subject = `Booking Confirmed — ${bookingRef}`;
   const html = `
     <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">${MOBILE_CSS}</head><body style="margin:0;padding:0;background:#f5f5f5;">
@@ -553,7 +553,7 @@ async function sendReplyEmail(to, { subject, message, originalSubject }) {
   }
 }
 
-async function sendAdminNewBooking({ name, service, date, time, bookingRef, email, phone }) {
+async function sendAdminNewBooking({ name, service, date, time, bookingRef, email, phone, premium }) {
   const to = process.env.ADMIN_EMAIL || process.env.SMTP_FROM || process.env.EMAIL_USER;
   if (!to) {
     console.log('[Booking] No admin email configured for new-booking notification.');
@@ -564,8 +564,12 @@ async function sendAdminNewBooking({ name, service, date, time, bookingRef, emai
     console.log('[Booking] Email not configured. Skipping admin new-booking notification.');
     return { delivered: false };
   }
-  const price = SERVICE_PRICES[service] || 'On Request';
-  const subject = `New Booking Received — ${bookingRef}`;
+  const price = premium && premium.covered
+    ? `Covered by membership (${premium.membershipRef})`
+    : (SERVICE_PRICES[service] || 'On Request');
+  const subject = premium
+    ? `PRIORITY: Lash Member booking — ${bookingRef}`
+    : `New Booking Received — ${bookingRef}`;
   const html = `
     <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">${MOBILE_CSS}</head><body style="margin:0;padding:0;background:#f5f5f5;">
     <div class="eb-wrap" style="font-family:Arial, Helvetica, sans-serif; max-width:600px; margin:auto; background:#ffffff; border:1px solid #e8e1d6; border-radius:14px; overflow:hidden;">
@@ -834,7 +838,220 @@ async function sendManagerInvitationEmail(to, { name, password }) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Lash Membership emails
+// ---------------------------------------------------------------------------
+
+const escapeHtml = (value) => String(value == null ? '' : value)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+function getPremiumUrl() {
+  const base = (process.env.SITE_URL || 'https://www.extremebeautyrw.com').replace(/\/$/, '');
+  return `${base}/membership`;
+}
+
+function getBookingUrl() {
+  const base = (process.env.SITE_URL || 'https://www.extremebeautyrw.com').replace(/\/$/, '');
+  return `${base}/booking`;
+}
+
+// Sends through whichever provider is configured. Never throws: returns { delivered, error }.
+async function deliverEmail({ to, subject, html, text, tag }) {
+  const t = getTransporter();
+  if (!to) return { delivered: false, error: 'No recipient' };
+  if (!t) {
+    console.log(`[${tag}] Email not configured. Skipping "${subject}" to ${to}`);
+    return { delivered: false, error: 'Email not configured' };
+  }
+  try {
+    if (t.isBrevoApi) {
+      await sendViaBrevoApi({
+        to,
+        from: process.env.SMTP_FROM || process.env.EMAIL_USER || 'info@extremebeauty.com',
+        subject,
+        html,
+        text,
+      });
+    } else if (t.isResend) {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t.apiKey}` },
+        body: JSON.stringify({
+          from: `${FROM_NAME} <${process.env.RESEND_FROM || process.env.EMAIL_USER || 'onboarding@resend.dev'}>`,
+          to,
+          subject,
+          html,
+          text,
+          reply_to: process.env.EMAIL_USER || undefined,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || `Resend error ${res.status}`);
+      }
+    } else {
+      await t.sendMail({ from: getFromAddress(), to, subject, html, text });
+    }
+    return { delivered: true };
+  } catch (e) {
+    console.log(`[${tag}] delivery failed for ${to}: ${e.message}`);
+    return { delivered: false, error: e.message };
+  }
+}
+
+// Branded layout shared by the membership emails. rows: [[label, value, highlight?]]; values are escaped here.
+function membershipEmailHtml({ eyebrow, heading, intro, rows = [], bodyHtml = '', cta, footnote = '' }) {
+  const rowHtml = rows.map(([label, value, highlight], i) => {
+    const border = i < rows.length - 1 ? 'border-bottom:1px solid #f3ede2;' : '';
+    return `<tr>
+      <td style="padding:13px 20px; ${border} background:#faf6ee; font-size:12px; color:#8a8272; width:38%; font-weight:700; text-transform:uppercase; letter-spacing:1px;">${escapeHtml(label)}</td>
+      <td style="padding:13px 20px; ${border} font-size:14px; color:${highlight ? '#b8956a' : '#111111'}; font-weight:${highlight ? 700 : 600};">${escapeHtml(value)}</td>
+    </tr>`;
+  }).join('');
+  return `
+    <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">${MOBILE_CSS}</head><body style="margin:0;padding:0;background:#f5f5f5;">
+    <div class="eb-wrap" style="font-family:Arial, Helvetica, sans-serif; max-width:600px; margin:auto; background:#ffffff; border:1px solid #e8e1d6; border-radius:14px; overflow:hidden;">
+      <div class="eb-header-pad" style="background:#111111; padding:32px 28px; text-align:center;">
+        <p class="eb-header-title" style="font-size:22px; letter-spacing:6px; color:#ffffff; margin:0 0 8px; font-weight:700;">EXTREME <span style="font-weight:300;">BEAUTY</span></p>
+        <div style="width:44px; height:2px; background:#b8956a; margin:0 auto 10px;"></div>
+        <p class="eb-sub-title" style="font-size:11px; letter-spacing:4px; color:#d4b896; margin:0; font-weight:600; text-transform:uppercase;">${escapeHtml(eyebrow)}</p>
+      </div>
+      <div class="eb-pad" style="padding:32px 36px;">
+        <h2 style="font-size:21px; font-weight:700; color:#111111; margin:0 0 10px;">${escapeHtml(heading)}</h2>
+        <p style="font-size:14px; color:#555555; line-height:1.7; margin:0 0 22px;">${intro}</p>
+        ${rows.length ? `<table class="eb-detail" style="width:100%; border-collapse:collapse; border:1px solid #f0e9dd; border-radius:10px;">${rowHtml}</table>` : ''}
+        ${bodyHtml}
+        ${cta ? `<div style="text-align:center; margin:26px 0 6px;"><a href="${cta.href}" class="eb-btn" style="display:inline-block; background:#b8956a; color:#ffffff; text-decoration:none; font-size:13px; letter-spacing:1px; padding:14px 34px; border-radius:40px; text-transform:uppercase; font-weight:700;">${escapeHtml(cta.label)}</a></div>` : ''}
+        ${footnote}
+      </div>
+      <div class="eb-footer-pad" style="background:#111111; padding:22px 24px; text-align:center;">
+        <p style="font-size:13px; color:#d4b896; margin:0 0 6px; font-weight:700; letter-spacing:2px;">${COMPANY.name}</p>
+        <p style="font-size:11px; color:#9a8b6f; margin:0;">${COMPANY.address}</p>
+        <p style="font-size:11px; color:#9a8b6f; margin:4px 0 0;">${COMPANY.callNumber} · WhatsApp ${COMPANY.whatsappNumber}</p>
+      </div>
+    </div>
+    </body></html>`;
+}
+
+const fmtRwf = (n) => `RWF ${Number(n || 0).toLocaleString('en-US')}`;
+const fmtDay = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
+
+// To the applicant, right after they apply.
+const privateLinkNote = (url) => (url
+  ? `<p style="font-size:12px; color:#999999; line-height:1.6; margin:18px 0 0; text-align:center;">This link is private to you: please do not share it.</p>`
+  : '');
+
+async function sendPremiumApplicationReceived(to, { name, planLabel, price, statusUrl }) {
+  const first = String(name || '').trim().split(/\s+/)[0] || 'there';
+  const subject = 'We received your Lash Membership application';
+  const html = membershipEmailHtml({
+    eyebrow: 'Lash Membership',
+    heading: `Thank you, ${first}!`,
+    intro: 'Your Lash Membership application has been received. Its status is <strong>pending</strong> until your advance payment is confirmed. Our team will call you within 24 hours to confirm your plan and arrange the payment.',
+    rows: [['Plan', planLabel, true], ['Amount (paid in advance)', fmtRwf(price)], ['Status', 'Pending · not paid yet']],
+    bodyHtml: `<p style="font-size:13px; color:#777777; line-height:1.7; margin:22px 0 0;">Your membership starts on the day your payment is confirmed. You can follow your application, and later your membership and receipts, on your private membership page.</p>`,
+    cta: { href: statusUrl || getPremiumUrl(), label: statusUrl ? 'View my membership page' : 'View membership details' },
+    footnote: privateLinkNote(statusUrl),
+  });
+  const text = `Hello ${first},\n\nYour Lash Membership application has been received.\nPlan: ${planLabel}\nAmount (paid in advance): ${fmtRwf(price)}\nStatus: Pending (not paid yet)\n\nWe will call you within 24 hours to confirm your plan and arrange payment. Your membership starts on the day your payment is confirmed.\n${statusUrl ? `\nYour private membership page: ${statusUrl}\n` : ''}\n${COMPANY.name}\n${COMPANY.callNumber}`;
+  return deliverEmail({ to, subject, html, text, tag: 'Premium' });
+}
+
+// To the studio, when someone applies.
+async function sendAdminPremiumApplication({ name, email, phone, planLabel, price, preferredStart, paymentPreference, message }) {
+  const to = process.env.ADMIN_EMAIL || process.env.SMTP_FROM || process.env.EMAIL_USER;
+  if (!to) return { delivered: false, error: 'No admin email configured' };
+  const base = (process.env.SITE_URL || 'https://www.extremebeautyrw.com').replace(/\/$/, '');
+  const subject = `New Lash Membership application — ${planLabel}`;
+  const html = membershipEmailHtml({
+    eyebrow: 'Studio Notification',
+    heading: 'New membership application',
+    intro: 'Someone has applied for the Lash Membership. Call them to confirm the plan and collect the advance payment.',
+    rows: [
+      ['Name', name],
+      ['Plan', planLabel, true],
+      ['Amount due', fmtRwf(price), true],
+      ['Phone', phone || '—'],
+      ['Email', email],
+      ['Preferred start', preferredStart ? fmtDay(preferredStart) : 'As soon as possible'],
+      ['Wants to pay by', paymentPreference || '—'],
+      ['Message', message || '—'],
+    ],
+    cta: { href: `${base}/admin/membership`, label: 'Open Lash Membership' },
+  });
+  const text = `New Lash Membership application\n\nName: ${name}\nPlan: ${planLabel}\nAmount due: ${fmtRwf(price)}\nPhone: ${phone || '-'}\nEmail: ${email}\nPreferred start: ${preferredStart ? fmtDay(preferredStart) : 'ASAP'}\nPay by: ${paymentPreference || '-'}\nMessage: ${message || '-'}`;
+  return deliverEmail({ to, subject, html, text, tag: 'Premium' });
+}
+
+// To the member, when the studio records a payment (first activation or renewal).
+async function sendPremiumActivated(to, { name, planLabel, membershipRef, startDate, endDate, amount, renewal, statusUrl }) {
+  const first = String(name || '').trim().split(/\s+/)[0] || 'there';
+  const subject = renewal ? 'Your Lash Membership has been renewed' : 'Welcome to the Lash Membership!';
+  const html = membershipEmailHtml({
+    eyebrow: renewal ? 'Membership Renewed' : 'Membership Active',
+    heading: renewal ? `Thank you for renewing, ${first}!` : `Welcome, ${first}!`,
+    intro: renewal
+      ? 'We have received your payment and extended your Lash Membership.'
+      : 'We have received your payment. Your Lash Membership is now active. Enjoy unlimited lash appointments and priority booking.',
+    rows: [
+      ['Member number', membershipRef, true],
+      ['Plan', planLabel],
+      ['Valid from', fmtDay(startDate)],
+      ['Valid until', fmtDay(endDate), true],
+      ['Amount paid', fmtRwf(amount)],
+    ],
+    bodyHtml: `<p style="font-size:13px; color:#777777; line-height:1.7; margin:22px 0 0;">Book online with this email address (<strong>${escapeHtml(to)}</strong>) or the phone number you registered, and your appointment is recognised as a member booking and given priority. You can also message us on WhatsApp at ${COMPANY.whatsappNumber}.</p>`,
+    cta: { href: getBookingUrl(), label: 'Book your lash appointment' },
+    footnote: statusUrl
+      ? `<p style="font-size:13px; color:#777777; line-height:1.7; margin:18px 0 0; text-align:center;">Your membership card, validity and payment receipts are on <a href="${statusUrl}" style="color:#b8956a; font-weight:700;">your private membership page</a>.</p>${privateLinkNote(statusUrl)}`
+      : '',
+  });
+  const text = `Hello ${first},\n\n${renewal ? 'Your Lash Membership has been renewed.' : 'Your Lash Membership is now active.'}\n\nMember number: ${membershipRef}\nPlan: ${planLabel}\nValid from: ${fmtDay(startDate)}\nValid until: ${fmtDay(endDate)}\nAmount paid: ${fmtRwf(amount)}\n\nBook with this email or your registered phone number and you will be recognised as a member: ${getBookingUrl()}\n${statusUrl ? `\nYour private membership page and receipts: ${statusUrl}\n` : ''}\n${COMPANY.name}`;
+  return deliverEmail({ to, subject, html, text, tag: 'Premium' });
+}
+
+// To the client, when the studio rejects an application or cancels a membership.
+async function sendPremiumClosed(to, { name, planLabel, reason, cancelled, statusUrl }) {
+  const first = String(name || '').trim().split(/\s+/)[0] || 'there';
+  const subject = cancelled ? 'Your Lash Membership has been cancelled' : 'About your Lash Membership application';
+  const intro = cancelled
+    ? 'Your Lash Membership has been cancelled. Your bookings will no longer be treated as member bookings.'
+    : 'Thank you for your interest in the Lash Membership. Unfortunately we are not able to accept your application at this time.';
+  const html = membershipEmailHtml({
+    eyebrow: 'Lash Membership',
+    heading: `Hello ${first},`,
+    intro,
+    rows: [['Plan', planLabel], ['Status', cancelled ? 'Cancelled' : 'Not accepted'], ...(reason ? [['Reason', reason]] : [])],
+    bodyHtml: `<p style="font-size:13px; color:#777777; line-height:1.7; margin:22px 0 0;">If you have any question, or think this is a mistake, please call us on ${COMPANY.callNumber} or WhatsApp ${COMPANY.whatsappNumber}. You are always welcome to book any of our services.</p>`,
+    cta: { href: statusUrl || getBookingUrl(), label: statusUrl ? 'View my membership page' : 'Book an appointment' },
+    footnote: privateLinkNote(statusUrl),
+  });
+  const text = `Hello ${first},\n\n${intro}\nPlan: ${planLabel}${reason ? `\nReason: ${reason}` : ''}\n\nQuestions? Call ${COMPANY.callNumber} or WhatsApp ${COMPANY.whatsappNumber}.${statusUrl ? `\n\nYour membership page: ${statusUrl}` : ''}\n\n${COMPANY.name}`;
+  return deliverEmail({ to, subject, html, text, tag: 'Premium' });
+}
+
+// To a client who asks for the link to their private membership page again.
+async function sendPremiumStatusLink(to, { name, url }) {
+  const first = String(name || '').trim().split(/\s+/)[0] || 'there';
+  const subject = 'Your Lash Membership page';
+  const html = membershipEmailHtml({
+    eyebrow: 'Lash Membership',
+    heading: `Hello ${first},`,
+    intro: 'Here is the link to your private membership page. There you can see your plan, your status, how long your membership is valid and your payment receipts.',
+    cta: { href: url, label: 'Open my membership page' },
+    footnote: `<p style="font-size:12px; color:#999999; line-height:1.6; margin:18px 0 0; text-align:center;">If you did not ask for this email, you can ignore it. This link is private to you: please do not share it.</p>`,
+  });
+  const text = `Hello ${first},\n\nYour private Lash Membership page: ${url}\n\nIf you did not ask for this email, you can ignore it.\n\n${COMPANY.name}`;
+  return deliverEmail({ to, subject, html, text, tag: 'Premium' });
+}
+
 module.exports = {
+  sendPremiumApplicationReceived,
+  sendAdminPremiumApplication,
+  sendPremiumActivated,
+  sendPremiumClosed,
+  sendPremiumStatusLink,
   sendOtpEmail,
   sendReplyEmail,
   sendBookingConfirmation,

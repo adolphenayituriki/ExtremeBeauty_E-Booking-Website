@@ -8,7 +8,7 @@ import {
 } from 'react-icons/fi';
 import { adminFetch } from '../../utils/adminApi';
 import { adminLoyaltyApi } from '../../utils/loyaltyApi';
-import { StatCard, Panel, Spinner, btn, timeAgo } from './adminUi';
+import { StatCard, Panel, Spinner, btn, timeAgo, PremiumBadge } from './adminUi';
 
 const statusConfig = {
   pending: { label: 'Pending', color: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200' },
@@ -212,7 +212,7 @@ const Dashboard = () => {
                         <p className={`m-0 leading-none ${isToday ? 'font-bold text-[0.85rem] mt-0.5' : 'font-cormorant font-bold text-xl'}`}>{isToday ? b.time : d.getDate()}</p>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-black truncate m-0">{b.firstName} {b.lastName}</p>
+                        <p className="text-sm font-semibold text-black truncate m-0">{b.firstName} {b.lastName} <PremiumBadge premium={b.premium} className="ml-1" /></p>
                         <p className="text-xs text-gray-500 truncate m-0 mt-0.5">{b.service}{!isToday && b.time ? ` \u00B7 ${b.time}` : ''}</p>
                       </div>
                       <span className={`px-2.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider rounded-full shrink-0 ${statusConfig[b.status]?.color || 'bg-gray-100 text-gray-600'}`}>{statusConfig[b.status]?.label || b.status}</span>
@@ -272,7 +272,7 @@ const Dashboard = () => {
                       {((b.firstName?.[0] || '') + (b.lastName?.[0] || '')).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-black truncate m-0">{b.firstName} {b.lastName}</p>
+                      <p className="text-sm font-semibold text-black truncate m-0">{b.firstName} {b.lastName} <PremiumBadge premium={b.premium} className="ml-1" /></p>
                       <p className="text-xs text-gray-500 truncate m-0 mt-0.5">{b.service}{b.bookingRef ? ` \u00B7 ${b.bookingRef}` : ''}</p>
                     </div>
                     <div className="flex flex-col items-end gap-1 shrink-0">

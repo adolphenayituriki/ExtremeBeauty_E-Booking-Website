@@ -1,5 +1,6 @@
 const Booking = require('../models/Booking');
 const { logChange } = require('../utils/audit');
+const { findActiveMembership, LASH_SERVICES } = require('./premiumController');
 const { sendBookingConfirmation, sendBookingStatusUpdate, sendAdminNewBooking, sendAdminStatusUpdate } = require('../utils/mailer');
 
 const getBookings = async (req, res) => {
@@ -52,10 +53,23 @@ const trackByPhone = async (req, res) => {
 const createBooking = async (req, res) => {
   try {
     const emailErrors = {};
-    const { trackingPin, ...rest } = req.body;
+    // premium/status/bookingRef are decided by the server, never taken from the request.
+    const { trackingPin, premium: _premium, status: _status, bookingRef: _ref, ...rest } = req.body || {};
     const booking = new Booking(rest);
     booking.bookingRef = 'EB-' + require('crypto').randomBytes(3).toString('hex').toUpperCase();
     booking.status = 'approved';
+    try {
+      const membership = await findActiveMembership({ email: booking.email, phone: booking.phone }, booking.date || new Date());
+      if (membership) {
+        booking.premium = {
+          membershipRef: membership.membershipRef,
+          plan: membership.plan,
+          covered: LASH_SERVICES.includes(booking.service),
+        };
+      }
+    } catch (e) {
+      console.log(`[Booking] Membership lookup failed: ${e.message}`);
+    }
     const saved = await booking.save();
     const { trackingPin: _pin, ...safe } = saved.toObject();
     const d = saved.date ? new Date(saved.date) : null;
@@ -69,6 +83,7 @@ const createBooking = async (req, res) => {
       time: saved.time || '',
       bookingRef: saved.bookingRef,
       phone: saved.phone || '',
+      premiumCovered: Boolean(saved.premium && saved.premium.covered),
     };
     if (saved.email) {
       try {
@@ -87,6 +102,7 @@ const createBooking = async (req, res) => {
         bookingRef: notify.bookingRef,
         email: saved.email || '',
         phone: saved.phone || '',
+        premium: saved.premium && saved.premium.membershipRef ? saved.premium : undefined,
       });
     } catch (e) {
       console.log(`[Booking] Admin notification error: ${e.message}`);

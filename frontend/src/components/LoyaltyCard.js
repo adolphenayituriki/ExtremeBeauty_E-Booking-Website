@@ -23,7 +23,7 @@ const SCRIPT = '"Great Vibes", "Brush Script MT", cursive';
 const SERIF = '"Cormorant Garamond", Georgia, serif';
 
 const abs = (style) => ({ position: 'absolute', ...style });
-const LOGO_RATIO = 144 / 374; // public/logo/logo-dark.png height ÷ width
+const LOGO_RATIO = 713 / 1895; // public/logo/logo-dark.png height ÷ width (transparent, HD)
 
 const LoyaltyCard = forwardRef(function LoyaltyCard(
   { fullName, membershipId, qrCodeUrl, stamps, stampsPerReward = 3, freeRewards = 0 },
@@ -49,7 +49,7 @@ const LoyaltyCard = forwardRef(function LoyaltyCard(
         width: '100%',
         aspectRatio: '3 / 2',
         containerType: 'inline-size',
-        borderRadius: u(3.4),
+        borderRadius: u(1.6),
         overflow: 'hidden',
         background: CREAM,
         color: INK,
@@ -64,15 +64,14 @@ const LoyaltyCard = forwardRef(function LoyaltyCard(
 
       {/* ---------- Portrait: hero image on the right, from the top edge down to the black band ---------- */}
       <div aria-hidden="true" style={abs({ right: 0, top: 0, width: u(45), height: u(45) })}>
-        {/* background-image (not <img> + object-fit): html2canvas ignores object-fit, so the saved image would be stretched */}
-        <div style={{ width: '100%', height: '100%', backgroundImage: 'url(/images/loyalty-portrait.png)', backgroundSize: 'cover', backgroundPosition: '55% 15%', backgroundRepeat: 'no-repeat' }} />
-        <div style={abs({ inset: 0, background: `linear-gradient(90deg, ${CREAM} 0%, rgba(251,246,234,0.45) 8%, rgba(251,246,234,0) 18%)` })} />
-        <div style={abs({ inset: 0, background: `linear-gradient(0deg, ${CREAM} 0%, rgba(251,246,234,0.6) 10%, rgba(251,246,234,0) 30%)` })} />
+        {/* Square crop of loyalty-portrait.png whose soft left/bottom edges are transparent pixels in the file itself,
+            so no colour is laid over the photo. Plain <img> sized to the file's own aspect ratio (no object-fit, which
+            html2canvas ignores); unlike background-image, html2canvas draws <img> at full resolution in the HD export. */}
+        <img src="/images/loyalty-portrait-card.png" alt="" style={{ width: '100%', height: '100%', display: 'block' }} />
       </div>
 
-      {/* ---------- Brand (top left) ---------- */}
-      {/* Studio logo (cropped PNG; background-image so html2canvas keeps its proportions) */}
-      <div role="img" aria-label="Extreme Beauty Lashes & Brows" style={abs({ left: u(4.5), top: u(5), width: u(31), height: u(31 * LOGO_RATIO), backgroundImage: 'url(/logo/logo-dark.png)', backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' })} />
+      {/* ---------- Brand (top left): studio logo, transparent HD PNG ---------- */}
+      <img src="/logo/logo-dark.png" alt="Extreme Beauty Lashes & Brows" style={abs({ left: u(4.5), top: u(5), width: u(31), height: u(31 * LOGO_RATIO), display: 'block' })} />
 
       {/* Divider + tagline */}
       <div aria-hidden="true" style={abs({ left: u(38.5), top: u(5), width: '2px', height: u(13), background: GOLD_GRAD })} />

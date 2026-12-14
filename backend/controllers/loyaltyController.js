@@ -158,7 +158,7 @@ const getMemberCard = async (req, res) => {
     const base = (process.env.SITE_URL || 'https://www.extremebeautyrw.com').replace(/\/$/, '');
     const scanUrl = `${base}/admin/loyalty/scan?token=${encodeURIComponent(member.qrToken)}&mid=${encodeURIComponent(member.membershipId)}`;
     const qrCodeDataUrl = await QRCode.toDataURL(scanUrl, {
-      width: 300,
+      width: 900,
       margin: 2,
       color: { dark: '#1a1a1a', light: '#ffffff' },
     });

@@ -70,6 +70,12 @@ const bookingSchema = new mongoose.Schema({
     type: String,
     select: false,
   },
+  // Set by the server when the client has an active Lash Membership on the appointment day.
+  premium: {
+    membershipRef: String,
+    plan: { type: String, enum: ['monthly', 'annual'] },
+    covered: Boolean, // true for lash services (included in the membership)
+  },
 }, {
   timestamps: true,
 });

@@ -30,11 +30,18 @@ const fmtTime = (d) => {
 };
 
 // Menu, grouped by what staff are doing. `badge` picks a live count (new bookings / new messages).
+// Notification kinds sent by /api/admin/notifications
+const NOTIF_KIND = {
+  booking: { to: '/admin/bookings', label: 'New booking', Icon: FiCalendar },
+  message: { to: '/admin/contacts', label: 'New message', Icon: FiInbox },
+  premium: { to: '/admin/membership', label: 'Membership application', Icon: FiStar },
+};
+
 const NAV_GROUPS = [
   { title: 'Studio', items: [
     { to: '/admin', label: 'Dashboard', icon: <FiGrid size={17} />, end: true },
     { to: '/admin/bookings', label: 'Bookings', icon: <FiCalendar size={17} />, badge: 'booking' },
-    { to: '/admin/contacts', label: 'Messages', icon: <FiInbox size={17} />, badge: 'contact' },
+    { to: '/admin/contacts', label: 'Messages', icon: <FiInbox size={17} />, badge: 'message' },
   ] },
   { title: 'Loyalty', items: [
     { to: '/admin/loyalty', label: 'Overview', icon: <FiAward size={17} />, end: true },
@@ -42,7 +49,7 @@ const NAV_GROUPS = [
     { to: '/admin/loyalty/scan', label: 'Scan Card', icon: <FiCamera size={17} /> },
   ] },
   { title: 'Membership', items: [
-    { to: '/admin/premium', label: 'Premium Requests', icon: <FiStar size={17} /> },
+    { to: '/admin/membership', label: 'Lash Membership', icon: <FiStar size={17} />, badge: 'premium' },
   ] },
   { title: 'Website', items: [
     { to: '/admin/services', label: 'Services & Prices', icon: <FiLayers size={17} /> },
@@ -209,14 +216,14 @@ const AdminLayout = () => {
                       <div className="flex-1 min-h-0 overflow-y-auto py-1.5">
                         {notifs.slice(0, 12).map((n) => {
                           const isNew = new Date(n.createdAt) > lastSeen();
-                          const to = n.kind === 'booking' ? '/admin/bookings' : '/admin/contacts';
+                          const to = NOTIF_KIND[n.kind]?.to || '/admin/contacts';
                           return (
                             <Link key={`${n.kind}-${n.id}`} to={to} onClick={() => setNotifOpen(false)} className={`group relative flex items-start gap-3.5 px-5 py-3 transition-all duration-150 cursor-pointer ${isNew ? '' : 'opacity-60 hover:opacity-100'}`}>
                               {isNew && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-r bg-gold" />}
-                              {n.kind === 'booking' ? <FiCalendar size={17} className="text-black group-hover:text-gold mt-0.5 shrink-0" strokeWidth={1.5} /> : <FiInbox size={17} className="text-black group-hover:text-gold mt-0.5 shrink-0" strokeWidth={1.5} />}
+                              {React.createElement(NOTIF_KIND[n.kind]?.Icon || FiInbox, { size: 17, className: 'text-black group-hover:text-gold mt-0.5 shrink-0', strokeWidth: 1.5 })}
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between gap-2"><p className="text-[0.8rem] font-medium text-black truncate leading-tight">{n.title}</p>{isNew && <span className="w-1.5 h-1.5 rounded-full bg-gold shrink-0" />}</div>
-                                <p className="text-[0.68rem] text-gray-500 truncate mt-1">{n.kind === 'booking' ? 'New booking' : 'New message'}{n.subtitle ? ` · ${n.subtitle}` : ''}</p>
+                                <p className="text-[0.68rem] text-gray-500 truncate mt-1">{NOTIF_KIND[n.kind]?.label || 'New message'}{n.subtitle ? ` · ${n.subtitle}` : ''}</p>
                                 <p className="text-[0.62rem] text-gray-400 mt-0.5 flex items-center gap-1"><FiClock size={10} /> {fmtTime(n.createdAt)}</p>
                               </div>
                               <FiArrowRight size={13} className="text-gray-300 group-hover:text-gold mt-1.5 shrink-0 transition-colors duration-150" />

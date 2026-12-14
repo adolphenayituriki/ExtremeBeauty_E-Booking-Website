@@ -30,8 +30,9 @@ import LoyaltyScanner from './pages/admin/LoyaltyScanner';
 import MyRewards from './pages/MyRewards';
 import JoinRewards from './pages/JoinRewards';
 import LoginRewards from './pages/LoginRewards';
-import Premium from './pages/Premium';
-import PremiumAdmin from './pages/admin/PremiumAdmin';
+import Membership from './pages/Membership';
+import MembershipStatus from './pages/MembershipStatus';
+import MembershipAdmin from './pages/admin/MembershipAdmin';
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -62,9 +63,11 @@ const LoyaltyProtectedRoute = ({ children }) => {
 };
 
 const PublicNavbar = () => { const { pathname } = useLocation(); if (pathname.startsWith('/admin')) return null; return <Navbar />; };
-const PublicFooter = () => { const { pathname } = useLocation(); if (pathname.startsWith('/admin')) return null; return <Footer />; };
-const PublicFloating = () => { const { pathname } = useLocation(); if (pathname.startsWith('/admin')) return null; return <FloatingButtons />; };
-const PublicNewServiceNotice = () => { const { pathname } = useLocation(); if (pathname.startsWith('/admin')) return null; return <NewServiceNotice />; };
+// The membership pages (application and private member page) are focused: no footer, floating buttons or pop-ups.
+const isFocused = (pathname) => /^\/membership(\/|$)/.test(pathname);
+const PublicFooter = () => { const { pathname } = useLocation(); if (pathname.startsWith('/admin') || isFocused(pathname)) return null; return <Footer />; };
+const PublicFloating = () => { const { pathname } = useLocation(); if (pathname.startsWith('/admin') || isFocused(pathname)) return null; return <FloatingButtons />; };
+const PublicNewServiceNotice = () => { const { pathname } = useLocation(); if (pathname.startsWith('/admin') || isFocused(pathname)) return null; return <NewServiceNotice />; };
 
 function App() {
   return (
@@ -84,7 +87,10 @@ function App() {
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/tracking" element={<Tracking />} />
                 <Route path="/teaching" element={<Teaching />} />
-                <Route path="/premium" element={<Premium />} />
+                <Route path="/membership" element={<Membership />} />
+                <Route path="/membership/status" element={<MembershipStatus />} />
+                <Route path="/membership/status/:token" element={<MembershipStatus />} />
+                <Route path="/premium" element={<Navigate to="/membership" replace />} />
 
                 <Route path="/join-rewards" element={<JoinRewards />} />
                 <Route path="/login-rewards" element={<LoginRewards />} />
@@ -102,7 +108,8 @@ function App() {
                   <Route path="loyalty" element={<LoyaltyDashboard />} />
                   <Route path="loyalty/members" element={<LoyaltyMembers />} />
                   <Route path="loyalty/scan" element={<LoyaltyScanner />} />
-                  <Route path="premium" element={<PremiumAdmin />} />
+                  <Route path="membership" element={<MembershipAdmin />} />
+                  <Route path="premium" element={<Navigate to="/admin/membership" replace />} />
                 </Route>
               </Routes>
             </main>

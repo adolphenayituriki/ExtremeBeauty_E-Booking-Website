@@ -73,7 +73,7 @@ const Footer = () => {
               {[
                 { to: '/', label: 'Home' },
                 { to: '/about', label: 'About Us' },
-                { to: '/premium', label: 'Premium Membership' },
+                { to: '/membership', label: 'Lash Membership' },
                 { to: '/booking', label: 'Book Now' },
                 { to: '/tracking', label: 'Track Booking' },
               ].map((link) => (

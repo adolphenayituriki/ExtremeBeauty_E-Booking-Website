@@ -148,6 +148,19 @@ const Booking = () => {
                 Ref: {bookingResult._id.slice(-8).toUpperCase()}
               </span>
             )}
+            {bookingResult.premium?.membershipRef && (
+              <div className="mt-6 mx-auto max-w-md rounded-2xl border border-gold/40 bg-gold/10 px-5 py-4 text-left flex items-start gap-3">
+                <span className="w-9 h-9 rounded-full bg-gold text-black flex items-center justify-center shrink-0 font-bold" aria-hidden="true">&#9733;</span>
+                <div>
+                  <p className="text-[0.66rem] uppercase tracking-[2px] text-gold font-semibold m-0">Lash Member {bookingResult.premium.membershipRef}</p>
+                  <p className="text-[0.84rem] text-gray-200 m-0 mt-1 leading-relaxed">
+                    {bookingResult.premium.covered
+                      ? 'We recognised your membership: this appointment is a priority booking and is covered by your membership. Nothing to pay at your visit.'
+                      : 'We recognised your membership: this appointment is a priority booking. This is not a lash service, so it is charged as usual, with any member offers that apply.'}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -489,6 +502,14 @@ const Booking = () => {
                     </label>
                     <textarea id="message" name="message" value={formData.message} onChange={handleChange} placeholder="Any special requests or notes..." rows="3" className={`${inputBase} resize-y min-h-[80px]`} />
                   </div>
+
+                  <p className="text-[0.74rem] text-gray-500 mb-3 flex items-start gap-1.5">
+                    <span className="text-gold" aria-hidden="true">&#9733;</span>
+                    <span>
+                      Lash Member? Use the email or phone you joined with and we will recognise you automatically.{' '}
+                      <Link to="/membership" className="text-gold hover:underline">About the Lash Membership</Link>
+                    </span>
+                  </p>
 
                   {/* Action Buttons */}
                   <div className="flex gap-2.5">
