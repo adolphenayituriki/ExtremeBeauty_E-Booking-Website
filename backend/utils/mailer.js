@@ -1067,6 +1067,65 @@ async function sendLoyaltyCardWelcome(to, { name, membershipId, cardUrl, joinUrl
   return deliverEmail({ to, subject, html, text, tag: 'Loyalty' });
 }
 
+async function sendLoyaltyVisitRecorded(to, { name, service, stamps, freeRewards, rewardEarned, cardUrl }) {
+  const first = String(name || '').trim().split(/\s+/)[0] || 'there';
+  const safeCard = cardUrl || `${(process.env.SITE_URL || 'https://www.extremebeautyrw.com').replace(/\/$/, '')}/login-rewards`;
+  const subject = rewardEarned ? 'Your 4th visit is FREE — Royal Card reward unlocked' : 'Your Royal Card visit was recorded';
+  const intro = rewardEarned
+    ? 'Great news! Your 3rd visit is complete and your <strong>4th visit is FREE</strong>. Show your QR code on your next visit to redeem it.'
+    : `Your visit was recorded. You now have <strong>${stamps}/3 stamps</strong> toward your free 4th visit.`;
+  const html = membershipEmailHtml({
+    eyebrow: 'Royal Card Loyalty',
+    heading: rewardEarned ? `Reward unlocked, ${first}!` : `Visit recorded, ${first}`,
+    intro,
+    rows: [
+      ['Service', service || 'Visit'],
+      ['Stamps', `${stamps}/3`, !rewardEarned],
+      ['Free rewards available', String(freeRewards ?? 0), rewardEarned],
+    ],
+    cta: { href: safeCard, label: 'View my Royal Card' },
+  });
+  const text = `Hello ${first},\n\n${rewardEarned ? 'Your 3rd visit is complete and your 4th visit is FREE.' : `Your visit was recorded. Stamps: ${stamps}/3.`}\nService: ${service || 'Visit'}\nFree rewards available: ${freeRewards ?? 0}\n\nView your card: ${safeCard}\n\n${COMPANY.name}`;
+  return deliverEmail({ to, subject, html, text, tag: 'Loyalty' });
+}
+
+async function sendLoyaltyRewardRedeemed(to, { name, service, freeRewards, cardUrl }) {
+  const first = String(name || '').trim().split(/\s+/)[0] || 'there';
+  const safeCard = cardUrl || `${(process.env.SITE_URL || 'https://www.extremebeautyrw.com').replace(/\/$/, '')}/login-rewards`;
+  const subject = 'Your Royal Card free service was redeemed';
+  const html = membershipEmailHtml({
+    eyebrow: 'Royal Card Loyalty',
+    heading: `Enjoy your free service, ${first}!`,
+    intro: 'Your free Royal Card service has been redeemed. A new stamp cycle has started — visit 3 times to earn your next free 4th visit.',
+    rows: [
+      ['Redeemed service', service || 'Free service'],
+      ['Free rewards remaining', String(freeRewards ?? 0)],
+      ['Next reward', '3 visits = 4th free'],
+    ],
+    cta: { href: safeCard, label: 'View my Royal Card' },
+  });
+  const text = `Hello ${first},\n\nYour free Royal Card service was redeemed.\nService: ${service || 'Free service'}\nFree rewards remaining: ${freeRewards ?? 0}\n\nView your card: ${safeCard}\n\n${COMPANY.name}`;
+  return deliverEmail({ to, subject, html, text, tag: 'Loyalty' });
+}
+
+async function sendLoyaltyStatusUpdate(to, { name, status, cardUrl }) {
+  const first = String(name || '').trim().split(/\s+/)[0] || 'there';
+  const safeCard = cardUrl || `${(process.env.SITE_URL || 'https://www.extremebeautyrw.com').replace(/\/$/, '')}/login-rewards`;
+  const active = status === 'active';
+  const subject = active ? 'Your Royal Card is active again' : 'Your Royal Card status was updated';
+  const html = membershipEmailHtml({
+    eyebrow: 'Royal Card Loyalty',
+    heading: active ? `Your card is active, ${first}` : `Card status update, ${first}`,
+    intro: active
+      ? 'Your Royal Card is active again. You can continue collecting stamps and rewards at Extreme Beauty.'
+      : 'Your Royal Card has been suspended. If you think this is a mistake, please contact Extreme Beauty.',
+    rows: [['Membership status', active ? 'Active' : 'Suspended', active]],
+    cta: { href: safeCard, label: 'View my Royal Card' },
+  });
+  const text = `Hello ${first},\n\nYour Royal Card status is now: ${active ? 'Active' : 'Suspended'}.\n\nView your card: ${safeCard}\n\n${COMPANY.name}`;
+  return deliverEmail({ to, subject, html, text, tag: 'Loyalty' });
+}
+
 module.exports = {
   sendPremiumApplicationReceived,
   sendAdminPremiumApplication,
@@ -1074,6 +1133,9 @@ module.exports = {
   sendPremiumClosed,
   sendPremiumStatusLink,
   sendLoyaltyCardWelcome,
+  sendLoyaltyVisitRecorded,
+  sendLoyaltyRewardRedeemed,
+  sendLoyaltyStatusUpdate,
   sendOtpEmail,
   sendReplyEmail,
   sendBookingConfirmation,

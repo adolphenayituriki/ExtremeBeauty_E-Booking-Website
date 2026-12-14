@@ -1,5 +1,8 @@
 const LoyaltyMember = require('../models/LoyaltyMember');
 const LoyaltyVisit = require('../models/LoyaltyVisit');
+const { sendLoyaltyVisitRecorded, sendLoyaltyRewardRedeemed, sendLoyaltyStatusUpdate } = require('../utils/mailer');
+
+const SITE_BASE = (process.env.SITE_URL || 'https://www.extremebeautyrw.com').replace(/\/$/, '');
 
 const STAMPS_PER_REWARD = 3;
 // A second visit for the same member within this window is almost always a double scan / double click.
@@ -180,6 +183,15 @@ const confirmVisit = async (req, res) => {
       kind: 'visit',
     });
 
+    sendLoyaltyVisitRecorded(member.email, {
+      name: member.getFullName(),
+      service,
+      stamps: member.stamps || 0,
+      freeRewards: member.freeRewards || 0,
+      rewardEarned,
+      cardUrl: `${SITE_BASE}/login-rewards`,
+    }).catch((e) => console.error('[Loyalty] visit email failed:', e.message));
+
     const left = STAMPS_PER_REWARD - member.stamps;
     res.status(201).json({
       success: true,
@@ -223,6 +235,13 @@ const redeemFreeReward = async (req, res) => {
       kind: 'redemption',
     });
 
+    sendLoyaltyRewardRedeemed(member.email, {
+      name: member.getFullName(),
+      service,
+      freeRewards: member.freeRewards || 0,
+      cardUrl: `${SITE_BASE}/login-rewards`,
+    }).catch((e) => console.error('[Loyalty] redeem email failed:', e.message));
+
     res.json({
       success: true,
       data: { freeRewards: member.freeRewards, rewardsRedeemed: member.rewardsRedeemed, member: memberSummary(member) },
@@ -246,6 +265,13 @@ const updateMemberStatus = async (req, res) => {
       { new: true },
     ).select('-password -qrToken -qrCode');
     if (!member) return res.status(404).json({ success: false, message: 'Member not found' });
+
+    sendLoyaltyStatusUpdate(member.email, {
+      name: member.getFullName(),
+      status,
+      cardUrl: `${SITE_BASE}/login-rewards`,
+    }).catch((e) => console.error('[Loyalty] status email failed:', e.message));
+
     res.json({ success: true, data: member });
   } catch (error) {
     if (error.name === 'CastError') return res.status(404).json({ success: false, message: 'Member not found' });
