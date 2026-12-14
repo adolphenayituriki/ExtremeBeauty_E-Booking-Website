@@ -589,23 +589,25 @@ const MyRewards = () => {
                 </div>
               )}
             </section>
-
-            <footer className="rounded-2xl border border-black/[0.06] bg-[#1f1406] px-5 sm:px-6 py-5 text-[#f3ead8]">
-              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                <div>
-                  <p className="m-0 font-cormorant text-2xl font-semibold text-[#f6d873]">Extreme Beauty Lashes &amp; Brows</p>
-                  <p className="m-0 mt-1 text-xs sm:text-sm text-[#e8d7ae]">Royal Card support: show your QR code at every visit. Need help? Call/WhatsApp +250 787 035 643.</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                  <Link to="/booking" className="text-[#f6d873] font-semibold hover:underline">Book a visit</Link>
-                  <Link to="/contact" className="text-[#f6d873] font-semibold hover:underline">Contact us</Link>
-                  <a href="https://www.extremebeautyrw.com" target="_blank" rel="noreferrer" className="text-[#e8d7ae] hover:text-white">extremebeautyrw.com</a>
-                </div>
-              </div>
-            </footer>
           </div>
         )}
       </div>
+
+      {member && (
+        <footer className="border-t border-[#d9b24a]/30 bg-[#1f1406] px-5 sm:px-8 py-5 text-[#f3ead8]">
+          <div className="max-w-[1100px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <p className="m-0 font-cormorant text-2xl font-semibold text-[#f6d873]">Extreme Beauty Lashes &amp; Brows</p>
+              <p className="m-0 mt-1 text-xs sm:text-sm text-[#e8d7ae]">Royal Card support: show your QR code at every visit. Need help? Call/WhatsApp +250 787 035 643.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+              <Link to="/booking" className="text-[#f6d873] font-semibold hover:underline">Book a visit</Link>
+              <Link to="/contact" className="text-[#f6d873] font-semibold hover:underline">Contact us</Link>
+              <a href="https://www.extremebeautyrw.com" target="_blank" rel="noreferrer" className="text-[#e8d7ae] hover:text-white">extremebeautyrw.com</a>
+            </div>
+          </div>
+        </footer>
+      )}
 
       {/* Full-screen QR for fast scanning at the counter */}
       {qrOpen && qrCodeUrl && (
