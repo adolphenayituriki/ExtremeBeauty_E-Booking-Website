@@ -80,6 +80,29 @@ const MyRewards = () => {
         return;
       }
 
+      const loadImageData = (src) => new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0);
+            resolve({ data: canvas.toDataURL('image/jpeg', 0.92), w: img.naturalWidth, h: img.naturalHeight });
+          } catch {
+            resolve(null);
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+
+      const logo = await loadImageData('/logo/logo-dark.png');
+
       const doc = new jsPDF({ unit: 'pt', format: 'a4' });
       const pageW = doc.internal.pageSize.getWidth();
       const pageH = doc.internal.pageSize.getHeight();
@@ -94,82 +117,110 @@ const MyRewards = () => {
         doc.text(String(text ?? ''), x, yy, { align, maxWidth });
       };
 
-      const newPageIfNeeded = (needed = 24) => {
-        if (y + needed > pageH - 44) {
-          doc.addPage();
-          y = 44;
-          drawTableHeader();
+      const drawPageFooter = () => {
+        const totalPages = doc.internal.getNumberOfPages();
+        for (let i = 1; i <= totalPages; i += 1) {
+          doc.setPage(i);
+          doc.setFillColor(31, 20, 6);
+          doc.rect(0, pageH - 44, pageW, 44, 'F');
+          doc.setFillColor(201, 150, 43);
+          doc.rect(0, pageH - 44, pageW, 2, 'F');
+          write('Extreme Beauty Lashes & Brows', margin, pageH - 24, { bold: true, size: 8.5, color: [246, 216, 115] });
+          write('Royal Card support: +250 787 035 643  •  extremebeautyrw.com', margin, pageH - 12, { size: 7.5, color: [232, 215, 174] });
+          write(`Page ${i} of ${totalPages}`, pageW - margin, pageH - 18, { size: 8, color: [232, 215, 174], align: 'right' });
         }
       };
 
       const drawTableHeader = () => {
         doc.setFillColor(250, 246, 238);
-        doc.roundedRect(margin, y - 10, contentW, 22, 4, 4, 'F');
+        doc.setDrawColor(230, 216, 191);
+        doc.roundedRect(margin, y - 11, contentW, 24, 4, 4, 'FD');
         write('Date', margin + 10, y + 4, { bold: true, size: 9, color: [90, 70, 40] });
-        write('Service', margin + 120, y + 4, { bold: true, size: 9, color: [90, 70, 40] });
-        write('Type', margin + 340, y + 4, { bold: true, size: 9, color: [90, 70, 40] });
-        write('Result', margin + 430, y + 4, { bold: true, size: 9, color: [90, 70, 40] });
-        y += 24;
+        write('Service', margin + 115, y + 4, { bold: true, size: 9, color: [90, 70, 40] });
+        write('Type', margin + 330, y + 4, { bold: true, size: 9, color: [90, 70, 40] });
+        write('Result', margin + 415, y + 4, { bold: true, size: 9, color: [90, 70, 40] });
+        y += 28;
       };
 
+      const newPageIfNeeded = (needed = 28) => {
+        if (y + needed > pageH - 60) {
+          doc.addPage();
+          y = 48;
+          drawTableHeader();
+        }
+      };
+
+      // Header
       doc.setFillColor(31, 20, 6);
-      doc.rect(0, 0, pageW, 92, 'F');
+      doc.rect(0, 0, pageW, 96, 'F');
       doc.setFillColor(201, 150, 43);
-      doc.rect(0, 92, pageW, 3, 'F');
-      write('Extreme Beauty Lashes & Brows', margin, 36, { bold: true, size: 18, color: [246, 216, 115] });
-      write('Royal Card - Visit History', margin, 58, { size: 11, color: [232, 215, 174] });
-      write(`Generated ${new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}`, pageW - margin, 58, { size: 9, color: [232, 215, 174], align: 'right' });
+      doc.rect(0, 96, pageW, 3, 'F');
 
-      y = 126;
-      write(fullName, margin, y, { bold: true, size: 14, color: [31, 20, 6] });
-      write(`Member ID: ${membershipId}`, margin, y + 18, { size: 10, color: [90, 90, 90] });
-      write(`Member since: ${memberSince}`, margin, y + 32, { size: 10, color: [90, 90, 90] });
+      if (logo?.data) {
+        const logoH = 38;
+        const logoW = (logo.w / logo.h) * logoH;
+        // place logo on a white pill for contrast
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(margin, 22, logoW + 16, logoH + 14, 6, 6, 'F');
+        doc.addImage(logo.data, 'JPEG', margin + 8, 29, logoW, logoH);
+        const textX = margin + logoW + 34;
+        write('Royal Card - Visit History', textX, 42, { bold: true, size: 16, color: [246, 216, 115] });
+        write('Extreme Beauty Lashes & Brows', textX, 60, { size: 10, color: [232, 215, 174] });
+      } else {
+        write('Extreme Beauty Lashes & Brows', margin, 38, { bold: true, size: 18, color: [246, 216, 115] });
+        write('Royal Card - Visit History', margin, 60, { size: 11, color: [232, 215, 174] });
+      }
+      write(`Generated ${new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}`, pageW - margin, 76, { size: 9, color: [232, 215, 174], align: 'right' });
 
+      // Member info
+      y = 128;
+      write(fullName, margin, y, { bold: true, size: 15, color: [31, 20, 6] });
+      y += 20;
+      write(`Member ID: ${membershipId}`, margin, y, { size: 10, color: [90, 90, 90] });
+      write(`Member since: ${memberSince}`, margin + 220, y, { size: 10, color: [90, 90, 90] });
+
+      // Stats boxes (placed below member info with clear gap)
+      y += 22;
       const stats = [
         ['Total visits', String(visitCount)],
         ['Rewards available', String(freeRewards)],
         ['Rewards redeemed', String(rewardsRedeemed)],
       ];
-      const boxW = (contentW - 16) / 3;
+      const boxGap = 10;
+      const boxW = (contentW - boxGap * 2) / 3;
+      const boxH = 58;
       stats.forEach(([label, value], i) => {
-        const x = margin + i * (boxW + 8);
+        const x = margin + i * (boxW + boxGap);
         doc.setFillColor(251, 248, 242);
         doc.setDrawColor(230, 216, 191);
-        doc.roundedRect(x, y - 8, boxW, 48, 8, 8, 'FD');
-        write(value, x + 14, y + 14, { bold: true, size: 18, color: [160, 122, 58] });
-        write(label, x + 14, y + 30, { size: 9, color: [90, 90, 90] });
+        doc.roundedRect(x, y, boxW, boxH, 8, 8, 'FD');
+        write(value, x + 16, y + 24, { bold: true, size: 20, color: [160, 122, 58] });
+        write(label, x + 16, y + 42, { size: 9, color: [90, 90, 90] });
       });
 
-      y += 72;
+      y += boxH + 28;
       write('Visit history', margin, y, { bold: true, size: 13, color: [31, 20, 6] });
       write(`${all.length} visit${all.length === 1 ? '' : 's'}`, pageW - margin, y, { size: 9, color: [110, 110, 110], align: 'right' });
-      y += 18;
+      y += 20;
       drawTableHeader();
 
       all.forEach((v) => {
-        newPageIfNeeded(26);
+        newPageIfNeeded(28);
         const d = new Date(v.visitedAt);
         const date = d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
         const service = v.service || (v.kind === 'redemption' ? 'Free service' : 'Visit');
         const type = v.kind === 'redemption' ? 'Redemption' : 'Paid visit';
         const result = v.kind === 'redemption' ? 'Free service redeemed' : (v.rewardEarned ? 'Reward earned (+1 stamp)' : '+1 stamp');
         write(date, margin + 10, y + 4, { size: 9, color: [50, 50, 50] });
-        write(service, margin + 120, y + 4, { size: 9, color: [30, 30, 30], maxWidth: 205 });
-        write(type, margin + 340, y + 4, { size: 9, color: v.kind === 'redemption' ? [138, 102, 40] : [70, 70, 70] });
-        write(result, margin + 430, y + 4, { size: 9, color: v.rewardEarned || v.kind === 'redemption' ? [138, 102, 40] : [70, 70, 70], maxWidth: contentW - 440 });
+        write(service, margin + 115, y + 4, { size: 9, color: [30, 30, 30], maxWidth: 200 });
+        write(type, margin + 330, y + 4, { size: 9, color: v.kind === 'redemption' ? [138, 102, 40] : [70, 70, 70] });
+        write(result, margin + 415, y + 4, { size: 9, color: v.rewardEarned || v.kind === 'redemption' ? [138, 102, 40] : [70, 70, 70], maxWidth: contentW - 425 });
         doc.setDrawColor(235, 230, 220);
-        doc.line(margin, y + 11, pageW - margin, y + 11);
-        y += 24;
+        doc.line(margin, y + 12, pageW - margin, y + 12);
+        y += 26;
       });
 
-      const totalPages = doc.internal.getNumberOfPages();
-      for (let i = 1; i <= totalPages; i += 1) {
-        doc.setPage(i);
-        doc.setDrawColor(230, 216, 191);
-        doc.line(margin, pageH - 30, pageW - margin, pageH - 30);
-        write('Extreme Beauty Lashes & Brows  •  extremebeautyrw.com', margin, pageH - 18, { size: 8, color: [130, 120, 100] });
-        write(`Page ${i} of ${totalPages}`, pageW - margin, pageH - 18, { size: 8, color: [130, 120, 100], align: 'right' });
-      }
+      drawPageFooter();
 
       doc.save(`extreme-beauty-visit-history-${membershipId || 'card'}.pdf`);
       toast.success('Visit history downloaded');
@@ -182,6 +233,7 @@ const MyRewards = () => {
   };
 
   const handleSave = async () => {
+    const el = cardRef.current;
     if (!el) return;
     setSaving(true);
     try {
@@ -538,16 +590,16 @@ const MyRewards = () => {
               )}
             </section>
 
-            <footer className="rounded-2xl border border-black/[0.06] bg-white/70 px-5 py-4">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-gray-600">
+            <footer className="rounded-2xl border border-black/[0.06] bg-[#1f1406] px-5 sm:px-6 py-5 text-[#f3ead8]">
+              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div>
-                  <p className="m-0 font-semibold text-[#1f1406]">Extreme Beauty Lashes &amp; Brows</p>
-                  <p className="m-0 mt-1">Royal Card support: show your QR code at every visit. Need help? Call/WhatsApp +250 787 035 643.</p>
+                  <p className="m-0 font-cormorant text-2xl font-semibold text-[#f6d873]">Extreme Beauty Lashes &amp; Brows</p>
+                  <p className="m-0 mt-1 text-xs sm:text-sm text-[#e8d7ae]">Royal Card support: show your QR code at every visit. Need help? Call/WhatsApp +250 787 035 643.</p>
                 </div>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 sm:justify-end">
-                  <Link to="/booking" className="text-[#8a6628] font-semibold hover:underline">Book a visit</Link>
-                  <Link to="/contact" className="text-[#8a6628] font-semibold hover:underline">Contact us</Link>
-                  <span className="text-gray-500">extremebeautyrw.com</span>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                  <Link to="/booking" className="text-[#f6d873] font-semibold hover:underline">Book a visit</Link>
+                  <Link to="/contact" className="text-[#f6d873] font-semibold hover:underline">Contact us</Link>
+                  <a href="https://www.extremebeautyrw.com" target="_blank" rel="noreferrer" className="text-[#e8d7ae] hover:text-white">extremebeautyrw.com</a>
                 </div>
               </div>
             </footer>
