@@ -6,6 +6,7 @@ import {
   FiExternalLink, FiMessageCircle, FiChevronRight, FiCopy, FiCalendar, FiRotateCcw, FiUserCheck,
 } from 'react-icons/fi';
 import { adminFetch } from '../../utils/adminApi';
+import { SITE_URL } from '../../utils/seoData';
 import { PageHeader, btn, fmtDate, fmtDateTime, timeAgo, Spinner } from './adminUi';
 
 // Keep in sync with backend/models/PremiumRequest.js (PLANS)
@@ -483,7 +484,7 @@ const MembershipAdmin = () => {
     return a;
   };
 
-  const memberLink = (r) => (r.accessToken ? `${window.location.origin}/membership/status/${r.accessToken}` : '');
+  const memberLink = (r) => (r.accessToken ? `${SITE_URL}/membership/status/${r.accessToken}` : '');
   const copyLink = async (r) => {
     try {
       await navigator.clipboard.writeText(memberLink(r));
