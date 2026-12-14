@@ -33,6 +33,7 @@ import LoginRewards from './pages/LoginRewards';
 import Membership from './pages/Membership';
 import MembershipStatus from './pages/MembershipStatus';
 import MembershipAdmin from './pages/admin/MembershipAdmin';
+import ProfileAdmin from './pages/admin/ProfileAdmin';
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -100,16 +101,16 @@ function App() {
                 <Route path="/admin/login" element={<AdminLogin />} />
                 <Route path="/admin" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
                   <Route index element={<Dashboard />} />
+                  <Route path="profile" element={<ProfileAdmin />} />
                   <Route path="bookings" element={<BookingsAdmin />} />
                   <Route path="contacts" element={<ContactsAdmin />} />
                   <Route path="services" element={<ServicesAdmin />} />
+                  <Route path="membership" element={<MembershipAdmin />} />
                   <Route path="content" element={<ContentAdmin />} />
-                  <Route path="admins" element={<OwnerRoute><AdminsAdmin /></OwnerRoute>} />
+                  <Route path="admins" element={<AdminsAdmin />} />
                   <Route path="loyalty" element={<LoyaltyDashboard />} />
                   <Route path="loyalty/members" element={<LoyaltyMembers />} />
                   <Route path="loyalty/scan" element={<LoyaltyScanner />} />
-                  <Route path="membership" element={<MembershipAdmin />} />
-                  <Route path="premium" element={<Navigate to="/admin/membership" replace />} />
                 </Route>
               </Routes>
             </main>
