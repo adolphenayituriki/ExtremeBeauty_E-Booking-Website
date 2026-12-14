@@ -1001,7 +1001,7 @@ async function sendPremiumActivated(to, { name, planLabel, membershipRef, startD
       ['Valid until', fmtDay(endDate), true],
       ['Amount paid', fmtRwf(amount)],
     ],
-    bodyHtml: `<p style="font-size:13px; color:#777777; line-height:1.7; margin:22px 0 0;">Book online with this email address (<strong>${escapeHtml(to)}</strong>) or the phone number you registered, and your appointment is recognised as a member booking and given priority. You can also message us on WhatsApp at ${COMPANY.whatsappNumber}.</p>`,
+    bodyHtml: `<p style="font-size:13px; color:#777777; line-height:1.7; margin:22px 0 0;">Book online with this email address (<strong>${escapeHtml(to)}</strong>) you registered, and your appointment is recognised as a member booking and given priority. You can also message us on WhatsApp at ${COMPANY.whatsappNumber}.</p>`,
     cta: { href: getBookingUrl(), label: 'Book your lash appointment' },
     footnote: statusUrl
       ? `<p style="font-size:13px; color:#777777; line-height:1.7; margin:18px 0 0; text-align:center;">Your membership card, validity and payment receipts are on <a href="${statusUrl}" style="color:#b8956a; font-weight:700;">your private membership page</a>.</p>${privateLinkNote(statusUrl)}`
