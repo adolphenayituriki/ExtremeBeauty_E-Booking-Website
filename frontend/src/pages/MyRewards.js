@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiLogOut, FiDownload, FiRefreshCw, FiCheck, FiCalendar, FiGift, FiMaximize, FiX, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import html2canvas from 'html2canvas';
+import { jsPDF } from 'jspdf';
 import { useLoyaltyAuth } from '../context/LoyaltyAuthContext';
 import { loyaltyApi } from '../utils/loyaltyApi';
 import LoyaltyCard from '../components/LoyaltyCard';
@@ -28,6 +29,7 @@ const MyRewards = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [savingHistory, setSavingHistory] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [historyPage, setHistoryPage] = useState(1);
   const cardRef = useRef(null);
@@ -68,8 +70,118 @@ const MyRewards = () => {
     await load();
   };
 
+  const handleSaveHistory = async () => {
+    setSavingHistory(true);
+    try {
+      const res = await loyaltyApi.getVisits().catch(() => null);
+      const all = (res?.visits || profile?.recentVisits || []).slice().sort((a, b) => new Date(a.visitedAt) - new Date(b.visitedAt));
+      if (!all.length) {
+        toast.info('No visit history to download yet.');
+        return;
+      }
+
+      const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 40;
+      const contentW = pageW - margin * 2;
+      let y = 0;
+
+      const write = (text, x, yy, { bold = false, size = 10, color = [40, 40, 40], align = 'left', maxWidth } = {}) => {
+        doc.setFont('helvetica', bold ? 'bold' : 'normal');
+        doc.setFontSize(size);
+        doc.setTextColor(...color);
+        doc.text(String(text ?? ''), x, yy, { align, maxWidth });
+      };
+
+      const newPageIfNeeded = (needed = 24) => {
+        if (y + needed > pageH - 44) {
+          doc.addPage();
+          y = 44;
+          drawTableHeader();
+        }
+      };
+
+      const drawTableHeader = () => {
+        doc.setFillColor(250, 246, 238);
+        doc.roundedRect(margin, y - 10, contentW, 22, 4, 4, 'F');
+        write('Date', margin + 10, y + 4, { bold: true, size: 9, color: [90, 70, 40] });
+        write('Service', margin + 120, y + 4, { bold: true, size: 9, color: [90, 70, 40] });
+        write('Type', margin + 340, y + 4, { bold: true, size: 9, color: [90, 70, 40] });
+        write('Result', margin + 430, y + 4, { bold: true, size: 9, color: [90, 70, 40] });
+        y += 24;
+      };
+
+      doc.setFillColor(31, 20, 6);
+      doc.rect(0, 0, pageW, 92, 'F');
+      doc.setFillColor(201, 150, 43);
+      doc.rect(0, 92, pageW, 3, 'F');
+      write('Extreme Beauty Lashes & Brows', margin, 36, { bold: true, size: 18, color: [246, 216, 115] });
+      write('Royal Card - Visit History', margin, 58, { size: 11, color: [232, 215, 174] });
+      write(`Generated ${new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}`, pageW - margin, 58, { size: 9, color: [232, 215, 174], align: 'right' });
+
+      y = 126;
+      write(fullName, margin, y, { bold: true, size: 14, color: [31, 20, 6] });
+      write(`Member ID: ${membershipId}`, margin, y + 18, { size: 10, color: [90, 90, 90] });
+      write(`Member since: ${memberSince}`, margin, y + 32, { size: 10, color: [90, 90, 90] });
+
+      const stats = [
+        ['Total visits', String(visitCount)],
+        ['Rewards available', String(freeRewards)],
+        ['Rewards redeemed', String(rewardsRedeemed)],
+      ];
+      const boxW = (contentW - 16) / 3;
+      stats.forEach(([label, value], i) => {
+        const x = margin + i * (boxW + 8);
+        doc.setFillColor(251, 248, 242);
+        doc.setDrawColor(230, 216, 191);
+        doc.roundedRect(x, y - 8, boxW, 48, 8, 8, 'FD');
+        write(value, x + 14, y + 14, { bold: true, size: 18, color: [160, 122, 58] });
+        write(label, x + 14, y + 30, { size: 9, color: [90, 90, 90] });
+      });
+
+      y += 72;
+      write('Visit history', margin, y, { bold: true, size: 13, color: [31, 20, 6] });
+      write(`${all.length} visit${all.length === 1 ? '' : 's'}`, pageW - margin, y, { size: 9, color: [110, 110, 110], align: 'right' });
+      y += 18;
+      drawTableHeader();
+
+      all.forEach((v) => {
+        newPageIfNeeded(26);
+        const d = new Date(v.visitedAt);
+        const date = d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+        const service = v.service || (v.kind === 'redemption' ? 'Free service' : 'Visit');
+        const type = v.kind === 'redemption' ? 'Redemption' : 'Paid visit';
+        const result = v.kind === 'redemption' ? 'Free service redeemed' : (v.rewardEarned ? 'Reward earned (+1 stamp)' : '+1 stamp');
+        write(date, margin + 10, y + 4, { size: 9, color: [50, 50, 50] });
+        write(service, margin + 120, y + 4, { size: 9, color: [30, 30, 30], maxWidth: 205 });
+        write(type, margin + 340, y + 4, { size: 9, color: v.kind === 'redemption' ? [138, 102, 40] : [70, 70, 70] });
+        write(result, margin + 430, y + 4, { size: 9, color: v.rewardEarned || v.kind === 'redemption' ? [138, 102, 40] : [70, 70, 70], maxWidth: contentW - 440 });
+        doc.setDrawColor(235, 230, 220);
+        doc.line(margin, y + 11, pageW - margin, y + 11);
+        y += 24;
+      });
+
+      const totalPages = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i += 1) {
+        doc.setPage(i);
+        doc.setDrawColor(230, 216, 191);
+        doc.line(margin, pageH - 30, pageW - margin, pageH - 30);
+        write('Extreme Beauty Lashes & Brows  •  extremebeautyrw.com', margin, pageH - 18, { size: 8, color: [130, 120, 100] });
+        write(`Page ${i} of ${totalPages}`, pageW - margin, pageH - 18, { size: 8, color: [130, 120, 100], align: 'right' });
+      }
+
+      doc.save(`extreme-beauty-visit-history-${membershipId || 'card'}.pdf`);
+      toast.success('Visit history downloaded');
+    } catch (e) {
+      console.error('Visit history PDF save failed:', e);
+      toast.error('Could not download visit history. Please try again.');
+    } finally {
+      setSavingHistory(false);
+    }
+  };
+
   const handleSave = async () => {
-    const el = cardRef.current;
     if (!el) return;
     setSaving(true);
     try {
@@ -355,9 +467,15 @@ const MyRewards = () => {
                     <p className="text-xs text-gray-500 m-0 mt-0.5">Your latest visits, rewards and redemptions</p>
                   </div>
                 </div>
-                {visits.length > 0 && (
-                  <span className="text-xs font-semibold text-gray-700 bg-black/[0.04] px-3 py-1.5 rounded-full shrink-0">{plural(visits.length, 'visit')}</span>
-                )}
+                <div className="flex items-center gap-2 shrink-0">
+                  {visits.length > 0 && (
+                    <span className="text-xs font-semibold text-gray-700 bg-black/[0.04] px-3 py-1.5 rounded-full">{plural(visits.length, 'visit')}</span>
+                  )}
+                  <button type="button" onClick={handleSaveHistory} disabled={savingHistory || visits.length === 0} className="inline-flex items-center gap-1.5 rounded-lg border border-[#d9b24a]/60 bg-white px-3 py-1.5 text-xs font-semibold text-[#1f1406] hover:bg-[#fbf3dc] disabled:opacity-50 disabled:cursor-not-allowed">
+                    <FiDownload size={13} aria-hidden="true" />
+                    {savingHistory ? 'Saving…' : 'Download PDF'}
+                  </button>
+                </div>
               </div>
 
               {visits.length ? (
@@ -419,6 +537,20 @@ const MyRewards = () => {
                 </div>
               )}
             </section>
+
+            <footer className="rounded-2xl border border-black/[0.06] bg-white/70 px-5 py-4">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-gray-600">
+                <div>
+                  <p className="m-0 font-semibold text-[#1f1406]">Extreme Beauty Lashes &amp; Brows</p>
+                  <p className="m-0 mt-1">Royal Card support: show your QR code at every visit. Need help? Call/WhatsApp +250 787 035 643.</p>
+                </div>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 sm:justify-end">
+                  <Link to="/booking" className="text-[#8a6628] font-semibold hover:underline">Book a visit</Link>
+                  <Link to="/contact" className="text-[#8a6628] font-semibold hover:underline">Contact us</Link>
+                  <span className="text-gray-500">extremebeautyrw.com</span>
+                </div>
+              </div>
+            </footer>
           </div>
         )}
       </div>
