@@ -610,16 +610,17 @@ const MyRewards = () => {
       </div>
 
       {member && (
-        <footer className="border-t border-[#d9b24a]/30 bg-[#030712] px-5 sm:px-8 py-5 text-[#f3ead8]">
-          <div className="max-w-[1100px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-              <p className="m-0 font-cormorant text-2xl font-semibold text-[#f6d873]">Extreme Beauty Lashes &amp; Brows</p>
-              <p className="m-0 mt-1 text-xs sm:text-sm text-[#e8d7ae]">Royal Card support: show your QR code at every visit. Need help? Call/WhatsApp +250 787 035 643.</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-              <Link to="/booking" className="text-[#f6d873] font-semibold hover:underline">Book a visit</Link>
-              <Link to="/contact" className="text-[#f6d873] font-semibold hover:underline">Contact us</Link>
-              <a href="https://www.extremebeautyrw.com" target="_blank" rel="noreferrer" className="text-[#e8d7ae] hover:text-white">extremebeautyrw.com</a>
+        <footer className="border-t border-[#d9b24a]/20 bg-[#030712] px-4 py-3 text-[#e8d7ae]">
+          <div className="max-w-[1100px] mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[0.72rem]">
+            <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="font-cormorant text-base font-semibold text-[#f6d873]">Extreme Beauty</span>
+              <span className="text-white/25 hidden sm:inline" aria-hidden="true">•</span>
+              <span>Royal Card support: <a href="tel:+250787035643" className="text-[#f6d873] hover:underline">+250 787 035 643</a></span>
+            </p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <Link to="/booking" className="text-[#f6d873] font-semibold hover:underline">Book</Link>
+              <Link to="/contact" className="hover:text-white">Contact</Link>
+              <a href="https://www.extremebeautyrw.com" target="_blank" rel="noreferrer" className="text-white/50 hover:text-white">extremebeautyrw.com</a>
             </div>
           </div>
         </footer>
