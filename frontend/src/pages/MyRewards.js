@@ -594,7 +594,7 @@ const MyRewards = () => {
       </div>
 
       {member && (
-        <footer className="border-t border-[#d9b24a]/30 bg-[#1f1406] px-5 sm:px-8 py-5 text-[#f3ead8]">
+        <footer className="border-t border-[#d9b24a]/30 bg-[#030712] px-5 sm:px-8 py-5 text-[#f3ead8]">
           <div className="max-w-[1100px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <p className="m-0 font-cormorant text-2xl font-semibold text-[#f6d873]">Extreme Beauty Lashes &amp; Brows</p>
