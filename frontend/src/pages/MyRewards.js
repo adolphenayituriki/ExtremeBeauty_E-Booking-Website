@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { FiLogOut, FiDownload, FiRefreshCw, FiCheck, FiCalendar, FiGift, FiMaximize, FiX } from 'react-icons/fi';
+import { FiLogOut, FiDownload, FiRefreshCw, FiCheck, FiCalendar, FiGift, FiMaximize, FiX, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import html2canvas from 'html2canvas';
 import { useLoyaltyAuth } from '../context/LoyaltyAuthContext';
 import { loyaltyApi } from '../utils/loyaltyApi';
@@ -9,6 +9,7 @@ import LoyaltyCard from '../components/LoyaltyCard';
 
 const STAMPS_PER_REWARD = 3;
 const EXPORT_WIDTH = 2400; // saved image is always 2400 x 1600 (HD), whatever the screen size
+const HISTORY_PAGE_SIZE = 5;
 
 const formatDate = (d) => (d ? new Date(d).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 // html2canvas measures text baselines with a hidden <div><span/><img/></div> it adds to <body>.
@@ -28,6 +29,7 @@ const MyRewards = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
+  const [historyPage, setHistoryPage] = useState(1);
   const cardRef = useRef(null);
 
   const load = useCallback(async () => {
@@ -169,6 +171,11 @@ const MyRewards = () => {
       : 'Your free service is waiting — redeem it on your next visit')
     : `${plural(remaining, 'visit')} to your free service`;
 
+  const visits = profile?.recentVisits || [];
+  const totalHistoryPages = Math.max(1, Math.ceil(visits.length / HISTORY_PAGE_SIZE));
+  const safeHistoryPage = Math.min(historyPage, totalHistoryPages);
+  const pageVisits = visits.slice((safeHistoryPage - 1) * HISTORY_PAGE_SIZE, safeHistoryPage * HISTORY_PAGE_SIZE);
+
 
   return (
     <div className="min-h-screen bg-[#f6f1e8] py-10 px-4">
@@ -246,54 +253,170 @@ const MyRewards = () => {
                 [rewardsRedeemed, 'Rewards redeemed', false],
               ].map(([value, text, highlight]) => (
                 <div key={text} className="glass-card rounded-xl p-4 text-center">
-                  <p className={`font-cormorant font-bold text-3xl ${highlight ? 'text-[#a07a3a]' : 'text-black'}`}>{value}</p>
+                  <p className={`font-semibold text-[1.65rem] leading-none ${highlight ? 'text-[#a07a3a]' : 'text-black'}`}>{value}</p>
                   <p className="text-[0.7rem] uppercase tracking-[1.5px] text-gray-600 mt-1">{text}</p>
                 </div>
               ))}
             </div>
 
-            {/* How it works */}
-            <section className="glass-card rounded-xl p-5">
-              <h2 className="font-cormorant font-semibold text-xl text-black mb-3">How it works</h2>
-              <ol className="space-y-3 list-none p-0 m-0">
+            {/* How it works: the three steps, following the member's own progress */}
+            <section className="glass-card rounded-2xl p-5 sm:p-6" aria-labelledby="how-title">
+              <div className="flex items-start justify-between gap-3 mb-5">
+                <div>
+                  <p className="text-[0.62rem] tracking-[2.5px] uppercase text-[#8a6628] font-semibold m-0">Visit 3 times, the 4th is free</p>
+                  <h2 id="how-title" className="font-cormorant font-semibold text-2xl text-black m-0 mt-0.5">How it works</h2>
+                </div>
+                <p className={`m-0 text-xs px-3 py-1.5 rounded-full shrink-0 ${rewardReady ? 'font-semibold text-[#8a6628] bg-[#f6e39a]/60' : 'text-gray-700 bg-black/[0.04]'}`}>
+                  {rewardReady ? 'Free service ready' : <><span className="font-semibold text-black">{stamps}/{STAMPS_PER_REWARD}</span> stamps</>}
+                </p>
+              </div>
+
+              <div className="mb-5">
+                <div className="flex items-center justify-between gap-3 text-[0.68rem] font-semibold uppercase tracking-[1.2px] text-gray-500 mb-2">
+                  <span>Your progress</span>
+                  <span className="text-[#8a6628]">{rewardReady ? 'Reward unlocked' : `${plural(remaining, 'visit')} to go`}</span>
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  {Array.from({ length: STAMPS_PER_REWARD + 1 }).map((_, i) => {
+                    const isFree = i === STAMPS_PER_REWARD;
+                    const done = !isFree && (rewardReady ? i < STAMPS_PER_REWARD : i < stamps);
+                    const activeFree = isFree && rewardReady;
+                    return (
+                      <div key={i} className={`h-2.5 rounded-full ${activeFree ? 'bg-[#1f1406] ring-2 ring-[#e6c96a]' : done ? 'bg-gradient-to-r from-[#d9b24a] to-[#b68a3a]' : 'bg-black/[0.08]'}`} aria-hidden="true" />
+                    );
+                  })}
+                </div>
+                <div className="mt-2 grid grid-cols-4 gap-2 text-[0.62rem] text-center text-gray-500 font-semibold">
+                  <span>Visit 1</span><span>Visit 2</span><span>Visit 3</span><span className={rewardReady ? 'text-[#8a6628]' : ''}>4th free</span>
+                </div>
+              </div>
+
+              <ol className="grid grid-cols-1 md:grid-cols-3 gap-3 list-none p-0 m-0">
                 {[
-                  ['Show your QR code', 'At each visit, our team scans your card.'],
-                  ['Collect 3 stamps', 'Every completed service earns one stamp.'],
-                  ['Enjoy a free service', 'After 3 visits, your 4th service is on us.'],
-                ].map(([title, text], i) => (
-                  <li key={title} className="flex gap-3">
-                    <span className="w-6 h-6 rounded-full bg-[#b68a3a]/15 text-[#8a6628] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">{i + 1}</span>
-                    <div>
-                      <p className="text-sm font-medium text-black">{title}</p>
-                      <p className="text-sm text-gray-600">{text}</p>
-                    </div>
-                  </li>
-                ))}
+                  { icon: FiMaximize, title: 'Show your QR code', text: 'Our team scans your card at each visit.', state: 'info' },
+                  {
+                    icon: FiCheck,
+                    title: 'Collect 3 stamps',
+                    text: rewardReady
+                      ? 'Your 3 visits are complete. Your free service is waiting.'
+                      : `${plural(remaining, 'more visit')} to unlock your free service.`,
+                    state: rewardReady ? 'done' : 'current',
+                    progress: rewardReady ? STAMPS_PER_REWARD : stamps,
+                  },
+                  { icon: FiGift, title: 'Enjoy a free service', text: 'Your 4th visit is free. Redeem it, then a new card starts.', state: rewardReady ? 'current' : 'todo' },
+                ].map((s, i) => {
+                  const Icon = s.icon;
+                  const current = s.state === 'current';
+                  const done = s.state === 'done';
+                  return (
+                    <li key={s.title} className={`relative rounded-2xl border p-4 flex md:flex-col gap-3 md:gap-3 ${current ? 'border-[#d9b24a] bg-gradient-to-b from-[#fbf3dc] to-white shadow-[0_10px_28px_rgba(160,122,58,0.14)]' : done ? 'border-[#d9b24a]/40 bg-[#fbf8ef]' : 'border-black/[0.06] bg-white/70'}`}>
+                      <div className="flex items-center gap-2.5 shrink-0 md:w-full">
+                        <span className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${current || done ? 'bg-[#1f1406] text-[#f6d873]' : 'bg-[#b68a3a]/12 text-[#8a6628]'}`} aria-hidden="true">
+                          <Icon size={18} />
+                        </span>
+                        <div className="hidden md:flex items-center justify-between gap-2 flex-1">
+                          <span className="text-[0.62rem] font-bold uppercase tracking-[1.5px] text-gray-400">Step {i + 1}</span>
+                          {current && <span className="text-[0.56rem] font-bold uppercase tracking-wider text-[#8a6628] bg-[#f6e39a]/70 px-2 py-1 rounded-full whitespace-nowrap">You are here</span>}
+                          {done && <span className="text-[0.56rem] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full whitespace-nowrap">Completed</span>}
+                        </div>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-[0.95rem] font-semibold text-black m-0">{s.title}</p>
+                          <span className="md:hidden text-[0.62rem] font-bold uppercase tracking-[1.2px] text-gray-400 shrink-0">Step {i + 1}</span>
+                        </div>
+                        {(current || done) && (
+                          <span className={`md:hidden inline-flex mt-1.5 text-[0.56rem] font-bold uppercase tracking-wider px-2 py-1 rounded-full ${current ? 'text-[#8a6628] bg-[#f6e39a]/70' : 'text-emerald-700 bg-emerald-50'}`}>
+                            {current ? 'You are here' : 'Completed'}
+                          </span>
+                        )}
+                        <p className="text-[0.82rem] text-gray-600 m-0 mt-2 leading-relaxed">{s.text}</p>
+                        {s.progress !== undefined && (
+                          <div className="flex gap-1.5 mt-3" aria-label={`${s.progress} of ${STAMPS_PER_REWARD} stamps`}>
+                            {Array.from({ length: STAMPS_PER_REWARD }).map((_, k) => (
+                              <span key={k} className={`h-1.5 flex-1 rounded-full ${k < s.progress ? 'bg-gradient-to-r from-[#d9b24a] to-[#b68a3a]' : 'bg-black/[0.08]'}`} />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
               </ol>
             </section>
 
-            {/* Visit history */}
-            <section className="glass-card rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-black/5 flex items-center gap-2">
-                <FiCalendar size={16} className="text-[#b68a3a]" aria-hidden="true" />
-                <h2 className="font-cormorant font-semibold text-xl text-black">Visit history</h2>
+            {/* Visit history: newest first, 2-3 per row, 6 per page */}
+            <section className="glass-card rounded-2xl overflow-hidden" aria-labelledby="history-title">
+              <div className="px-5 sm:px-6 py-4 border-b border-black/5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-9 h-9 rounded-full bg-[#b68a3a]/12 text-[#8a6628] flex items-center justify-center" aria-hidden="true"><FiCalendar size={16} /></span>
+                  <div>
+                    <h2 id="history-title" className="font-cormorant font-semibold text-2xl text-black m-0">Visit history</h2>
+                    <p className="text-xs text-gray-500 m-0 mt-0.5">Your latest visits, rewards and redemptions</p>
+                  </div>
+                </div>
+                {visits.length > 0 && (
+                  <span className="text-xs font-semibold text-gray-700 bg-black/[0.04] px-3 py-1.5 rounded-full shrink-0">{plural(visits.length, 'visit')}</span>
+                )}
               </div>
-              {profile?.recentVisits?.length ? (
-                <ul className="divide-y divide-black/5 list-none p-0 m-0">
-                  {profile.recentVisits.map((v) => (
-                    <li key={v._id} className="px-5 py-3 flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-medium text-black">{v.kind === 'redemption' ? 'Free service redeemed' : v.service}</p>
-                        <p className="text-xs text-gray-600 mt-0.5">{formatDate(v.visitedAt)}</p>
+
+              {visits.length ? (
+                <>
+                  <div className="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                    {pageVisits.map((v) => {
+                      const redeemed = v.kind === 'redemption';
+                      const d = new Date(v.visitedAt);
+                      return (
+                        <article key={v._id} className={`rounded-2xl border p-4 ${redeemed ? 'border-[#d9b24a]/50 bg-gradient-to-b from-[#fbf3dc] to-white' : 'border-black/[0.06] bg-white/80'}`}>
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className={`w-12 h-12 rounded-xl flex flex-col items-center justify-center shrink-0 leading-none ${redeemed ? 'bg-[#1f1406] text-[#f6d873]' : 'bg-[#f6f1e8] border border-black/[0.06] text-black'}`}>
+                                <span className="text-base font-bold">{d.getDate()}</span>
+                                <span className={`text-[0.58rem] uppercase tracking-wider mt-0.5 ${redeemed ? 'text-[#f6d873]/80' : 'text-gray-500'}`}>{d.toLocaleDateString('en-US', { month: 'short' })}</span>
+                              </div>
+                              <div className="min-w-0">
+                                <p className="text-sm font-semibold text-black m-0 truncate">{redeemed ? 'Free service redeemed' : v.service}</p>
+                                <p className="text-xs text-gray-500 m-0 mt-0.5">{d.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric' })}</p>
+                              </div>
+                            </div>
+                            {redeemed ? (
+                              <span className="inline-flex items-center gap-1 text-[0.58rem] font-semibold uppercase tracking-wider text-[#f6d873] bg-[#1f1406] px-2 py-1 rounded-full shrink-0"><FiGift size={10} aria-hidden="true" /> Redeemed</span>
+                            ) : v.rewardEarned ? (
+                              <span className="inline-flex items-center gap-1 text-[0.58rem] font-semibold uppercase tracking-wider text-amber-800 bg-amber-50 border border-amber-200 px-2 py-1 rounded-full shrink-0"><FiGift size={10} aria-hidden="true" /> Reward</span>
+                            ) : (
+                              <span className="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0" title="Stamp added" aria-label="Stamp added"><FiCheck size={13} strokeWidth={3} /></span>
+                            )}
+                          </div>
+                          <div className="mt-3 flex items-center justify-between gap-2 text-xs">
+                            <p className="m-0 text-gray-600 truncate">{redeemed ? (v.service ? v.service : 'Free service') : '+1 stamp added'}</p>
+                            <p className="m-0 text-gray-400 shrink-0">{d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+
+                  {totalHistoryPages > 1 && (
+                    <div className="px-5 sm:px-6 py-4 border-t border-black/5 flex items-center justify-between gap-3">
+                      <p className="text-xs text-gray-500 m-0">Page {safeHistoryPage} of {totalHistoryPages}</p>
+                      <div className="flex items-center gap-2">
+                        <button type="button" onClick={() => setHistoryPage((p) => Math.max(1, p - 1))} disabled={safeHistoryPage === 1} className="inline-flex items-center gap-1 rounded-lg border border-black/10 bg-white px-3 py-2 text-xs font-semibold text-gray-700 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-black/[0.02]">
+                          <FiChevronLeft size={14} aria-hidden="true" /> Prev
+                        </button>
+                        <button type="button" onClick={() => setHistoryPage((p) => Math.min(totalHistoryPages, p + 1))} disabled={safeHistoryPage === totalHistoryPages} className="inline-flex items-center gap-1 rounded-lg border border-black/10 bg-white px-3 py-2 text-xs font-semibold text-gray-700 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-black/[0.02]">
+                          Next <FiChevronRight size={14} aria-hidden="true" />
+                        </button>
                       </div>
-                      {v.kind === 'redemption'
-                        ? <span className="text-[0.65rem] font-semibold uppercase tracking-wider text-[#f6d873] bg-[#1f1406] px-2 py-1 rounded-full">Redeemed</span>
-                        : v.rewardEarned && <span className="text-[0.65rem] font-semibold uppercase tracking-wider text-amber-800 bg-amber-50 px-2 py-1 rounded-full">Free reward earned</span>}
-                    </li>
-                  ))}
-                </ul>
+                    </div>
+                  )}
+                </>
               ) : (
-                <p className="px-5 py-8 text-center text-sm text-gray-600">No visits yet. Your visits will appear here after your first scan.</p>
+                <div className="px-6 py-10 text-center">
+                  <span className="w-12 h-12 rounded-full bg-[#b68a3a]/12 text-[#8a6628] flex items-center justify-center mx-auto mb-3" aria-hidden="true"><FiCalendar size={20} /></span>
+                  <p className="text-sm font-semibold text-black m-0">No visits yet</p>
+                  <p className="text-sm text-gray-600 m-0 mt-1">Show your QR code at your next appointment and your visits will appear here.</p>
+                  <Link to="/booking" className="inline-block mt-4 text-sm font-semibold text-[#8a6628] hover:underline">Book an appointment</Link>
+                </div>
               )}
             </section>
           </div>

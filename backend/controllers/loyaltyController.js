@@ -118,7 +118,7 @@ const getMemberProfile = async (req, res) => {
 
     const recentVisits = await LoyaltyVisit.find({ member: member._id })
       .sort({ visitedAt: -1 })
-      .limit(10)
+      .limit(50)
       .lean();
 
     res.json({
