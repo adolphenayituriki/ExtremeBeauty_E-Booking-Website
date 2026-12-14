@@ -164,6 +164,15 @@ const JoinRewards = () => {
           </p>
         </div>
 
+        <div className="mt-5 glass-card rounded-2xl p-4 flex items-center gap-4">
+          <img src="/images/royal-card-join-qr.png" alt="QR code to join the Royal Card" className="w-24 h-24 rounded-lg border border-black/[0.06] bg-white p-1 shrink-0" loading="lazy" />
+          <div className="min-w-0">
+            <p className="text-[0.62rem] tracking-[2px] uppercase text-[#8a6628] font-semibold m-0">Scan to join</p>
+            <p className="text-sm font-semibold text-black mt-1 mb-1">Royal Card — 3 visits, 4th free</p>
+            <p className="text-xs text-gray-500 m-0 leading-relaxed">Scan this QR on another phone to open the join page, or share it with a friend.</p>
+          </div>
+        </div>
+
         <p className="text-center text-[0.68rem] text-gray-400 mt-5">3 visits = 4th service free. <span className="text-gold">Christmas & New Year 2027 bonus.</span></p>
       </div>
     </div>

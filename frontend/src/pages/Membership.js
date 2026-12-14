@@ -434,6 +434,16 @@ const Membership = () => {
 
         {/* FAQ */}
         <div className="max-w-[880px] mx-auto mt-12">
+          <div className="rounded-2xl bg-white border border-black/[0.06] p-5 sm:p-6 mb-6 flex flex-col sm:flex-row items-center gap-5">
+            <img src="/images/membership-apply-qr.png" alt="QR code to apply for lash membership" className="w-28 h-28 rounded-xl border border-black/[0.06] bg-white p-1 shrink-0" loading="lazy" />
+            <div className="min-w-0 text-center sm:text-left">
+              <p className="text-[0.62rem] tracking-[2px] uppercase text-[#8a6628] font-semibold m-0">Scan to apply</p>
+              <h2 className="font-cormorant font-semibold text-2xl text-black m-0 mt-1">Lash Membership</h2>
+              <p className="text-sm text-gray-600 m-0 mt-2 leading-relaxed">Scan this QR code to open the membership application on your phone, or share it with a friend. Unlimited lash visits, priority booking.</p>
+              <p className="text-xs text-gray-500 m-0 mt-2">Link: <span className="font-medium text-gray-700">extremebeautyrw.com/membership</span></p>
+            </div>
+          </div>
+
           <h2 className="text-[1.6rem] font-cormorant font-semibold text-center mb-5">Questions</h2>
           <div className="rounded-2xl bg-white border border-black/[0.06] divide-y divide-black/[0.06]">
             {FAQS.map((f, i) => {

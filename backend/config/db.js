@@ -1,5 +1,22 @@
 const mongoose = require('mongoose');
 
+async function repairLoyaltyIndexes(conn) {
+  try {
+    const db = conn?.connection?.db;
+    if (!db) return;
+    const collections = await db.listCollections({ name: 'loyaltymembers' }).toArray();
+    if (!collections.length) return;
+    const indexes = await db.collection('loyaltymembers').indexes();
+    const stale = indexes.find((idx) => idx.name === 'referralCode_1');
+    if (stale) {
+      await db.collection('loyaltymembers').dropIndex('referralCode_1');
+      console.log('[DB] Dropped stale loyaltymembers.referralCode_1 index');
+    }
+  } catch (error) {
+    console.warn(`[DB] Loyalty index check skipped: ${error.message}`);
+  }
+}
+
 // Fail database operations a bit faster than the default 10s when the
 // connection is down, so the API returns a useful error instead of hanging.
 mongoose.set('bufferTimeoutMS', 8000);
@@ -124,6 +141,7 @@ const connectDB = async () => {
         state.host = conn.connection.host;
         stopRetry();
         console.log(`[DB] Connected to ${candidate.mode} database: ${conn.connection.name} @ ${conn.connection.host}`);
+        await repairLoyaltyIndexes(conn);
         return conn;
       } catch (error) {
         console.error(`[DB] ${candidate.mode} database unavailable: ${error.message}`);

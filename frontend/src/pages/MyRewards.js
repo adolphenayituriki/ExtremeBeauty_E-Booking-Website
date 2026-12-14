@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { FiLogOut, FiDownload, FiRefreshCw, FiCheck, FiCalendar, FiGift, FiMaximize, FiX, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { FiLogOut, FiDownload, FiRefreshCw, FiCheck, FiCalendar, FiGift, FiMaximize, FiX, FiChevronLeft, FiChevronRight, FiUserPlus } from 'react-icons/fi';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { useLoyaltyAuth } from '../context/LoyaltyAuthContext';
@@ -291,6 +291,7 @@ const MyRewards = () => {
   };
 
   const handleLogout = () => { logout(); navigate('/'); };
+  const handleSwitchCard = () => { logout(); navigate('/login-rewards'); };
 
   if (authLoading) {
     return (
@@ -351,9 +352,14 @@ const MyRewards = () => {
             <h1 className="font-cormorant font-bold text-3xl text-[#1f1a14]">My Loyalty Card</h1>
             <p className="text-gray-600 text-sm mt-1">Welcome back, {firstName}. Show your QR code at every visit.</p>
           </div>
-          <button onClick={handleLogout} className="text-gray-500 hover:text-[#8a6628] text-sm flex items-center gap-1 bg-transparent border-none cursor-pointer shrink-0 mt-1">
-            <FiLogOut size={15} aria-hidden="true" /> Sign out
-          </button>
+          <div className="flex flex-col items-end gap-2 shrink-0 mt-1">
+            <button onClick={handleSwitchCard} className="text-gray-500 hover:text-[#8a6628] text-sm flex items-center gap-1 bg-transparent border-none cursor-pointer">
+              <FiUserPlus size={15} aria-hidden="true" /> Use another card
+            </button>
+            <button onClick={handleLogout} className="text-gray-400 hover:text-[#8a6628] text-sm flex items-center gap-1 bg-transparent border-none cursor-pointer">
+              <FiLogOut size={15} aria-hidden="true" /> Close card
+            </button>
+          </div>
         </header>
 
         {loading ? (

@@ -73,6 +73,7 @@ const Footer = () => {
               {[
                 { to: '/', label: 'Home' },
                 { to: '/about', label: 'About Us' },
+                { to: '/join-rewards', label: 'Royal Card Rewards' },
                 { to: '/membership', label: 'Lash Membership' },
                 { to: '/booking', label: 'Book Now' },
                 { to: '/tracking', label: 'Track Booking' },

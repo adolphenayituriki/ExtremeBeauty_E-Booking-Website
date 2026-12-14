@@ -9,6 +9,24 @@ function generateToken(memberId) {
   return jwt.sign({ id: memberId, type: 'loyalty_member' }, JWT_SECRET, { expiresIn: '30d' });
 }
 
+async function createMemberWithIndexRepair(payload) {
+  try {
+    return await LoyaltyMember.create(payload);
+  } catch (err) {
+    const msg = String(err?.message || '');
+    if (err?.code === 11000 && msg.includes('referralCode_1')) {
+      try {
+        await LoyaltyMember.collection.dropIndex('referralCode_1');
+        console.log('[Loyalty Register] Dropped stale referralCode_1 index; retrying create');
+      } catch (dropErr) {
+        console.error('[Loyalty Register] Could not drop stale referralCode_1 index:', dropErr.message);
+      }
+      return await LoyaltyMember.create(payload);
+    }
+    throw err;
+  }
+}
+
 const registerMember = async (req, res) => {
   try {
     console.log('[Loyalty Register] Request body:', JSON.stringify(req.body));
@@ -32,7 +50,7 @@ const registerMember = async (req, res) => {
       return res.status(400).json({ success: false, message: 'This email already has a loyalty card. Please sign in.' });
     }
 
-    const member = await LoyaltyMember.create({
+    const member = await createMemberWithIndexRepair({
       firstName: fName,
       lastName: lName,
       email: email.toLowerCase().trim(),

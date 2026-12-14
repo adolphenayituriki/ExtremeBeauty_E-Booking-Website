@@ -1009,14 +1009,9 @@ const Home = () => {
               <Link to="/booking" className="btn-primary">
                 Book Appointment
               </Link>
-              <a
-                href="https://wa.me/250787035643"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-transparent text-white px-9 py-3.5 text-xs font-semibold uppercase tracking-[2px] border-2 border-white/20 rounded-xl cursor-pointer transition-all duration-[400ms] hover:border-gold hover:text-gold hover:bg-gold/5"
-              >
-                Chat on WhatsApp
-              </a>
+              <Link to="/join-rewards" className="inline-flex items-center justify-center gap-2 bg-transparent text-white px-9 py-3.5 text-xs font-semibold uppercase tracking-[2px] border-2 border-gold/50 rounded-xl cursor-pointer transition-all duration-[400ms] hover:border-gold hover:text-gold hover:bg-gold/5">
+                Join Royal Card
+              </Link>
             </div>
             <div className="flex items-center justify-center gap-5 text-gray-500 text-[0.72rem]">
               <span className="flex items-center gap-1.5">

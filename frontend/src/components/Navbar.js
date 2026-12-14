@@ -249,19 +249,19 @@ const Navbar = () => {
             </Link>
           </div>
 
-          {/* Mobile: search + menu */}
-          <div className="flex lg:hidden items-center gap-2">
-            <button onClick={() => { setMobileOpen(true); setTimeout(() => { const input = document.querySelector('.mobile-search-input'); if (input) input.focus(); }, 300); }} className="w-11 h-11 flex items-center justify-center text-gray-600 hover:text-black transition-colors bg-transparent border-none cursor-pointer p-0">
-              <FiSearch size={20} />
-            </button>
-            <Link to="/my-rewards" aria-label="My Rewards" className="w-11 h-11 flex items-center justify-center text-gold bg-gold/10 rounded-lg transition-colors">
-              <FiAward size={20} />
+          {/* Mobile: rewards + membership + menu (search lives inside the menu) */}
+          <div className="flex lg:hidden items-center gap-1.5">
+            <Link to="/my-rewards" aria-label="My Rewards" className="w-10 h-10 flex items-center justify-center text-gold bg-gold/10 rounded-lg transition-colors">
+              <FiAward size={19} />
             </Link>
-            <Link to="/booking" className="bg-black text-white !px-4 !py-2 text-[0.75rem] font-semibold uppercase tracking-wider rounded-lg">
+            <Link to="/membership" aria-label="Lash Membership" className="w-10 h-10 flex items-center justify-center text-gray-700 bg-gray-100 rounded-lg transition-colors hover:text-gold">
+              <FiStar size={19} />
+            </Link>
+            <Link to="/booking" className="bg-black text-white !px-3.5 !py-2 text-[0.72rem] font-semibold uppercase tracking-wider rounded-lg">
               Book
             </Link>
-            <button className="p-2.5 cursor-pointer z-[60]" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle menu">
-              {mobileOpen ? <FiX size={22} className="text-black" /> : <FiMenu size={22} className="text-black" />}
+            <button className="p-2 cursor-pointer z-[60]" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle menu">
+              {mobileOpen ? <FiX size={24} className="text-black" /> : <FiMenu size={24} className="text-black" />}
             </button>
           </div>
         </div>
@@ -325,10 +325,11 @@ const Navbar = () => {
                   {link.label}
                 </button>
               ))}
-              <Link to="/my-rewards" className="text-left text-[0.9rem] font-medium py-2.5 px-3 rounded-xl transition-all duration-300 border-none cursor-pointer bg-transparent text-gold hover:bg-gold/10 flex items-center gap-2">
-                <FiAward size={18} /> My Rewards
+              <div className="my-2 h-px bg-gray-100" />
+              <Link to="/join-rewards" className="text-left text-[0.9rem] font-medium py-2.5 px-3 rounded-xl transition-all duration-300 bg-gold/10 text-[#7a5d3b] hover:bg-gold/15 flex items-center gap-2">
+                <FiAward size={18} /> Royal Card Rewards
               </Link>
-              <Link to="/membership" className="text-left text-[0.9rem] font-medium py-2.5 px-3 rounded-xl transition-all duration-300 border-none cursor-pointer bg-transparent text-gold hover:bg-gold/10 flex items-center gap-2">
+              <Link to="/membership" className="text-left text-[0.9rem] font-medium py-2.5 px-3 rounded-xl transition-all duration-300 bg-black/[0.03] text-black hover:bg-gold/10 flex items-center gap-2">
                 <FiStar size={18} /> Lash Membership
               </Link>
             </div>
