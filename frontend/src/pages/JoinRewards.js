@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { FiUser, FiMail, FiArrowRight, FiLoader, FiGift } from 'react-icons/fi';
+import { FiUser, FiMail, FiArrowRight, FiLoader, FiGift, FiCopy, FiShare2, FiCheck } from 'react-icons/fi';
 import { useLoyaltyAuth } from '../context/LoyaltyAuthContext';
 
 const FireBurst = () => {
@@ -38,6 +38,8 @@ const FireBurst = () => {
   );
 };
 
+const JOIN_URL = 'https://www.extremebeautyrw.com/join-rewards';
+
 const JoinRewards = () => {
   const { register, member } = useLoyaltyAuth();
   const navigate = useNavigate();
@@ -47,6 +49,7 @@ const JoinRewards = () => {
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
   const [celebrate, setCelebrate] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const onChange = (e) => {
     setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
@@ -90,6 +93,33 @@ const JoinRewards = () => {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const copyJoinLink = async () => {
+    try {
+      await navigator.clipboard.writeText(JOIN_URL);
+      setCopied(true);
+      toast.success('Join link copied');
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      toast.error('Could not copy the link.');
+    }
+  };
+
+  const shareJoinLink = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Extreme Beauty Royal Card',
+          text: 'Join the Extreme Beauty Royal Card — 3 visits, 4th free.',
+          url: JOIN_URL,
+        });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    await copyJoinLink();
   };
 
   const field = (name, label, type, placeholder, Icon) => (
@@ -170,10 +200,18 @@ const JoinRewards = () => {
             <p className="text-[0.62rem] tracking-[2px] uppercase text-[#8a6628] font-semibold m-0">Scan to join</p>
             <p className="text-sm font-semibold text-black mt-1 mb-1">Royal Card — 3 visits, 4th free</p>
             <p className="text-xs text-gray-500 m-0 leading-relaxed">Scan this QR on another phone to open the join page, or share it with a friend.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={shareJoinLink} className="inline-flex items-center gap-1.5 rounded-lg border border-[#e6d8bf] bg-[#faf6ee] px-3 py-2 text-[0.72rem] font-semibold text-[#7a5d3b] hover:bg-[#f3ead8]">
+                <FiShare2 size={14} aria-hidden="true" /> Share link
+              </button>
+              <button type="button" onClick={copyJoinLink} className="inline-flex items-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 py-2 text-[0.72rem] font-semibold text-gray-700 hover:bg-black/[0.02]">
+                {copied ? <FiCheck size={14} aria-hidden="true" /> : <FiCopy size={14} aria-hidden="true" />} {copied ? 'Copied' : 'Copy link'}
+              </button>
+            </div>
           </div>
         </div>
 
-        <p className="text-center text-[0.68rem] text-gray-400 mt-5">3 visits = 4th service free. <span className="text-gold">Christmas & New Year 2027 bonus.</span></p>
+        <p className="text-center text-[0.68rem] text-gray-400 mt-5">3 visits = 4th service free. </p>
       </div>
     </div>
   );

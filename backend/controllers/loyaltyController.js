@@ -2,6 +2,7 @@
 const LoyaltyVisit = require('../models/LoyaltyVisit');
 const jwt = require('jsonwebtoken');
 const QRCode = require('qrcode');
+const { sendLoyaltyCardWelcome } = require('../utils/mailer');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'extremebeauty_secret';
 
@@ -60,6 +61,14 @@ const registerMember = async (req, res) => {
     });
 
     const token = generateToken(member._id);
+
+    const base = (process.env.SITE_URL || 'https://www.extremebeautyrw.com').replace(/\/$/, '');
+    sendLoyaltyCardWelcome(member.email, {
+      name: member.getFullName(),
+      membershipId: member.membershipId,
+      cardUrl: `${base}/login-rewards`,
+      joinUrl: `${base}/join-rewards`,
+    }).catch((e) => console.error('[Loyalty Register] welcome email failed:', e.message));
 
     res.status(201).json({
       success: true,

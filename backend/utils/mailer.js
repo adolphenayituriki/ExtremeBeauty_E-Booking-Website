@@ -1034,16 +1034,37 @@ async function sendPremiumClosed(to, { name, planLabel, reason, cancelled, statu
 // To a client who asks for the link to their private membership page again.
 async function sendPremiumStatusLink(to, { name, url }) {
   const first = String(name || '').trim().split(/\s+/)[0] || 'there';
-  const subject = 'Your Lash Membership page';
+  const subject = 'Your Lash Membership page link';
   const html = membershipEmailHtml({
     eyebrow: 'Lash Membership',
-    heading: `Hello ${first},`,
-    intro: 'Here is the link to your private membership page. There you can see your plan, your status, how long your membership is valid and your payment receipts.',
+    heading: 'Your private membership page',
+    intro: `Hello ${first}, here is your private link to view your membership status, card and payment receipts.`,
     cta: { href: url, label: 'Open my membership page' },
-    footnote: `<p style="font-size:12px; color:#999999; line-height:1.6; margin:18px 0 0; text-align:center;">If you did not ask for this email, you can ignore it. This link is private to you: please do not share it.</p>`,
+    footnote: privateLinkNote(url),
   });
-  const text = `Hello ${first},\n\nYour private Lash Membership page: ${url}\n\nIf you did not ask for this email, you can ignore it.\n\n${COMPANY.name}`;
+  const text = `Hello ${first},\n\nYour private Lash Membership page:\n${url}\n\nPlease keep this link private.\n\n${COMPANY.name}`;
   return deliverEmail({ to, subject, html, text, tag: 'Premium' });
+}
+
+async function sendLoyaltyCardWelcome(to, { name, membershipId, cardUrl, joinUrl }) {
+  const first = String(name || '').trim().split(/\s+/)[0] || 'there';
+  const subject = 'Your Extreme Beauty Royal Card is ready';
+  const safeJoin = joinUrl || `${(process.env.SITE_URL || 'https://www.extremebeautyrw.com').replace(/\/$/, '')}/join-rewards`;
+  const html = membershipEmailHtml({
+    eyebrow: 'Royal Card Loyalty',
+    heading: `Welcome, ${first}!`,
+    intro: 'Your Royal Card is ready. Show your QR code at each visit. <strong>Visit 3 times and your 4th visit is free.</strong>',
+    rows: [
+      ['Member name', name || first],
+      ['Membership ID', membershipId || '-', true],
+      ['Reward', '3 visits = 4th service free'],
+    ],
+    bodyHtml: `<p style="font-size:13px; color:#777777; line-height:1.7; margin:22px 0 0;">Keep this email for your records. You can view your card anytime using this email address.</p>`,
+    cta: { href: cardUrl || safeJoin, label: 'View my Royal Card' },
+    footnote: `<p style="font-size:12px; color:#999999; line-height:1.6; margin:18px 0 0; text-align:center;">Share the Royal Card join link with a friend: <a href="${safeJoin}" style="color:#b8956a;">${safeJoin}</a></p>`,
+  });
+  const text = `Hello ${first},\n\nYour Extreme Beauty Royal Card is ready.\nMembership ID: ${membershipId || '-'}\nReward: Visit 3 times and your 4th visit is free.\n\nView your card: ${cardUrl || safeJoin}\nShare/join link: ${safeJoin}\n\n${COMPANY.name}\n${COMPANY.callNumber}`;
+  return deliverEmail({ to, subject, html, text, tag: 'Loyalty' });
 }
 
 module.exports = {
@@ -1052,6 +1073,7 @@ module.exports = {
   sendPremiumActivated,
   sendPremiumClosed,
   sendPremiumStatusLink,
+  sendLoyaltyCardWelcome,
   sendOtpEmail,
   sendReplyEmail,
   sendBookingConfirmation,
