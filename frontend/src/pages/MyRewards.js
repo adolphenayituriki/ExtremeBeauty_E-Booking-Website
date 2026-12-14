@@ -595,6 +595,16 @@ const MyRewards = () => {
                 </div>
               )}
             </section>
+
+            <div className="glass-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <p className="text-[0.62rem] tracking-[2px] uppercase text-[#8a6628] font-semibold m-0">Different card</p>
+                <p className="text-sm text-gray-700 m-0 mt-1">Want to view another Royal Card? Close this one and enter the other email.</p>
+              </div>
+              <button type="button" onClick={handleSwitchCard} className={`${actionBtn} border-black/10 text-black bg-white hover:bg-[#faf8f4] sm:shrink-0`}>
+                <FiUserPlus size={15} aria-hidden="true" /> View another card
+              </button>
+            </div>
           </div>
         )}
       </div>
