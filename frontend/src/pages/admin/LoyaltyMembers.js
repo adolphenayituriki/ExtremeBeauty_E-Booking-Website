@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import {
   FiSearch, FiX, FiLoader, FiGift, FiPauseCircle, FiPlayCircle, FiPhone, FiMail, FiCreditCard,
-  FiCalendar, FiCamera, FiChevronLeft, FiChevronRight, FiClock, FiCheckCircle, FiCopy,
+  FiCalendar, FiCamera, FiChevronLeft, FiChevronRight, FiClock, FiCheckCircle, FiCopy, FiTrash2,
 } from 'react-icons/fi';
 import { adminLoyaltyApi } from '../../utils/loyaltyApi';
 import {
@@ -30,10 +30,16 @@ const MemberDrawer = ({ memberId, onClose, onChanged }) => {
   const load = useCallback(async () => {
     try {
       const res = await adminLoyaltyApi.getMember(memberId);
-      setDetail(res.data || res);
+      const next = res?.data || res;
+      if (!next?.member) {
+        setDetail(null);
+        toast.error('Member not found');
+        return;
+      }
+      setDetail(next);
     } catch (e) {
-      toast.error(e.message);
-      onCloseRef.current();
+      toast.error(e.message || 'Could not load member');
+      setDetail(null);
     } finally {
       setLoading(false);
     }
@@ -48,7 +54,7 @@ const MemberDrawer = ({ memberId, onClose, onChanged }) => {
   }, []);
 
   const m = detail?.member;
-  const visits = detail?.visits || [];
+  const visits = Array.isArray(detail?.visits) ? detail.visits : [];
 
   const redeem = async () => {
     setBusy('redeem');
@@ -137,7 +143,17 @@ const MemberDrawer = ({ memberId, onClose, onChanged }) => {
           )}
         </div>
 
-        {loading || !m ? <Spinner className="flex-1" /> : (
+        {loading ? (
+          <div className="flex-1 flex items-center justify-center"><Spinner /></div>
+        ) : !m ? (
+          <div className="flex-1 flex items-center justify-center px-6 text-center">
+            <div>
+              <p className="text-sm font-semibold text-black m-0">Member not found</p>
+              <p className="text-sm text-gray-500 mt-1 mb-4">This loyalty account may have been deleted or the link is invalid.</p>
+              <button onClick={onClose} className={btn.ghost}>Close</button>
+            </div>
+          </div>
+        ) : (
           <div className="flex-1 overflow-y-auto">
             {/* Actions */}
             <div className="px-5 py-4 bg-white border-b border-black/[0.06] space-y-3">
