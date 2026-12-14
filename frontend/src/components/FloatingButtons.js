@@ -9,8 +9,6 @@ const PHONE_NUMBER = '+250785069349';
 const FloatingButtons = () => {
   const [showScroll, setShowScroll] = useState(false);
   const { site } = useSiteInfo();
-  const { pathname } = useLocation();
-  const isHome = pathname === '/';
 
   const instagramUrl = site.instagram.startsWith('@')
     ? `https://instagram.com/${site.instagram.slice(1)}`
@@ -24,7 +22,7 @@ const FloatingButtons = () => {
 
   return (
     <>
-      {/* Floating loyalty/membership access */}
+      {/* Floating loyalty/membership access - visible on every public page */}
       <div className="fixed bottom-6 left-4 sm:left-6 z-50 flex flex-col items-start gap-2.5">
         <Link
           to="/join-rewards"
@@ -38,25 +36,23 @@ const FloatingButtons = () => {
           </span>
           <span className="flex flex-col leading-none">
             <span className="text-[0.58rem] tracking-[2px] text-white/70 font-medium">Royal Card</span>
-            <span className="text-[0.75rem] tracking-[1.2px] font-bold mt-0.5 drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]">Join Free</span>
+            <span className="text-[0.75rem] tracking-[1.2px] font-bold mt-0.5 drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]">Rewards</span>
           </span>
         </Link>
 
-        {isHome && (
-          <Link
-            to="/membership"
-            aria-label="Apply for lash membership"
-            className="group inline-flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-lg text-[0.72rem] font-semibold uppercase tracking-[1.5px] text-white cursor-pointer transition-all duration-300 hover:pr-5 shadow-[0_4px_14px_rgba(0,0,0,0.25)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.35)] hover:-translate-y-0.5 border border-white/15 bg-black/90"
-          >
-            <span className="relative w-8 h-8 rounded-md bg-white/10 group-hover:bg-gold/20 border border-white/15 flex items-center justify-center transition-colors duration-300 overflow-hidden">
-              <FiStar size={15} className="relative text-gold" />
-            </span>
-            <span className="flex flex-col leading-none">
-              <span className="text-[0.58rem] tracking-[2px] text-white/60 font-medium">Lash Plan</span>
-              <span className="text-[0.72rem] tracking-[1px] font-bold mt-0.5">Membership</span>
-            </span>
-          </Link>
-        )}
+        <Link
+          to="/membership"
+          aria-label="Apply for lash membership"
+          className="group inline-flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-lg text-[0.72rem] font-semibold uppercase tracking-[1.5px] text-white cursor-pointer transition-all duration-300 hover:pr-5 shadow-[0_4px_14px_rgba(0,0,0,0.25)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.35)] hover:-translate-y-0.5 border border-white/15 bg-black/90"
+        >
+          <span className="relative w-8 h-8 rounded-md bg-white/10 group-hover:bg-gold/20 border border-white/15 flex items-center justify-center transition-colors duration-300 overflow-hidden">
+            <FiStar size={15} className="relative text-gold" />
+          </span>
+          <span className="flex flex-col leading-none">
+            <span className="text-[0.58rem] tracking-[2px] text-white/60 font-medium">Lash Plan</span>
+            <span className="text-[0.72rem] tracking-[1px] font-bold mt-0.5">Membership</span>
+          </span>
+        </Link>
       </div>
 
       <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">

@@ -36,6 +36,7 @@ export const adminLoyaltyApi = {
   },
   getMember: (id) => adminRequest(`/api/admin/loyalty/members/${id}`),
   updateMemberStatus: (id, status) => adminRequest(`/api/admin/loyalty/members/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) }),
+  deleteMember: (id) => adminRequest(`/api/admin/loyalty/members/${id}`, { method: 'DELETE' }),
   scanQR: (data) => adminRequest('/api/admin/loyalty/scan', { method: 'POST', body: JSON.stringify(data) }),
   confirmVisit: (data) => adminRequest('/api/admin/loyalty/visits', { method: 'POST', body: JSON.stringify(data) }),
   redeemReward: (id, service) => adminRequest(`/api/admin/loyalty/members/${id}/redeem`, { method: 'POST', body: JSON.stringify({ service }) }),

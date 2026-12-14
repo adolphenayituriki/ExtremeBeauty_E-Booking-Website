@@ -23,7 +23,7 @@ const MemberDrawer = ({ memberId, onClose, onChanged }) => {
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
-  const [confirming, setConfirming] = useState(''); // 'redeem' | 'suspend'
+  const [confirming, setConfirming] = useState(''); // 'redeem' | 'suspend' | 'delete'
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -73,6 +73,21 @@ const MemberDrawer = ({ memberId, onClose, onChanged }) => {
       setConfirming('');
       await load();
       onChanged();
+    } catch (e) {
+      toast.error(e.message);
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const deleteMember = async () => {
+    setBusy('delete');
+    try {
+      await adminLoyaltyApi.deleteMember(m._id);
+      toast.success('Loyalty account deleted');
+      setConfirming('');
+      onChanged();
+      onClose();
     } catch (e) {
       toast.error(e.message);
     } finally {
@@ -205,7 +220,7 @@ const MemberDrawer = ({ memberId, onClose, onChanged }) => {
             </div>
 
             {/* Danger zone */}
-            <div className="px-5 pb-6">
+            <div className="px-5 pb-6 space-y-3">
               {confirming === 'suspend' ? (
                 <div className="rounded-xl border border-rose-200 bg-rose-50 p-3">
                   <p className="text-sm text-rose-900"><span className="font-semibold">Suspend this membership?</span> The customer can't sign in and no visits can be recorded until you reactivate it. Stamps and rewards are kept.</p>
@@ -221,6 +236,22 @@ const MemberDrawer = ({ memberId, onClose, onChanged }) => {
               ) : (
                 <button onClick={() => setStatus('active')} disabled={busy === 'status'} className={`${btn.success} w-full`}>
                   {busy === 'status' ? <FiLoader size={14} className="animate-spin" /> : <FiPlayCircle size={15} />} Reactivate membership
+                </button>
+              )}
+
+              {confirming === 'delete' ? (
+                <div className="rounded-xl border border-rose-200 bg-rose-50 p-3">
+                  <p className="text-sm text-rose-900"><span className="font-semibold">Delete this loyalty account?</span> This removes the member and visit history. An email will be sent to the member as a record.</p>
+                  <div className="mt-2 flex gap-2 justify-end">
+                    <button onClick={() => setConfirming('')} className={btn.ghost}>Cancel</button>
+                    <button onClick={deleteMember} disabled={busy === 'delete'} className={btn.danger}>
+                      {busy === 'delete' ? <FiLoader size={14} className="animate-spin" /> : <FiTrash2 size={14} />} Delete account
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button onClick={() => setConfirming('delete')} disabled={!!busy} className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-3 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60">
+                  <FiTrash2 size={15} /> Delete account
                 </button>
               )}
             </div>

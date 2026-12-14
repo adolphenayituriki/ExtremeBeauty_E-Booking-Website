@@ -1126,6 +1126,27 @@ async function sendLoyaltyStatusUpdate(to, { name, status, cardUrl }) {
   return deliverEmail({ to, subject, html, text, tag: 'Loyalty' });
 }
 
+async function sendLoyaltyAccountDeleted(to, { name, membershipId, visitCount, rewardsRedeemed }) {
+  const first = String(name || '').trim().split(/\s+/)[0] || 'there';
+  const joinUrl = `${(process.env.SITE_URL || 'https://www.extremebeautyrw.com').replace(/\/$/, '')}/join-rewards`;
+  const subject = 'Your Royal Card account was deleted';
+  const html = membershipEmailHtml({
+    eyebrow: 'Royal Card Loyalty',
+    heading: `Account deleted, ${first}`,
+    intro: 'Your Extreme Beauty Royal Card account has been deleted by our team. This email is your record of the account activity.',
+    rows: [
+      ['Membership ID', membershipId || '-'],
+      ['Total visits recorded', String(visitCount ?? 0)],
+      ['Rewards redeemed', String(rewardsRedeemed ?? 0)],
+      ['Status', 'Deleted'],
+    ],
+    bodyHtml: `<p style="font-size:13px; color:#777777; line-height:1.7; margin:22px 0 0;">If this was a mistake or you want a new card, you can join again anytime.</p>`,
+    cta: { href: joinUrl, label: 'Create a new Royal Card' },
+  });
+  const text = `Hello ${first},\n\nYour Extreme Beauty Royal Card account was deleted.\nMembership ID: ${membershipId || '-'}\nTotal visits: ${visitCount ?? 0}\nRewards redeemed: ${rewardsRedeemed ?? 0}\n\nIf this was a mistake, you can join again: ${joinUrl}\n\n${COMPANY.name}`;
+  return deliverEmail({ to, subject, html, text, tag: 'Loyalty' });
+}
+
 module.exports = {
   sendPremiumApplicationReceived,
   sendAdminPremiumApplication,
@@ -1136,6 +1157,7 @@ module.exports = {
   sendLoyaltyVisitRecorded,
   sendLoyaltyRewardRedeemed,
   sendLoyaltyStatusUpdate,
+  sendLoyaltyAccountDeleted,
   sendOtpEmail,
   sendReplyEmail,
   sendBookingConfirmation,

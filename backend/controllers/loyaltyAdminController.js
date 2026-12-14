@@ -1,6 +1,6 @@
 const LoyaltyMember = require('../models/LoyaltyMember');
 const LoyaltyVisit = require('../models/LoyaltyVisit');
-const { sendLoyaltyVisitRecorded, sendLoyaltyRewardRedeemed, sendLoyaltyStatusUpdate } = require('../utils/mailer');
+const { sendLoyaltyVisitRecorded, sendLoyaltyRewardRedeemed, sendLoyaltyStatusUpdate, sendLoyaltyAccountDeleted } = require('../utils/mailer');
 
 const SITE_BASE = (process.env.SITE_URL || 'https://www.extremebeautyrw.com').replace(/\/$/, '');
 
@@ -279,6 +279,38 @@ const updateMemberStatus = async (req, res) => {
   }
 };
 
+const deleteMember = async (req, res) => {
+  try {
+    const member = await LoyaltyMember.findById(req.params.id).select('-password -qrToken');
+    if (!member) return res.status(404).json({ success: false, message: 'Member not found' });
+
+    const snapshot = {
+      email: member.email,
+      name: member.getFullName(),
+      membershipId: member.membershipId,
+      visitCount: member.visitCount || 0,
+      rewardsRedeemed: member.rewardsRedeemed || 0,
+    };
+
+    await Promise.all([
+      LoyaltyVisit.deleteMany({ member: member._id }),
+      LoyaltyMember.deleteOne({ _id: member._id }),
+    ]);
+
+    sendLoyaltyAccountDeleted(snapshot.email, {
+      name: snapshot.name,
+      membershipId: snapshot.membershipId,
+      visitCount: snapshot.visitCount,
+      rewardsRedeemed: snapshot.rewardsRedeemed,
+    }).catch((e) => console.error('[Loyalty] delete email failed:', e.message));
+
+    res.json({ success: true, message: 'Loyalty account deleted.' });
+  } catch (error) {
+    if (error.name === 'CastError') return res.status(404).json({ success: false, message: 'Member not found' });
+    res.status(400).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   getLoyaltyDashboard,
   getMembers,
@@ -287,4 +319,5 @@ module.exports = {
   confirmVisit,
   redeemFreeReward,
   updateMemberStatus,
+  deleteMember,
 };
