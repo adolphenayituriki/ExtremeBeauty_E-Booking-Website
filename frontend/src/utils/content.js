@@ -9,7 +9,7 @@ export const DEFAULT_SITE = {
   address: '105 KG 9th Ave, Nyarutarama, Kigali',
   mapsUrl: 'https://maps.app.goo.gl/sCWWKFUmaUV8fXHY7?g_st=iwb',
   instagram: '@extreme_beauty.rw',
-  workingHours: 'Mon – Sat, 9AM – 6PM',
+  workingHours: 'Mon – Sat 8AM – 10PM, Sun 8AM – 9PM',
 };
 
 export const DEFAULT_CONTENT = {

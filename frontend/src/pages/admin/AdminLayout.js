@@ -216,7 +216,8 @@ const AdminLayout = () => {
                       <div className="flex-1 min-h-0 overflow-y-auto py-1.5">
                         {notifs.slice(0, 12).map((n) => {
                           const isNew = new Date(n.createdAt) > lastSeen();
-                          const to = NOTIF_KIND[n.kind]?.to || '/admin/contacts';
+                          const base = NOTIF_KIND[n.kind]?.to || '/admin/contacts';
+                          const to = n.kind === 'booking' && n.id ? `${base}?open=${n.id}` : base;
                           return (
                             <Link key={`${n.kind}-${n.id}`} to={to} onClick={() => setNotifOpen(false)} className={`group relative flex items-start gap-3.5 px-5 py-3 transition-all duration-150 cursor-pointer ${isNew ? '' : 'opacity-60 hover:opacity-100'}`}>
                               {isNew && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-r bg-gold" />}

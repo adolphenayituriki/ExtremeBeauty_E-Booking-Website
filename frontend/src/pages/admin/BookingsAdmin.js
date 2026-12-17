@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import {
   FiSearch, FiUser, FiCalendar, FiClock, FiMail, FiPhone, FiTrash2, FiChevronDown,
-  FiChevronRight, FiRefreshCw, FiLoader, FiDownload, FiX, FiMessageSquare,
+  FiChevronRight, FiRefreshCw, FiDownload, FiX, FiMessageSquare, FiMessageCircle,
 } from 'react-icons/fi';
 import { adminFetch } from '../../utils/adminApi';
-import { PremiumBadge } from './adminUi';
+import { PremiumBadge, timeAgo } from './adminUi';
 
 const statusConfig = {
   pending: { label: 'Pending', color: 'bg-amber-100 text-amber-700' },
@@ -16,34 +17,95 @@ const statusConfig = {
 };
 
 const statusOrder = ['pending', 'approved', 'confirmed', 'cancelled', 'completed'];
+const ACTIVE = ['pending', 'approved', 'confirmed'];
+const NEW_WINDOW_MS = 24 * 60 * 60 * 1000;
+const REFRESH_MS = 60 * 1000;
 
-const fmtLongDate = (d) =>
-  d ? new Date(d).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : '';
-const fmtShortDate = (d) =>
-  d ? new Date(d).toLocaleDateString('en-US', { day: 'numeric', month: 'short' }) : '';
+// Booking dates are stored as UTC midnight of the calendar day: compare by "YYYY-MM-DD".
+const dayKey = (d) => (d ? new Date(d).toISOString().slice(0, 10) : '');
+const localKey = (offsetDays = 0) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const fmtDay = (d, opts) => (d ? new Date(d).toLocaleDateString('en-GB', { ...opts, timeZone: 'UTC' }) : '');
+const fmtLongDate = (d) => fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const fmtRowDate = (d) => fmtDay(d, { weekday: 'short', day: 'numeric', month: 'short' });
+
+const isNew = (b) => b.createdAt && Date.now() - new Date(b.createdAt).getTime() < NEW_WINDOW_MS;
+const sortByAppointment = (a, b) => (dayKey(a.date) + (a.time || '')).localeCompare(dayKey(b.date) + (b.time || ''));
+const sortByBooked = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
+
+const VIEWS = [
+  { key: 'new', label: 'New', hint: 'Booked in the last 24 hours' },
+  { key: 'today', label: 'Today' },
+  { key: 'upcoming', label: 'Upcoming' },
+  { key: 'past', label: 'Past' },
+  { key: 'all', label: 'All' },
+];
+
+const relativeDayLabel = (key) => {
+  if (key === localKey(0)) return 'Today';
+  if (key === localKey(1)) return 'Tomorrow';
+  if (key === localKey(-1)) return 'Yesterday';
+  return null;
+};
+
+// Digits with Rwanda's 250 code for wa.me / tel: links.
+const phoneDigits = (phone) => {
+  let d = String(phone || '').replace(/\D/g, '');
+  if (d.startsWith('0')) d = `250${d.slice(1)}`;
+  else if (d.length === 9 && d.startsWith('7')) d = `250${d}`;
+  return d;
+};
 
 const BookingsAdmin = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [selected, setSelected] = useState(null);
   const [savingId, setSavingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  const knownIds = useRef(null);
 
-  useEffect(() => { loadBookings(); }, []);
+  const view = VIEWS.some((v) => v.key === searchParams.get('view')) ? searchParams.get('view') : 'upcoming';
+  const selected = searchParams.get('open');
 
-  const loadBookings = async () => {
-    setLoading(true);
+  const setParam = useCallback((key, value) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (value) next.set(key, value); else next.delete(key);
+      return next;
+    }, { replace: true });
+  }, [setSearchParams]);
+
+  const setView = (key) => setParam('view', key === 'upcoming' ? null : key);
+  const setSelected = (id) => setParam('open', id);
+
+  const loadBookings = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     try {
       const data = await adminFetch('/api/bookings');
+      // On a background refresh, announce bookings that arrived since the last load.
+      if (knownIds.current) {
+        const fresh = data.filter((b) => !knownIds.current.has(b._id));
+        fresh.slice(0, 3).forEach((b) => toast.info(`New booking: ${b.firstName} ${b.lastName} · ${b.service} · ${fmtRowDate(b.date)} at ${b.time}`, { autoClose: 8000 }));
+      }
+      knownIds.current = new Set(data.map((b) => b._id));
       setBookings(data);
     } catch (error) {
-      toast.error(error.message);
+      if (!silent) toast.error(error.message);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    loadBookings();
+    const id = setInterval(() => { if (!document.hidden) loadBookings({ silent: true }); }, REFRESH_MS);
+    return () => clearInterval(id);
+  }, [loadBookings]);
 
   const updateStatus = async (id, status) => {
     setSavingId(id);
@@ -77,18 +139,41 @@ const BookingsAdmin = () => {
     }
   };
 
-  const filtered = bookings.filter((b) => {
+  const today = localKey(0);
+  const inView = useCallback((b, key) => {
+    const k = dayKey(b.date);
+    if (key === 'new') return isNew(b);
+    if (key === 'today') return k === today && b.status !== 'cancelled';
+    if (key === 'upcoming') return k >= today && ACTIVE.includes(b.status);
+    if (key === 'past') return k < today;
+    return true;
+  }, [today]);
+
+  const viewCounts = useMemo(
+    () => Object.fromEntries(VIEWS.map((v) => [v.key, bookings.filter((b) => inView(b, v.key)).length])),
+    [bookings, inView],
+  );
+
+  const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
-    const matchesSearch =
-      !term ||
-      (b.bookingRef || '').toLowerCase().includes(term) ||
-      `${b.firstName} ${b.lastName}`.toLowerCase().includes(term) ||
-      (b.email || '').toLowerCase().includes(term) ||
-      (b.phone || '').includes(term) ||
-      (b.service || '').toLowerCase().includes(term);
-    const matchesStatus = statusFilter === 'all' || b.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+    const list = bookings.filter((b) => {
+      const matchesSearch =
+        !term ||
+        (b.bookingRef || '').toLowerCase().includes(term) ||
+        `${b.firstName} ${b.lastName}`.toLowerCase().includes(term) ||
+        (b.email || '').toLowerCase().includes(term) ||
+        (b.phone || '').includes(term) ||
+        (b.service || '').toLowerCase().includes(term);
+      const matchesStatus = statusFilter === 'all' || b.status === statusFilter;
+      // A search looks through every booking, whatever the view.
+      return matchesSearch && matchesStatus && (term ? true : inView(b, view));
+    });
+    if (view === 'today' || view === 'upcoming') return list.sort(sortByAppointment);
+    if (view === 'past') return list.sort((a, b) => sortByAppointment(b, a));
+    return list.sort(sortByBooked);
+  }, [bookings, search, statusFilter, view, inView]);
+
+  const groupByDay = !search.trim() && ['today', 'upcoming', 'past'].includes(view);
 
   const statusCount = (s) => (s === 'all' ? bookings.length : bookings.filter((b) => b.status === s).length);
 
@@ -98,7 +183,7 @@ const BookingsAdmin = () => {
     return s;
   };
 
-  const fmtCSVDate = (d) => (d ? new Date(d).toLocaleDateString('en-GB') : '');
+  const fmtCSVDate = (d) => (d ? fmtDay(d, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '');
   const fmtCSVDateTime = (d) => (d ? new Date(d).toLocaleString('en-GB') : '');
 
   const exportCSV = () => {
@@ -115,14 +200,14 @@ const BookingsAdmin = () => {
       esc(b.message || ''),
     ]);
     const header = ['Booking Ref', 'Name', 'Email', 'Phone', 'Service', 'Date', 'Time', 'Status', 'Created At', 'Notes'].map(esc);
-    const csv = '\uFEFF' + [header.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+    const csv = '﻿' + [header.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
 
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
     const stamp = new Date().toISOString().slice(0, 10);
-    link.download = `bookings-${statusFilter === 'all' ? 'all' : statusFilter}-${stamp}.csv`;
+    link.download = `bookings-${view}-${statusFilter === 'all' ? 'all' : statusFilter}-${stamp}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -132,9 +217,60 @@ const BookingsAdmin = () => {
 
   const active = selected ? bookings.find((b) => b._id === selected) : null;
   const activeStatus = active ? active.status : null;
+  const activeDigits = active ? phoneDigits(active.phone) : '';
+
+  // A link to a booking that is not in the list (deleted, or still loading) should not leave a stale param.
+  useEffect(() => {
+    if (!loading && selected && bookings.length && !active) {
+      toast.warning('That booking could not be found. It may have been deleted.');
+      setSelected(null);
+    }
+  }, [loading, selected, bookings.length, active]);
+
+  useEffect(() => {
+    if (!active) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setSelected(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [active]);
+
+  const emptyText = {
+    new: 'No bookings in the last 24 hours.',
+    today: 'No appointments today.',
+    upcoming: 'No upcoming appointments.',
+    past: 'No past appointments.',
+    all: 'No bookings yet.',
+  }[view];
+
+  let lastDay = null;
 
   return (
     <div className="space-y-5">
+      {/* Quick views */}
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1" role="tablist" aria-label="Booking views">
+        {VIEWS.map((v) => {
+          const on = view === v.key && !search.trim();
+          const highlight = v.key === 'new' && viewCounts.new > 0;
+          return (
+            <button
+              key={v.key}
+              role="tab"
+              aria-selected={on}
+              title={v.hint}
+              onClick={() => { setSearch(''); setView(v.key); }}
+              className={`shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-[0.78rem] font-semibold border cursor-pointer transition-colors ${
+                on ? 'bg-[#111111] text-[#e3cfae] border-[#111111]' : 'bg-white text-gray-600 border-black/10 hover:border-[#b8956a]/60'
+              }`}
+            >
+              {v.label}
+              <span className={`min-w-[1.4rem] px-1.5 py-px rounded-full text-[0.68rem] ${
+                highlight ? 'bg-[#d4b896] text-[#111111]' : on ? 'bg-white/15' : 'bg-black/5 text-gray-500'
+              }`}>{viewCounts[v.key]}</span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Toolbar */}
       <div className="glass-card rounded-2xl p-4 flex flex-col md:flex-row gap-3 md:items-center hover:border-gold/20">
         <div className="flex items-center flex-1 glass-input border border-black/10 rounded-xl overflow-hidden">
@@ -142,17 +278,21 @@ const BookingsAdmin = () => {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name, ref, email, phone, service..."
+            placeholder="Search all bookings: name, ref, email, phone, service..."
             className="flex-1 px-3 py-2.5 text-[0.82rem] bg-transparent border-none outline-none text-black"
           />
+          {search && (
+            <button onClick={() => setSearch('')} aria-label="Clear search" className="mr-2 p-1 text-gray-400 hover:text-black bg-transparent border-none cursor-pointer"><FiX size={14} /></button>
+          )}
         </div>
         <div className="relative">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label="Filter by status"
             className="appearance-none glass-input border border-black/10 rounded-xl px-3.5 py-2.5 pr-10 text-[0.82rem] text-black outline-none cursor-pointer"
           >
-            <option value="all">All Statuses ({statusCount('all')})</option>
+            <option value="all">All statuses ({statusCount('all')})</option>
             {statusOrder.map((s) => (
               <option key={s} value={s}>{statusConfig[s].label} ({statusCount(s)})</option>
             ))}
@@ -161,7 +301,7 @@ const BookingsAdmin = () => {
         </div>
         <div className="flex items-center gap-3">
           <button
-            onClick={loadBookings}
+            onClick={() => loadBookings()}
             className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-[0.75rem] font-semibold uppercase tracking-[1px] text-gray-600 hover:text-gold hover:border-gold/40 hover:bg-gold/5 cursor-pointer transition-all duration-300"
           >
             <FiRefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
@@ -169,7 +309,7 @@ const BookingsAdmin = () => {
           <button
             onClick={exportCSV}
             disabled={filtered.length === 0}
-            title="Download the currently filtered list as CSV"
+            title="Download the bookings shown below as CSV"
             className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-black text-white text-[0.75rem] font-semibold uppercase tracking-[1px] hover:bg-gold cursor-pointer transition-all duration-300 border-none disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <FiDownload size={14} /> Download
@@ -177,77 +317,80 @@ const BookingsAdmin = () => {
         </div>
       </div>
 
+      {search.trim() && (
+        <p className="text-[0.75rem] text-gray-500 -mt-2">{filtered.length} result{filtered.length === 1 ? '' : 's'} across all bookings.</p>
+      )}
+
       {loading && !bookings.length ? (
         <div className="flex items-center justify-center py-24">
           <div className="w-8 h-8 border-2 border-gray-300 border-t-gold rounded-full animate-spin" />
         </div>
+      ) : filtered.length === 0 ? (
+        <div className="glass-card rounded-2xl p-16 text-center">
+          <p className="text-[0.9rem] text-gray-400">{search.trim() || statusFilter !== 'all' ? 'No bookings match your search.' : emptyText}</p>
+        </div>
       ) : (
-        <>
-          {/* Summary chips */}
-          <div className="flex flex-wrap gap-2">
-            {statusOrder.map((s) => (
-              <span key={s} className={`px-3 py-1 rounded-full text-[0.64rem] font-semibold uppercase tracking-wider ${statusConfig[s].color}`}>
-                {statusConfig[s].label} <span className="opacity-70">· {statusCount(s)}</span>
-              </span>
-            ))}
-          </div>
-
-          {filtered.length === 0 ? (
-            <div className="glass-card rounded-2xl p-16 text-center">
-              <p className="text-[0.9rem] text-gray-400">No bookings match your filters.</p>
-            </div>
-          ) : (
-            <div className="glass-card rounded-2xl overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  {/* Header */}
-                  <thead>
-                    <tr className="border-b border-black/10 bg-black/[0.02]">
-                      <th className="px-4 py-2.5 text-[0.6rem] uppercase tracking-[2px] text-gray-400 font-semibold">Booker</th>
-                      <th className="hidden md:table-cell px-4 py-2.5 text-[0.6rem] uppercase tracking-[2px] text-gray-400 font-semibold">Service</th>
-                      <th className="px-4 py-2.5 text-[0.6rem] uppercase tracking-[2px] text-gray-400 font-semibold">Date &amp; Time</th>
-                      <th className="px-4 py-2.5 text-[0.6rem] uppercase tracking-[2px] text-gray-400 font-semibold text-right">Status</th>
-                      <th className="w-10 px-3 py-2.5" />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filtered.map((b) => (
+        <div className="glass-card rounded-2xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-black/10 bg-black/[0.02]">
+                  <th className="px-4 py-2.5 text-[0.6rem] uppercase tracking-[2px] text-gray-400 font-semibold">Appointment</th>
+                  <th className="px-4 py-2.5 text-[0.6rem] uppercase tracking-[2px] text-gray-400 font-semibold">Client</th>
+                  <th className="hidden md:table-cell px-4 py-2.5 text-[0.6rem] uppercase tracking-[2px] text-gray-400 font-semibold">Service</th>
+                  <th className="px-4 py-2.5 text-[0.6rem] uppercase tracking-[2px] text-gray-400 font-semibold text-right">Status</th>
+                  <th className="w-10 px-3 py-2.5" />
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((b) => {
+                  const key = dayKey(b.date);
+                  const showHeader = groupByDay && key !== lastDay;
+                  lastDay = key;
+                  const rel = relativeDayLabel(key);
+                  const dayCount = showHeader ? filtered.filter((x) => dayKey(x.date) === key).length : 0;
+                  return (
+                    <React.Fragment key={b._id}>
+                      {showHeader && (
+                        <tr className="bg-[#f6f1ea]">
+                          <td colSpan={5} className="px-4 py-2 text-[0.68rem] font-semibold uppercase tracking-[1.5px] text-[#7a5d3b]">
+                            {rel ? `${rel} · ` : ''}{fmtLongDate(b.date)} <span className="text-gray-400 normal-case tracking-normal font-medium">· {dayCount} appointment{dayCount === 1 ? '' : 's'}</span>
+                          </td>
+                        </tr>
+                      )}
                       <tr
-                        key={b._id}
                         onClick={() => setSelected(b._id)}
-                        className="border-b border-black/5 last:border-b-0 hover:bg-white/70 transition-colors duration-150 cursor-pointer"
+                        className={`border-b border-black/5 last:border-b-0 hover:bg-white/70 transition-colors duration-150 cursor-pointer ${isNew(b) ? 'bg-[#fbf7f0]' : ''}`}
                       >
-                        {/* Booker */}
-                        <td className="px-4 py-2.5">
-                          <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-black/5 flex items-center justify-center text-black/60 font-semibold text-[0.72rem] shrink-0">
-                              {`${b.firstName || ''} ${b.lastName || ''}`.trim().charAt(0).toUpperCase()}
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-[0.8rem] font-medium text-black truncate leading-tight">{b.firstName} {b.lastName} <PremiumBadge premium={b.premium} className="ml-1" /></p>
-                              <p className="text-[0.62rem] text-gray-500 truncate">
-                                <span className="text-gray-600 font-medium">{b.bookingRef}</span>
-                                {b.email ? <> · {b.email}</> : null}
-                              </p>
-                            </div>
-                          </div>
+                        <td className="px-4 py-2.5 whitespace-nowrap">
+                          <p className="text-[0.9rem] font-bold text-black leading-tight">{b.time}</p>
+                          {!groupByDay && (
+                            <p className="text-[0.66rem] text-gray-500">{rel || fmtRowDate(b.date)}</p>
+                          )}
                         </td>
-                        {/* Service */}
+                        <td className="px-4 py-2.5">
+                          <p className="text-[0.8rem] font-medium text-black truncate leading-tight">
+                            {b.firstName} {b.lastName}
+                            {isNew(b) && <span className="ml-1.5 align-middle px-1.5 py-px rounded-md bg-[#d4b896] text-[#111111] text-[0.55rem] font-bold uppercase tracking-wider">New</span>}
+                            <PremiumBadge premium={b.premium} className="ml-1" />
+                          </p>
+                          <p className="text-[0.62rem] text-gray-500 truncate">
+                            <span className="text-gray-600 font-medium">{b.bookingRef}</span>
+                            {b.phone ? <> · {b.phone}</> : null}
+                            <span className="md:hidden"> · {b.service}</span>
+                          </p>
+                        </td>
                         <td className="hidden md:table-cell px-4 py-2.5">
-                          <p className="text-[0.76rem] text-gray-600 truncate max-w-[180px]">{b.service}</p>
+                          <p className="text-[0.76rem] text-gray-700 truncate max-w-[200px]">{b.service}</p>
+                          <p className="text-[0.62rem] text-gray-400">booked {timeAgo(b.createdAt)}</p>
                         </td>
-                        {/* Date & Time */}
-                        <td className="px-4 py-2.5">
-                          <p className="text-[0.76rem] text-gray-600 font-medium whitespace-nowrap">{fmtShortDate(b.date)}</p>
-                          <p className="text-[0.62rem] text-gray-400">{b.time}</p>
-                        </td>
-                        {/* Status */}
                         <td className="px-4 py-2.5 text-right">
                           <select
                             value={b.status}
                             onClick={(e) => e.stopPropagation()}
                             onChange={(e) => updateStatus(b._id, e.target.value)}
                             disabled={savingId === b._id}
+                            aria-label={`Status of ${b.bookingRef}`}
                             className={`appearance-none px-2 py-1 pr-6 text-[0.6rem] font-semibold uppercase tracking-wider rounded-full border-none outline-none cursor-pointer ${statusConfig[b.status]?.color || 'bg-gray-100'}`}
                           >
                             {statusOrder.map((s) => (
@@ -255,28 +398,26 @@ const BookingsAdmin = () => {
                             ))}
                           </select>
                         </td>
-                        {/* Chevron */}
                         <td className="px-3 py-2.5 text-right">
                           <FiChevronRight size={15} className="text-gray-300 inline-block" />
                         </td>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </>
+                    </React.Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
       )}
 
-      {/* Modern detail modal */}
+      {/* Booking detail */}
       {active && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-label={`Booking ${active.bookingRef}`}>
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setSelected(null)} />
 
-          <div className="relative w-full sm:max-w-[440px] bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col animate-fade-in-up">
-            {/* Compact header */}
-            <div className="relative bg-gray-950 text-white px-4 py-3 shrink-0">
+          <div className="relative w-full sm:max-w-[460px] bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[88vh] flex flex-col animate-fade-in-up">
+            <div className="relative bg-gray-950 text-white px-4 py-3.5 shrink-0">
               <button
                 onClick={() => setSelected(null)}
                 className="absolute top-2.5 right-2.5 text-gray-400 hover:text-white bg-transparent border-none cursor-pointer z-10"
@@ -284,33 +425,41 @@ const BookingsAdmin = () => {
               >
                 <FiX size={19} />
               </button>
-              <div className="relative flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-white text-[0.95rem] font-cormorant font-bold shrink-0">
-                  {`${active.firstName || ''} ${active.lastName || ''}`.trim().charAt(0).toUpperCase()}
-                </div>
-                <div className="min-w-0 pr-7">
-                  <h3 className="text-[1rem] font-cormorant font-semibold leading-tight truncate">{active.firstName} {active.lastName}</h3>
-                  <div className="flex items-center gap-1.5 text-[0.58rem] text-gray-400 mt-0.5">
-                    <span className="text-gray-300">{active.bookingRef}</span>
-                    <span className="text-gray-600">·</span>
-                    <span className={`px-1.5 py-px text-[0.55rem] font-semibold uppercase tracking-wider rounded-full ${statusConfig[active.status]?.color || 'bg-gray-100'}`}>
-                      {statusConfig[active.status]?.label || active.status}
-                    </span>
-                  </div>
-                </div>
+              <p className="text-[0.6rem] uppercase tracking-[2px] text-[#d4b896] font-semibold m-0">
+                {relativeDayLabel(dayKey(active.date)) ? `${relativeDayLabel(dayKey(active.date))} · ` : ''}{fmtLongDate(active.date)}
+              </p>
+              <h3 className="text-[1.15rem] font-cormorant font-semibold leading-tight m-0 mt-0.5 pr-7">{active.time} · {active.service}</h3>
+              <div className="flex items-center gap-1.5 text-[0.62rem] text-gray-400 mt-1 flex-wrap">
+                <span className="text-gray-300">{active.bookingRef}</span>
+                <span className="text-gray-600">·</span>
+                <span className={`px-1.5 py-px text-[0.55rem] font-semibold uppercase tracking-wider rounded-full ${statusConfig[active.status]?.color || 'bg-gray-100'}`}>
+                  {statusConfig[active.status]?.label || active.status}
+                </span>
+                <span className="text-gray-600">·</span>
+                <span>booked {timeAgo(active.createdAt)}</span>
               </div>
             </div>
 
-            {/* Body */}
             <div className="flex-1 overflow-y-auto px-4 py-3">
-              {/* Info: compact 2-col rows */}
+              {/* Reach the client in one tap */}
+              {activeDigits && (
+                <div className="grid grid-cols-2 gap-2 mb-3">
+                  <a href={`https://wa.me/${activeDigits}`} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#25D366] text-white text-[0.72rem] font-semibold no-underline hover:brightness-95">
+                    <FiMessageCircle size={14} /> WhatsApp
+                  </a>
+                  <a href={`tel:+${activeDigits}`} className="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#111111] text-[#e3cfae] text-[0.72rem] font-semibold no-underline hover:bg-[#2b2b2b]">
+                    <FiPhone size={14} /> Call
+                  </a>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 mb-3">
                 <InfoTile icon={<FiUser size={13} />} label="Client" value={`${active.firstName} ${active.lastName}`} />
+                <InfoTile icon={<FiPhone size={13} />} label="Phone" value={active.phone} href={activeDigits ? `tel:+${activeDigits}` : undefined} />
                 <InfoTile icon={<FiMail size={13} />} label="Email" value={active.email} href={`mailto:${active.email}`} />
-                <InfoTile icon={<FiPhone size={13} />} label="Phone" value={active.phone} href={`tel:${active.phone}`} />
+                <InfoTile icon={<FiCalendar size={13} />} label="Service" value={active.service} />
                 <InfoTile icon={<FiCalendar size={13} />} label="Date" value={fmtLongDate(active.date)} />
                 <InfoTile icon={<FiClock size={13} />} label="Time" value={active.time} />
-                <InfoTile icon={<FiCalendar size={13} />} label="Service" value={active.service} />
               </div>
               {active.premium?.membershipRef && (
                 <div className="mb-3 rounded-xl bg-[#111111] text-white px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
@@ -324,19 +473,15 @@ const BookingsAdmin = () => {
                 </div>
               )}
 
-              {/* Notes */}
-              {active.message && (
-                <div className="mb-3">
-                  <p className="text-[0.58rem] uppercase tracking-[1.5px] text-gray-400 mb-1 flex items-center gap-1.5">
-                    <FiMessageSquare size={11} /> Notes
-                  </p>
-                  <div className="glass-input border border-black/10 rounded-lg px-3 py-2 bg-white/70">
-                    <p className="text-[0.78rem] text-gray-700 leading-snug whitespace-pre-wrap">{active.message}</p>
-                  </div>
+              <div className="mb-3">
+                <p className="text-[0.58rem] uppercase tracking-[1.5px] text-gray-400 mb-1 flex items-center gap-1.5">
+                  <FiMessageSquare size={11} /> Client notes
+                </p>
+                <div className="glass-input border border-black/10 rounded-lg px-3 py-2 bg-white/70">
+                  <p className="text-[0.78rem] text-gray-700 leading-snug whitespace-pre-wrap">{active.message || <span className="text-gray-400">No notes.</span>}</p>
                 </div>
-              )}
+              </div>
 
-              {/* Status + Delete on one row */}
               <div className="flex items-center justify-between gap-2 border-t border-black/5 pt-3">
                 <div className="flex flex-wrap gap-1.5">
                   {statusOrder.map((s) => (
@@ -350,7 +495,7 @@ const BookingsAdmin = () => {
                           : 'bg-white text-gray-500 border-gray-200 hover:border-black/30 hover:text-black'
                       }`}
                     >
-                      {savingId === active._id && activeStatus !== s ? null : statusConfig[s].label}
+                      {statusConfig[s].label}
                     </button>
                   ))}
                 </div>

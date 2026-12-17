@@ -18,7 +18,11 @@ const getNotifications = async (req, res) => {
         kind: 'booking',
         id: b._id,
         title: `${b.firstName || ''} ${b.lastName || ''}`.trim() || 'New booking',
-        subtitle: b.service || b.bookingRef || '',
+        // "Volume Set · Fri 18 Dec, 10:00" so the bell shows what and when at a glance.
+        subtitle: [
+          b.service || b.bookingRef || '',
+          b.date ? `${new Date(b.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })}${b.time ? `, ${b.time}` : ''}` : '',
+        ].filter(Boolean).join(' · '),
         status: b.status,
         createdAt: b.createdAt,
       })),

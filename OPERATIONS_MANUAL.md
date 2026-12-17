@@ -113,7 +113,7 @@ development or the live site in production.
 - Email (required, must be valid)
 - Phone (required)
 - Preferred date (required; minimum is the next day)
-- Preferred time (required; 30-minute slots from 09:00 to 17:30)
+- Preferred time (required; 30-minute slots from 08:00 to 21:30, Sunday to 20:30; times already booked are hidden)
 - Additional notes (optional)
 - A sticky "Booking Summary" shows the chosen service, price, date, and time with
   a link back to "Change service".

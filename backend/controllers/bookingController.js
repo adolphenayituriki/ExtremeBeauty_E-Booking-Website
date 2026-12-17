@@ -3,6 +3,55 @@ const { logChange } = require('../utils/audit');
 const { findActiveMembership, LASH_SERVICES } = require('./premiumController');
 const { sendBookingConfirmation, sendBookingStatusUpdate, sendAdminNewBooking, sendAdminStatusUpdate } = require('../utils/mailer');
 
+// Opening hours: every day 08:00-22:00, except Sunday 08:00-21:00 (day 0 = Sunday).
+// Appointments start every 30 minutes; the last one starts 30 minutes before closing.
+// The booking page reads the free times from /availability, so this is the only place to change them.
+const OPENING_HOURS = { default: { open: '08:00', close: '22:00' }, 0: { open: '08:00', close: '21:00' } };
+const SLOT_MINUTES = 30;
+
+const toMinutes = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+const toHHMM = (mins) => `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+
+// The appointment start times offered on a calendar day ("YYYY-MM-DD" or a stored booking date).
+const slotsForDay = (value) => {
+  const ymd = typeof value === 'string' ? value.slice(0, 10) : new Date(value).toISOString().slice(0, 10);
+  const weekday = new Date(`${ymd}T00:00:00.000Z`).getUTCDay();
+  const { open, close } = OPENING_HOURS[weekday] || OPENING_HOURS.default;
+  const slots = [];
+  for (let t = toMinutes(open); t + SLOT_MINUTES <= toMinutes(close); t += SLOT_MINUTES) slots.push(toHHMM(t));
+  return slots;
+};
+
+// A cancelled booking frees its time; every other status keeps it taken.
+const ACTIVE_STATUS = { $ne: 'cancelled' };
+
+// Bookings store the date as UTC midnight of the chosen day ("YYYY-MM-DD").
+const dayRange = (value) => {
+  const ymd = typeof value === 'string' ? value.slice(0, 10) : new Date(value).toISOString().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return null;
+  const start = new Date(`${ymd}T00:00:00.000Z`);
+  if (Number.isNaN(start.getTime())) return null;
+  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
+  return { $gte: start, $lt: end };
+};
+
+// Public: which times are already taken on a day. Returns times only, no client details.
+const getAvailability = async (req, res) => {
+  try {
+    const range = dayRange(req.query.date || '');
+    if (!range) {
+      return res.status(400).json({ success: false, message: 'A valid date (YYYY-MM-DD) is required.' });
+    }
+    const slots = slotsForDay(req.query.date);
+    const taken = await Booking.distinct('time', { date: range, status: ACTIVE_STATUS });
+    const bookedTimes = slots.filter((t) => taken.includes(t));
+    const availableTimes = slots.filter((t) => !taken.includes(t));
+    res.json({ success: true, data: { date: req.query.date, bookedTimes, availableTimes } });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 const getBookings = async (req, res) => {
   try {
     const bookings = await Booking.find().sort({ createdAt: -1 });
@@ -50,11 +99,83 @@ const trackByPhone = async (req, res) => {
   }
 };
 
+// "Fri, 18 Dec 2026": the booking's calendar day (stored as UTC midnight).
+const formatBookingDay = (date) => (date
+  ? new Date(date).toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  : '');
+
+// Client confirmation + studio notification, sent in parallel. Never throws.
+async function sendBookingEmails(saved) {
+  const name = `${saved.firstName || ''} ${saved.lastName || ''}`.trim();
+  const date = formatBookingDay(saved.date);
+  const isMember = Boolean(saved.premium && saved.premium.membershipRef);
+
+  let daySchedule = [];
+  const range = saved.date ? dayRange(saved.date) : null;
+  if (range) {
+    try {
+      const sameDay = await Booking.find({ date: range, status: ACTIVE_STATUS, _id: { $ne: saved._id } })
+        .select('time service firstName lastName').lean();
+      daySchedule = sameDay
+        .map((b) => ({ time: b.time, service: b.service, name: `${b.firstName || ''} ${b.lastName || ''}`.trim() }))
+        .sort((a, b) => a.time.localeCompare(b.time));
+    } catch (e) {
+      console.log(`[Booking] Day schedule lookup failed: ${e.message}`);
+    }
+  }
+
+  const jobs = [
+    sendAdminNewBooking({
+      id: saved._id,
+      name,
+      service: saved.service || 'Salon service',
+      date,
+      time: saved.time || '',
+      bookingRef: saved.bookingRef,
+      email: saved.email || '',
+      phone: saved.phone || '',
+      message: saved.message || '',
+      premium: isMember ? saved.premium : undefined,
+      createdAt: saved.createdAt,
+      daySchedule,
+    }),
+  ];
+  if (saved.email) {
+    jobs.push(sendBookingConfirmation(saved.email, {
+      name,
+      service: saved.service || 'Salon service',
+      date,
+      time: saved.time || '',
+      bookingRef: saved.bookingRef,
+      phone: saved.phone || '',
+      premiumCovered: Boolean(saved.premium && saved.premium.covered),
+    }));
+  }
+  const results = await Promise.allSettled(jobs);
+  results.forEach((r) => {
+    if (r.status === 'rejected') console.log(`[Booking] Email failed for ${saved.bookingRef}: ${r.reason && r.reason.message}`);
+    else if (r.value && r.value.delivered === false) console.log(`[Booking] Email not delivered for ${saved.bookingRef}: ${r.value.error || 'not configured'}`);
+  });
+}
+
 const createBooking = async (req, res) => {
   try {
-    const emailErrors = {};
     // premium/status/bookingRef are decided by the server, never taken from the request.
     const { trackingPin, premium: _premium, status: _status, bookingRef: _ref, ...rest } = req.body || {};
+    const range = rest.date ? dayRange(rest.date) : null;
+    if (range && rest.time && !slotsForDay(rest.date).includes(rest.time)) {
+      return res.status(400).json({ success: false, message: 'That time is outside our opening hours for this day. Please choose one of the available times.' });
+    }
+    if (range && rest.time) {
+      const clash = await Booking.exists({ date: range, time: rest.time, status: ACTIVE_STATUS });
+      if (clash) {
+        return res.status(409).json({
+          success: false,
+          code: 'SLOT_TAKEN',
+          message: `Sorry, ${rest.time} on this date has just been booked by someone else. Please choose another time.`,
+        });
+      }
+    }
     const booking = new Booking(rest);
     booking.bookingRef = 'EB-' + require('crypto').randomBytes(3).toString('hex').toUpperCase();
     booking.status = 'approved';
@@ -72,43 +193,11 @@ const createBooking = async (req, res) => {
     }
     const saved = await booking.save();
     const { trackingPin: _pin, ...safe } = saved.toObject();
-    const d = saved.date ? new Date(saved.date) : null;
-    const dateStr = d
-      ? d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-      : '';
-    const notify = {
-      name: `${saved.firstName || ''} ${saved.lastName || ''}`.trim(),
-      service: saved.service || 'Salon service',
-      date: dateStr,
-      time: saved.time || '',
-      bookingRef: saved.bookingRef,
-      phone: saved.phone || '',
-      premiumCovered: Boolean(saved.premium && saved.premium.covered),
-    };
-    if (saved.email) {
-      try {
-        await sendBookingConfirmation(saved.email, notify);
-      } catch (e) {
-        console.log(`[Booking] Confirmation email error: ${e.message}`);
-        emailErrors.confirmation = e.message;
-      }
-    }
-    try {
-      await sendAdminNewBooking({
-        name: notify.name,
-        service: notify.service,
-        date: notify.date,
-        time: notify.time,
-        bookingRef: notify.bookingRef,
-        email: saved.email || '',
-        phone: saved.phone || '',
-        premium: saved.premium && saved.premium.membershipRef ? saved.premium : undefined,
-      });
-    } catch (e) {
-      console.log(`[Booking] Admin notification error: ${e.message}`);
-      emailErrors.admin = e.message;
-    }
-    res.status(201).json({ success: true, data: safe, emailErrors });
+
+    // Answer the client straight away; the emails go out in the background, both at once,
+    // so a slow mail provider never delays the confirmation screen.
+    res.status(201).json({ success: true, data: safe });
+    sendBookingEmails(saved).catch((e) => console.log(`[Booking] Email dispatch error: ${e.message}`));
   } catch (error) {
     res.status(400).json({ success: false, message: error.message });
   }
@@ -168,4 +257,4 @@ const deleteBooking = async (req, res) => {
   }
 };
 
-module.exports = { getBookings, getBooking, trackBooking, trackByPhone, createBooking, updateBooking, deleteBooking };
+module.exports = { getAvailability, getBookings, getBooking, trackBooking, trackByPhone, createBooking, updateBooking, deleteBooking };

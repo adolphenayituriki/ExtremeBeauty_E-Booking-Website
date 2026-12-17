@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiMail, FiArrowRight, FiArrowLeft, FiLoader, FiLock, FiEye, FiEyeOff, FiCheck } from 'react-icons/fi';
 import { useAuth } from '../../context/AdminAuthContext';
@@ -59,6 +59,7 @@ const Field = ({
 const AdminLogin = () => {
   const { requestOtp, verifyOtp } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [step, setStep] = useState('creds'); // 'creds' | 'otp'
   // Not pre-filled: the login page is public, so it should not reveal the owner's address.
@@ -108,7 +109,8 @@ const AdminLogin = () => {
     try {
       await verifyOtp(email.trim(), val);
       toast.success('Welcome back!');
-      navigate('/admin');
+      const from = location.state?.from;
+      navigate(typeof from === 'string' && from.startsWith('/admin') && !from.startsWith('/admin/login') ? from : '/admin');
     } catch (error) {
       toast.error(error.message);
     } finally {

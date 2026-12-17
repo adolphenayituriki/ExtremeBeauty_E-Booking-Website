@@ -71,6 +71,7 @@ function getTransporter() {
     transporter = { isResend: true, apiKey: process.env.RESEND_API_KEY };
   } else if (useBrevoSmpt) {
     transporter = nodemailer.createTransport({
+      pool: true, // reuse one connection instead of a new SMTP handshake per email
       host: 'smtp-relay.brevo.com',
       port: 587,
       secure: false,
@@ -81,6 +82,7 @@ function getTransporter() {
     });
   } else if (useGmail) {
     transporter = nodemailer.createTransport({
+      pool: true,
       service: 'gmail',
       auth: {
         user: process.env.EMAIL_USER,
@@ -123,7 +125,7 @@ const COMPANY = {
   whatsappDigits: '250785069349',
   callDigits: '250787035643',
   email: 'extremebeautyrw.com@gmail.com',
-  hours: 'Mon - Sat, 9:00AM - 6:00PM',
+  hours: 'Mon - Sat 8:00AM - 10:00PM, Sun 8:00AM - 9:00PM',
   maps: 'https://maps.app.goo.gl/JVeG4xNRdoP4Dt4dA',
   instagram: '@extreme_beauty.rw',
 };
@@ -176,7 +178,7 @@ async function sendBookingConfirmation(to, { name, service, date, time, bookingR
       <div class="eb-pad" style="padding:36px 38px;">
         <div style="text-align:center; margin-bottom:28px;">
           <div style="width:64px; height:64px; background:#b8956a; border-radius:50%; margin:0 auto 16px; line-height:64px; font-size:30px; color:#ffffff;">&#10003;</div>
-          <h2 style="font-size:23px; font-weight:700; color:#111111; margin:0 0 6px;">Hi ${name || 'Valued Client'},</h2>
+          <h2 style="font-size:23px; font-weight:700; color:#111111; margin:0 0 6px;">Hi ${escapeHtml(name || 'Valued Client')},</h2>
           <p style="font-size:15px; color:#555555; line-height:1.7; margin:0;">Your appointment has been <strong style="color:#b8956a;">confirmed</strong>!<br>Here are your booking details:</p>
         </div>
 
@@ -267,30 +269,8 @@ async function sendBookingConfirmation(to, { name, service, date, time, bookingR
   `;
   const text = `Hi ${name || 'there'},\n\nYour booking is confirmed!\n\nRef: ${bookingRef}\nService: ${service}\nPrice: ${price}\nDate: ${date}\nTime: ${time}\n\nYou can track your booking on our website using your reference code.\n\n${COMPANY.name}\n${COMPANY.address}\nPhone: ${COMPANY.phone1} / ${COMPANY.phone2}\nEmail: ${COMPANY.email}\nHours: ${COMPANY.hours}\nCall: ${COMPANY.callNumber}\nWhatsApp: ${COMPANY.whatsappNumber}`;
 
-  try {
-    if (t.isBrevoApi) {
-      await sendViaBrevoApi({
-        to,
-        from: process.env.SMTP_FROM || process.env.EMAIL_USER || 'info@extremebeauty.com',
-        subject,
-        html,
-        text,
-      });
-    } else {
-      await t.sendMail({
-        from: getFromAddress(),
-        to,
-        subject,
-        html,
-        text,
-        reply_to: process.env.SMTP_FROM || process.env.EMAIL_USER || undefined,
-      });
-    }
-    return { delivered: true };
-  } catch (e) {
-    console.log(`[Booking] Email delivery failed for ${to}: ${e.message}`);
-    return { delivered: false, error: e.message };
-  }
+  // deliverEmail covers every provider (Brevo API, Resend, SMTP) and never throws.
+  return deliverEmail({ to, subject, html, text, tag: 'Booking' });
 }
 
 async function sendBookingStatusUpdate(to, { name, bookingRef, status }) {
@@ -553,102 +533,121 @@ async function sendReplyEmail(to, { subject, message, originalSubject }) {
   }
 }
 
-async function sendAdminNewBooking({ name, service, date, time, bookingRef, email, phone, premium }) {
+function getAdminBookingUrl(id) {
+  const base = (process.env.SITE_URL || 'https://www.extremebeautyrw.com').replace(/\/$/, '');
+  return id ? `${base}/admin/bookings?open=${encodeURIComponent(String(id))}` : `${base}/admin/bookings`;
+}
+
+// Digits only, with Rwanda's 250 code added to local numbers (07xx...), for tel: and wa.me links.
+function phoneDigits(phone) {
+  let d = String(phone || '').replace(/\D/g, '');
+  if (d.startsWith('0')) d = `250${d.slice(1)}`;
+  else if (d.length === 9 && d.startsWith('7')) d = `250${d}`;
+  return d;
+}
+
+/**
+ * Tells the studio about a new booking: everything needed to prepare for it and reach the client,
+ * without opening the dashboard. Every value typed by the client is escaped.
+ * daySchedule: the other active bookings on the same day, [{ time, service, name }], sorted by time.
+ */
+async function sendAdminNewBooking({
+  id, name, service, date, time, bookingRef, email, phone, message, premium, createdAt, daySchedule = [],
+}) {
   const to = process.env.ADMIN_EMAIL || process.env.SMTP_FROM || process.env.EMAIL_USER;
   if (!to) {
     console.log('[Booking] No admin email configured for new-booking notification.');
     return { delivered: false };
   }
-  const t = getTransporter();
-  if (!t) {
-    console.log('[Booking] Email not configured. Skipping admin new-booking notification.');
-    return { delivered: false };
-  }
-  const price = premium && premium.covered
+  const isMember = Boolean(premium && premium.membershipRef);
+  const price = isMember && premium.covered
     ? `Covered by membership (${premium.membershipRef})`
     : (SERVICE_PRICES[service] || 'On Request');
-  const subject = premium
-    ? `PRIORITY: Lash Member booking — ${bookingRef}`
-    : `New Booking Received — ${bookingRef}`;
+  const bookedAt = createdAt
+    ? new Date(createdAt).toLocaleString('en-GB', { timeZone: 'Africa/Kigali', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : '';
+  const digits = phoneDigits(phone);
+  const dashboardUrl = getAdminBookingUrl(id);
+
+  const subject = `${isMember ? '★ PRIORITY · ' : ''}New booking: ${service} · ${date} at ${time} · ${name} (${bookingRef})`;
+
+  const label = 'padding:12px 18px; border-bottom:1px solid #f3ede2; background:#faf6ee; font-size:11px; color:#8a8272; width:34%; font-weight:700; text-transform:uppercase; letter-spacing:1px; vertical-align:top;';
+  const cell = 'padding:12px 18px; border-bottom:1px solid #f3ede2; font-size:14px; color:#111111;';
+  const row = (k, v, extra = '') => `<tr><td style="${label}">${k}</td><td style="${cell}${extra}">${v}</td></tr>`;
+
+  const rows = [
+    row('Service', `<strong>${escapeHtml(service)}</strong>`),
+    row('Date', `<strong>${escapeHtml(date)}</strong>`),
+    row('Time', `<strong style="font-size:16px;">${escapeHtml(time)}</strong>`),
+    row('Price', escapeHtml(price), ' color:#b8956a; font-weight:700;'),
+    row('Client', escapeHtml(name || '—')),
+    row('Phone', phone ? `<a href="tel:+${digits}" style="color:#111111;">${escapeHtml(phone)}</a>` : '—'),
+    row('Email', email ? `<a href="mailto:${escapeHtml(email)}" style="color:#111111;">${escapeHtml(email)}</a>` : '—'),
+    isMember ? row('Membership', `&#9733; ${escapeHtml(premium.membershipRef)} · ${premium.plan === 'annual' ? 'Annual VIP' : 'Monthly'}<br><span style="font-size:12px; color:#555555;">${premium.covered ? 'Lash service: covered, nothing to charge.' : 'Not a lash service: charge as usual.'}</span>`) : '',
+    row('Client notes', message ? `<span style="white-space:pre-wrap;">${escapeHtml(message)}</span>` : '<span style="color:#9a9a9a;">None</span>'),
+    row('Reference', escapeHtml(bookingRef), ' color:#b8956a; font-weight:700; letter-spacing:1px;'),
+    row('Booked at', escapeHtml(bookedAt || '—'), ' border-bottom:none; color:#555555;'),
+  ].join('');
+
+  const others = daySchedule.filter((b) => b.time !== time || b.name !== name);
+  const scheduleHtml = others.length
+    ? `<p style="font-size:12px; font-weight:700; color:#8a8272; text-transform:uppercase; letter-spacing:1px; margin:24px 0 8px;">Also booked on ${escapeHtml(date)} (${others.length})</p>
+       <table style="width:100%; border-collapse:collapse; font-size:13px;">${others.map((b) => `
+         <tr><td style="padding:6px 0; width:60px; font-weight:700; color:#111111;">${escapeHtml(b.time)}</td>
+         <td style="padding:6px 0; color:#555555;">${escapeHtml(b.service)} · ${escapeHtml(b.name)}</td></tr>`).join('')}
+       </table>`
+    : `<p style="font-size:13px; color:#555555; margin:22px 0 0;">This is the only booking on ${escapeHtml(date)} so far.</p>`;
+
+  const button = (href, text, bg, color = '#ffffff') => `<a href="${href}" class="eb-btn" style="display:inline-block; margin:4px; background:${bg}; color:${color}; text-decoration:none; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:11px 18px; border-radius:30px;">${text}</a>`;
+  const actions = [
+    button(dashboardUrl, 'Open in dashboard', '#111111', '#e3cfae'),
+    digits ? button(`https://wa.me/${digits}`, 'WhatsApp client', '#25D366') : '',
+    digits ? button(`tel:+${digits}`, 'Call client', '#b8956a') : '',
+  ].join('');
+
   const html = `
     <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">${MOBILE_CSS}</head><body style="margin:0;padding:0;background:#f5f5f5;">
     <div class="eb-wrap" style="font-family:Arial, Helvetica, sans-serif; max-width:600px; margin:auto; background:#ffffff; border:1px solid #e8e1d6; border-radius:14px; overflow:hidden;">
-      <div class="eb-header-pad" style="background:linear-gradient(135deg, #b8956a 0%, #d4af62 50%, #c9a067 100%); padding:30px 28px; text-align:center;">
-        <p class="eb-header-title" style="font-size:21px; letter-spacing:5px; color:#ffffff; margin:0 0 8px; font-weight:700;">EXTREME <span style="font-weight:300;">BEAUTY</span></p>
-        <div style="width:44px; height:2px; background:rgba(255,255,255,0.6); margin:0 auto 10px;"></div>
-        <p class="eb-sub-title" style="font-size:11px; letter-spacing:4px; color:rgba(255,255,255,0.85); margin:0; font-weight:600; text-transform:uppercase;">Studio Notification</p>
+      <div class="eb-header-pad" style="background:${isMember ? '#111111' : 'linear-gradient(135deg, #b8956a 0%, #d4af62 50%, #c9a067 100%)'}; padding:26px 28px; text-align:center;">
+        <p class="eb-sub-title" style="font-size:11px; letter-spacing:4px; color:${isMember ? '#d4b896' : 'rgba(255,255,255,0.9)'}; margin:0 0 8px; font-weight:700; text-transform:uppercase;">${isMember ? '&#9733; Priority · Lash Member booking' : 'New booking'}</p>
+        <p style="font-size:22px; color:#ffffff; margin:0; font-weight:700;">${escapeHtml(service)}</p>
+        <p style="font-size:15px; color:${isMember ? '#e3cfae' : '#ffffff'}; margin:6px 0 0;">${escapeHtml(date)} at <strong>${escapeHtml(time)}</strong></p>
       </div>
-      <div class="eb-pad" style="padding:30px 36px;">
-        <h2 style="font-size:20px; font-weight:700; color:#111111; margin:0 0 8px;">New Booking Request</h2>
-        <p style="font-size:14px; color:#555555; line-height:1.7; margin:0 0 22px;">A new appointment has just been placed. Here are the details:</p>
-        <table class="eb-detail" style="width:100%; border-collapse:collapse; border:1px solid #f0e9dd; border-radius:10px;">
-          <tr>
-            <td style="padding:13px 20px; border-bottom:1px solid #f3ede2; background:#faf6ee; font-size:12px; color:#8a8272; width:38%; font-weight:700; text-transform:uppercase; letter-spacing:1px;">Client</td>
-            <td style="padding:13px 20px; border-bottom:1px solid #f3ede2; font-size:14px; color:#111111; font-weight:600;">${name || '—'}</td>
-          </tr>
-          <tr>
-            <td style="padding:13px 20px; border-bottom:1px solid #f3ede2; background:#faf6ee; font-size:12px; color:#8a8272; font-weight:700; text-transform:uppercase; letter-spacing:1px;">Reference</td>
-            <td style="padding:13px 20px; border-bottom:1px solid #f3ede2; font-size:14px; color:#b8956a; font-weight:700;">${bookingRef}</td>
-          </tr>
-          <tr>
-            <td style="padding:13px 20px; border-bottom:1px solid #f3ede2; background:#faf6ee; font-size:12px; color:#8a8272; font-weight:700; text-transform:uppercase; letter-spacing:1px;">Service</td>
-            <td style="padding:13px 20px; border-bottom:1px solid #f3ede2; font-size:14px; color:#111111;">${service}</td>
-          </tr>
-          <tr>
-            <td style="padding:13px 20px; border-bottom:1px solid #f3ede2; background:#faf6ee; font-size:12px; color:#8a8272; font-weight:700; text-transform:uppercase; letter-spacing:1px;">Price</td>
-            <td style="padding:13px 20px; border-bottom:1px solid #f3ede2; font-size:14px; color:#b8956a; font-weight:700;">${price}</td>
-          </tr>
-          <tr>
-            <td style="padding:13px 20px; border-bottom:1px solid #f3ede2; background:#faf6ee; font-size:12px; color:#8a8272; font-weight:700; text-transform:uppercase; letter-spacing:1px;">Date</td>
-            <td style="padding:13px 20px; border-bottom:1px solid #f3ede2; font-size:14px; color:#111111;">${date}</td>
-          </tr>
-          <tr>
-            <td style="padding:13px 20px; border-bottom:1px solid #f3ede2; background:#faf6ee; font-size:12px; color:#8a8272; font-weight:700; text-transform:uppercase; letter-spacing:1px;">Time</td>
-            <td style="padding:13px 20px; border-bottom:1px solid #f3ede2; font-size:14px; color:#111111;">${time}</td>
-          </tr>
-          <tr>
-            <td style="padding:13px 20px; border-bottom:1px solid #f3ede2; background:#faf6ee; font-size:12px; color:#8a8272; font-weight:700; text-transform:uppercase; letter-spacing:1px;">Email</td>
-            <td style="padding:13px 20px; border-bottom:1px solid #f3ede2; font-size:14px; color:#111111;">${email || '—'}</td>
-          </tr>
-          <tr>
-            <td style="padding:13px 20px; background:#faf6ee; font-size:12px; color:#8a8272; font-weight:700; text-transform:uppercase; letter-spacing:1px;">Phone</td>
-            <td style="padding:13px 20px; font-size:14px; color:#111111;">${phone || '—'}</td>
-          </tr>
-        </table>
+      <div class="eb-pad" style="padding:26px 30px;">
+        <p style="font-size:14px; color:#555555; line-height:1.6; margin:0 0 18px;"><strong style="color:#111111;">${escapeHtml(name || 'A client')}</strong> booked online. The time is now reserved and the client has received a confirmation${email ? ' by email' : ''}.</p>
+        <table class="eb-detail" style="width:100%; border-collapse:collapse; border:1px solid #f0e9dd;">${rows}</table>
+        ${scheduleHtml}
+        <div style="text-align:center; margin-top:26px;">${actions}</div>
       </div>
-      <div class="eb-footer-pad" style="background:#111111; padding:22px 24px; text-align:center;">
-        <p style="font-size:12px; color:#d4af62; margin:0; font-weight:600; letter-spacing:1px;">EXTREME BEAUTY LASHES &amp; BROWS</p>
+      <div class="eb-footer-pad" style="background:#111111; padding:18px 24px; text-align:center;">
+        <p style="font-size:12px; color:#d4af62; margin:0; font-weight:600; letter-spacing:1px;">EXTREME BEAUTY LASHES &amp; BROWS · Studio notification</p>
       </div>
     </div>
     </body></html>
   `;
-  const text = `New booking received!\n\nClient: ${name}\nRef: ${bookingRef}\nService: ${service}\nDate: ${date}\nTime: ${time}\nEmail: ${email}\nPhone: ${phone}`;
 
-  try {
-    if (t && t.isBrevoApi) {
-      await sendViaBrevoApi({
-        to,
-        from: process.env.SMTP_FROM || process.env.EMAIL_USER || 'info@extremebeauty.com',
-        subject,
-        html,
-        text,
-      });
-    } else if (t) {
-      await t.sendMail({
-        from: getFromAddress(),
-        to,
-        subject,
-        html,
-        text,
-      });
-    } else {
-      throw new Error('Email not configured');
-    }
-    return { delivered: true };
-  } catch (e) {
-    console.log(`[Booking] Admin new-booking email failed: ${e.message}`);
-    return { delivered: false, error: e.message };
-  }
+  const text = [
+    `${isMember ? 'PRIORITY (Lash Member) - ' : ''}New booking`,
+    '',
+    `Service: ${service}`,
+    `Date: ${date}`,
+    `Time: ${time}`,
+    `Price: ${price}`,
+    `Client: ${name}`,
+    `Phone: ${phone || '-'}`,
+    `Email: ${email || '-'}`,
+    isMember ? `Membership: ${premium.membershipRef} (${premium.covered ? 'covered' : 'not covered, charge as usual'})` : null,
+    `Notes: ${message || 'None'}`,
+    `Reference: ${bookingRef}`,
+    bookedAt ? `Booked at: ${bookedAt}` : null,
+    '',
+    others.length ? `Also booked that day:\n${others.map((b) => `  ${b.time}  ${b.service} - ${b.name}`).join('\n')}` : 'Only booking that day so far.',
+    '',
+    `Open in dashboard: ${dashboardUrl}`,
+    digits ? `WhatsApp: https://wa.me/${digits}` : null,
+  ].filter((l) => l !== null).join('\n');
+
+  return deliverEmail({ to, subject, html, text, tag: 'Booking admin' });
 }
 
 async function sendAdminStatusUpdate({ name, bookingRef, status, email, phone }) {

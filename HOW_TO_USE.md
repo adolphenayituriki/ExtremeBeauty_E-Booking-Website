@@ -55,7 +55,7 @@ link in the menu.
 - Email
 - Phone
 - Preferred **date** (minimum: tomorrow)
-- Preferred **time** (09:00–17:30, 30-minute slots)
+- Preferred **time** (30-minute slots, 08:00–21:30; Sunday until 20:30; booked times are hidden)
 - Notes (optional)
 
 **Step 4 — Confirm.**

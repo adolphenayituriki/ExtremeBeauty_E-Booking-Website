@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { FiCheckCircle, FiSearch, FiCalendar, FiClock, FiUser, FiPhone, FiMail, FiMessageSquare, FiArrowRight, FiChevronDown, FiCheck, FiArrowLeft } from 'react-icons/fi';
+import { FiCheckCircle, FiSearch, FiCalendar, FiClock, FiUser, FiPhone, FiMail, FiMessageSquare, FiArrowRight, FiCheck, FiArrowLeft } from 'react-icons/fi';
 import { services, categories, getServiceByName } from '../data/services';
 import Receipt from '../components/Receipt';
 import Seo from '../utils/Seo';
@@ -51,10 +51,27 @@ async function safePost(url, body) {
   }
   const json = await response.json();
   if (!response.ok) {
-    throw new Error(json.message || 'Request failed.');
+    const err = new Error(json.message || 'Request failed.');
+    err.status = response.status;
+    err.code = json.code;
+    throw err;
   }
   return json.data !== undefined ? json.data : json;
 }
+
+// "2026-12-18" -> "Friday, 18 December 2026", read as a calendar day (no timezone shift).
+const formatDay = (ymd, opts = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) => {
+  if (!ymd) return '';
+  const [y, m, d] = String(ymd).slice(0, 10).split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { ...opts, timeZone: 'UTC' });
+};
+
+const toLocalYmd = (date) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
 
 const Booking = () => {
   const [searchParams] = useSearchParams();
@@ -80,11 +97,35 @@ const Booking = () => {
     }
   }, [searchParams]);
 
-  const timeSlots = [
-    '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
-    '12:00', '12:30', '13:00', '13:30', '14:00', '14:30',
-    '15:00', '15:30', '16:00', '16:30', '17:00', '17:30',
-  ];
+  // Availability of the chosen date: 'idle' (no date yet), 'loading', 'ready' or 'error'.
+  const [availability, setAvailability] = useState({ status: 'idle', available: [], bookedCount: 0 });
+  const [availabilityReload, setAvailabilityReload] = useState(0);
+
+  useEffect(() => {
+    if (!formData.date) {
+      setAvailability({ status: 'idle', available: [], bookedCount: 0 });
+      return undefined;
+    }
+    let cancelled = false;
+    setAvailability((prev) => ({ ...prev, status: 'loading' }));
+    fetch(`${API_URL}/api/bookings/availability?date=${encodeURIComponent(formData.date)}`)
+      .then(async (res) => {
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.message || 'Could not load times.');
+        return json.data;
+      })
+      .then((data) => {
+        if (cancelled) return;
+        const available = data.availableTimes || [];
+        setAvailability({ status: 'ready', available, bookedCount: (data.bookedTimes || []).length });
+        // A time picked earlier that is now taken is cleared, so it can never be submitted.
+        setFormData((prev) => (prev.time && !available.includes(prev.time) ? { ...prev, time: '' } : prev));
+      })
+      .catch(() => {
+        if (!cancelled) setAvailability({ status: 'error', available: [], bookedCount: 0 });
+      });
+    return () => { cancelled = true; };
+  }, [formData.date, availabilityReload]);
 
   const handleServiceSelect = (svc) => {
     setSelectedService(svc);
@@ -94,7 +135,14 @@ const Booking = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    // A new date means a new set of free times: the old pick no longer applies.
+    if (name === 'date') setFormData({ ...formData, date: value, time: '' });
+    else setFormData({ ...formData, [name]: value });
+  };
+
+  const selectTime = (slot) => setFormData((prev) => ({ ...prev, time: slot }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -103,13 +151,19 @@ const Booking = () => {
     if (!formData.email.trim()) { toast.warning('Please enter your email'); return; }
     if (!formData.phone.trim()) { toast.warning('Please enter your phone number'); return; }
     if (!formData.date) { toast.warning('Please select a preferred date'); return; }
-    if (!formData.time) { toast.warning('Please select a preferred time'); return; }
+    if (!formData.time) { toast.warning('Please select an available time'); return; }
     setSubmitting(true);
     try {
       const data = await safePost(`${API_URL}/api/bookings`, formData);
       setBookingResult(data);
       toast.success('Booking confirmed successfully!');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
+      if (error.status === 409) {
+        // Someone took this time while the form was open: drop it and refresh the free times.
+        setFormData((prev) => ({ ...prev, time: '' }));
+        setAvailabilityReload((n) => n + 1);
+      }
       toast.error(error.message || 'Something went wrong.');
     } finally {
       setSubmitting(false);
@@ -117,16 +171,16 @@ const Booking = () => {
   };
 
   const getMinDate = () => {
-    const today = new Date();
-    today.setDate(today.getDate() + 1);
-    return today.toISOString().split('T')[0];
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return toLocalYmd(tomorrow);
   };
 
   const inputBase = "w-full px-4 py-3.5 bg-gray-50 border border-gray-200 text-[0.85rem] text-black outline-none rounded-xl placeholder:text-gray-400 transition-all duration-200 focus:bg-white focus:border-gold focus:ring-2 focus:ring-gold/20";
   const labelBase = "flex items-center text-[0.7rem] font-semibold uppercase tracking-[1.5px] text-gray-500 mb-2";
 
   if (bookingResult) {
-    const dateStr = new Date(bookingResult.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const dateStr = formatDay(bookingResult.date);
     const bookedService = services.find((s) => s.name === bookingResult.service);
 
     return (
@@ -141,12 +195,16 @@ const Booking = () => {
             <p className="text-[0.7rem] tracking-[4px] uppercase text-gold mb-2 font-medium">Confirmation</p>
             <h1 className="text-[2.2rem] font-cormorant font-semibold text-white mb-3">Thank You!</h1>
             <p className="text-gray-400 text-[0.85rem] max-w-md mx-auto mb-5">
-              Your appointment has been successfully booked. We'll be in touch shortly to confirm the details.
+              Your appointment is confirmed for <span className="text-white font-medium">{dateStr} at {bookingResult.time}</span>.
+              {bookingResult.email ? <> A confirmation has been sent to <span className="text-white">{bookingResult.email}</span>.</> : null}
             </p>
-            {bookingResult._id && (
-              <span className="inline-block px-4 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[1.5px] rounded-full bg-white/5 border border-white/10 text-gray-300">
-                Ref: {bookingResult._id.slice(-8).toUpperCase()}
-              </span>
+            {bookingResult.bookingRef && (
+              <div className="inline-flex flex-col items-center gap-1">
+                <span className="inline-block px-4 py-1.5 text-[0.8rem] font-semibold uppercase tracking-[2px] rounded-full bg-white/5 border border-white/10 text-white">
+                  Ref: {bookingResult.bookingRef}
+                </span>
+                <span className="text-[0.7rem] text-gray-500">Keep this reference to track or ask about your booking.</span>
+              </div>
             )}
             {bookingResult.premium?.membershipRef && (
               <div className="mt-6 mx-auto max-w-md rounded-2xl border border-gold/40 bg-gold/10 px-5 py-4 text-left flex items-start gap-3">
@@ -417,8 +475,8 @@ const Booking = () => {
                     <div className="h-px bg-gray-100" />
                     <div className="flex items-center justify-between">
                       <span className="text-[0.82rem] text-gray-500">Date</span>
-                      <span className={`text-[0.82rem] font-medium ${formData.date ? 'text-black' : 'text-gray-300'}`}>
-                        {formData.date || 'Not selected'}
+                      <span className={`text-[0.82rem] font-medium text-right ${formData.date ? 'text-black' : 'text-gray-300'}`}>
+                        {formData.date ? formatDay(formData.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : 'Not selected'}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
@@ -471,28 +529,77 @@ const Booking = () => {
                     </div>
                   </div>
 
-                  {/* Date + Time */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                    <div>
-                      <label htmlFor="date" className={labelBase}>
-                        <span className="inline-block w-1 h-1 rounded-full bg-gold mr-1.5" />Preferred Date *
-                      </label>
-                      <input type="date" id="date" name="date" value={formData.date} onChange={handleChange} required min={getMinDate()} className={`${inputBase} appearance-none`} />
-                    </div>
-                    <div>
-                      <label htmlFor="time" className={labelBase}>
-                        <span className="inline-block w-1 h-1 rounded-full bg-gold mr-1.5" />Preferred Time *
-                      </label>
-                      <div className="relative">
-                        <select id="time" name="time" value={formData.time} onChange={handleChange} required className={`${inputBase} appearance-none pr-10`}>
-                          <option value="">Select time...</option>
-                          {timeSlots.map((slot) => (
-                            <option key={slot} value={slot}>{slot}</option>
-                          ))}
-                        </select>
-                        <FiChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                  {/* Date */}
+                  <div className="mb-4">
+                    <label htmlFor="date" className={labelBase}>
+                      <span className="inline-block w-1 h-1 rounded-full bg-gold mr-1.5" />Date *
+                    </label>
+                    <input type="date" id="date" name="date" value={formData.date} onChange={handleChange} required min={getMinDate()} className={`${inputBase} appearance-none`} />
+                    <p className="text-[0.72rem] text-gray-400 mt-1.5">Open every day: 8:00 – 22:00 (Sunday until 21:00). Bookings open from tomorrow.</p>
+                  </div>
+
+                  {/* Time: only free times are shown */}
+                  <div className="mb-4" role="group" aria-labelledby="time-label">
+                    <p id="time-label" className={labelBase}>
+                      <span className="inline-block w-1 h-1 rounded-full bg-gold mr-1.5" />Available Time *
+                    </p>
+
+                    {availability.status === 'idle' && (
+                      <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50 px-4 py-4 text-[0.78rem] text-gray-400 flex items-center gap-2">
+                        <FiCalendar size={14} /> Choose a date first.
                       </div>
-                    </div>
+                    )}
+
+                    {availability.status === 'loading' && (
+                      <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-4 text-[0.78rem] text-gray-500 flex items-center gap-2" aria-live="polite">
+                        <FiClock size={14} className="animate-pulse" /> Checking free times for {formatDay(formData.date)}…
+                      </div>
+                    )}
+
+                    {availability.status === 'error' && (
+                      <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[0.78rem] text-red-700 flex items-center justify-between gap-3" role="alert">
+                        <span>We could not load the free times. Please check your connection.</span>
+                        <button type="button" onClick={() => setAvailabilityReload((n) => n + 1)} className="shrink-0 px-3 py-1.5 rounded-lg bg-white border border-red-200 text-[0.72rem] font-semibold cursor-pointer hover:border-red-400">
+                          Try again
+                        </button>
+                      </div>
+                    )}
+
+                    {availability.status === 'ready' && availability.available.length === 0 && (
+                      <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[0.78rem] text-amber-800" role="status">
+                        <p className="font-semibold m-0">{formatDay(formData.date)} is fully booked.</p>
+                        <p className="m-0 mt-0.5">Please choose another date.</p>
+                      </div>
+                    )}
+
+                    {availability.status === 'ready' && availability.available.length > 0 && (
+                      <>
+                        <p className="text-[0.74rem] text-gray-500 mb-2.5" aria-live="polite">
+                          {availability.available.length} {availability.available.length === 1 ? 'time is' : 'times are'} free on {formatDay(formData.date)}.
+                          {availability.bookedCount > 0 && ` Times already booked are not shown.`}
+                        </p>
+                        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                          {availability.available.map((slot) => {
+                            const selected = formData.time === slot;
+                            return (
+                              <button
+                                key={slot}
+                                type="button"
+                                onClick={() => selectTime(slot)}
+                                aria-pressed={selected}
+                                className={`py-2.5 rounded-xl border text-[0.8rem] font-medium cursor-pointer transition-all duration-200 ${
+                                  selected
+                                    ? 'bg-black text-white border-black'
+                                    : 'bg-white text-black border-gray-200 hover:border-gold hover:text-gold'
+                                }`}
+                              >
+                                {slot}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </>
+                    )}
                   </div>
 
                   {/* Notes */}

@@ -43,8 +43,10 @@ const ScrollToTop = () => {
 
 const ProtectedRoute = ({ children }) => {
   const { admin, loading } = useAuth();
+  const location = useLocation();
   if (loading) return <div className="min-h-screen flex items-center justify-center bg-gray-100"><div className="w-8 h-8 border-2 border-gray-300 border-t-gold rounded-full animate-spin" /></div>;
-  if (!admin) return <Navigate to="/admin/login" replace />;
+  // Remember where the admin was going (e.g. a booking link from an email) to return there after login.
+  if (!admin) return <Navigate to="/admin/login" replace state={{ from: `${location.pathname}${location.search}` }} />;
   return children;
 };
 

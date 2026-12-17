@@ -101,7 +101,7 @@ Extreme-website/
 - 4-feature grid: Precision Artistry, Premium Products, Expert Technicians, Hygiene First
 
 ### 4.4 Booking Page (`/booking`)
-- **Form**: First/Last name, email, phone, service dropdown (12 options grouped by category), date picker, time picker (9:00–17:30 in 30-min slots), optional notes
+- **Form**: First/Last name, email, phone, service dropdown (12 options grouped by category), date picker, time picker showing only free 30-min slots (08:00–21:30, Sunday to 20:30), optional notes
 - **Confirmation Screen** (post-submission):
   - Green checkmark animation
   - Unique booking reference code (e.g. `EB-A1B2C3`)
@@ -112,7 +112,7 @@ Extreme-website/
   - Navigation links (Home, Services, Contact)
 
 ### 4.5 Contact Page (`/contact`)
-- **Contact Info**: Location, phone numbers, email, working hours (Mon–Sat 9AM–6PM)
+- **Contact Info**: Location, phone numbers, email, working hours (Mon–Sat 8AM–10PM, Sun 8AM–9PM)
 - **Contact Form**: Name, email, phone, subject, message
 - **Google Maps Embed**: Embedded iframe showing salon location
 - **Open in Google Maps** button linking to the provided maps URL
