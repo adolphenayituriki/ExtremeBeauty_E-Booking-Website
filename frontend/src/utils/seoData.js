@@ -175,7 +175,7 @@ export function buildSalonJsonLd(services) {
     logo: SITE_LOGO,
     url: `${SITE_URL}/`,
     telephone: '+250787035643',
-    email: 'info@extremebeauty.rw',
+    email: 'extremebeautyrw.com@gmail.com',
     priceRange: `${rwf(Math.min(...prices))} - ${rwf(Math.max(...prices))}`,
     address: {
       '@type': 'PostalAddress',

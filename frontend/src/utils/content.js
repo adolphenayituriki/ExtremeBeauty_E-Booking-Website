@@ -7,7 +7,7 @@ export const DEFAULT_SITE = {
   phone2: '+250 785 069 349',
   callRaw: '250787035643',
   whatsappRaw: '250785069349',
-  email: 'info@extremebeauty.rw',
+  email: 'extremebeautyrw.com@gmail.com',
   address: '105 KG 9th Ave, Nyarutarama, Kigali',
   mapsUrl: 'https://maps.app.goo.gl/sCWWKFUmaUV8fXHY7?g_st=iwb',
   instagram: '@extreme_beauty.rw',

@@ -66,7 +66,7 @@ const Contact = () => {
       name: 'Extreme Beauty Lashes & Brows',
       url: `${SITE_URL}/`,
       telephone: '+250785069349',
-      email: site.email || 'info@extremebeauty.rw',
+      email: site.email || 'extremebeautyrw.com@gmail.com',
       address: {
         '@type': 'PostalAddress',
         streetAddress: '105 KG 9th Ave, Nyarutarama',

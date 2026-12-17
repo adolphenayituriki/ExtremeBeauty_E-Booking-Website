@@ -5,7 +5,7 @@ let transporter = null;
 const FROM_NAME = 'Extreme Beauty (Rw KGL)';
 
 function getFromAddress() {
-  return `"${FROM_NAME}" <${process.env.SMTP_FROM || process.env.EMAIL_USER || 'info@extremebeauty.com'}>`;
+  return `"${FROM_NAME}" <${process.env.SMTP_FROM || process.env.EMAIL_USER || 'extremebeautyrw.com@gmail.com'}>`;
 }
 
 async function sendViaBrevoApi({ to, subject, html, text, from }) {
@@ -327,7 +327,7 @@ async function sendBookingStatusUpdate(to, { name, bookingRef, status }) {
     if (t.isBrevoApi) {
       await sendViaBrevoApi({
         to,
-        from: process.env.SMTP_FROM || process.env.EMAIL_USER || 'info@extremebeauty.com',
+        from: process.env.SMTP_FROM || process.env.EMAIL_USER || 'extremebeautyrw.com@gmail.com',
         subject,
         html,
         text,
@@ -383,7 +383,7 @@ async function sendOtpEmail(to, code) {
     try {
       await sendViaBrevoApi({
         to,
-        from: process.env.SMTP_FROM || process.env.EMAIL_USER || 'info@extremebeauty.com',
+        from: process.env.SMTP_FROM || process.env.EMAIL_USER || 'extremebeautyrw.com@gmail.com',
         subject,
         html,
         text,
@@ -480,7 +480,7 @@ async function sendReplyEmail(to, { subject, message, originalSubject }) {
     try {
       await sendViaBrevoApi({
         to,
-        from: process.env.SMTP_FROM || process.env.EMAIL_USER || 'info@extremebeauty.com',
+        from: process.env.SMTP_FROM || process.env.EMAIL_USER || 'extremebeautyrw.com@gmail.com',
         subject: sendOptions.subject,
         html: sendOptions.html,
         text: sendOptions.text,
@@ -709,7 +709,7 @@ async function sendAdminStatusUpdate({ name, bookingRef, status, email, phone })
     if (t.isBrevoApi) {
       await sendViaBrevoApi({
         to,
-        from: process.env.SMTP_FROM || process.env.EMAIL_USER || 'info@extremebeauty.com',
+        from: process.env.SMTP_FROM || process.env.EMAIL_USER || 'extremebeautyrw.com@gmail.com',
         subject,
         html,
         text,
@@ -781,7 +781,7 @@ async function sendManagerInvitationEmail(to, { name, password }) {
     try {
       await sendViaBrevoApi({
         to,
-        from: process.env.SMTP_FROM || process.env.EMAIL_USER || 'info@extremebeauty.com',
+        from: process.env.SMTP_FROM || process.env.EMAIL_USER || 'extremebeautyrw.com@gmail.com',
         subject,
         html,
         text,
@@ -867,7 +867,7 @@ async function deliverEmail({ to, subject, html, text, tag }) {
     if (t.isBrevoApi) {
       await sendViaBrevoApi({
         to,
-        from: process.env.SMTP_FROM || process.env.EMAIL_USER || 'info@extremebeauty.com',
+        from: process.env.SMTP_FROM || process.env.EMAIL_USER || 'extremebeautyrw.com@gmail.com',
         subject,
         html,
         text,
