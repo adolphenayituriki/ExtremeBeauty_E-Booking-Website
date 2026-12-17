@@ -36,7 +36,7 @@ const About = () => {
   return (
     <>
       <Seo
-        title="About Us | Extreme Beauty Lashes & Brows"
+        title="Lash & Brow Studio in Nyarutarama, Kigali | Extreme Beauty"
         description="Learn about Extreme Beauty Lashes & Brows, Kigali's trusted lash and brow studio — expert technicians, premium products and personalized care."
         path="/about"
       />
@@ -45,7 +45,7 @@ const About = () => {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(184,149,106,0.08)_0%,transparent_70%)]" />
         <div className="container mx-auto px-5 relative z-10">
           <p className="text-[0.7rem] tracking-[4px] uppercase text-gold mb-2 font-medium">Our Story</p>
-          <h1 className="text-[2.2rem] mb-2 font-cormorant font-semibold text-white">About Extreme Beauty</h1>
+          <h1 className="text-[2.2rem] mb-2 font-cormorant font-semibold text-white">About Our Lash &amp; Brow Studio in Kigali</h1>
           <p className="text-gray-400 text-[0.88rem]">Dedicated to bringing out your natural beauty with precision and artistry</p>
         </div>
       </div>
@@ -54,7 +54,7 @@ const About = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 max-w-[1200px] mx-auto px-5 items-center">
           <div className="w-full h-[250px] sm:h-[350px] lg:h-[400px] overflow-hidden rounded-2xl relative group">
             <div className="absolute top-3 left-3 right-[-15px] bottom-[-15px] border-2 border-gold/60 rounded-2xl z-0 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:top-1.5 group-hover:left-1.5 group-hover:border-gold" />
-            <img src="/images/IMG-20260826-WA0022.jpg" alt="Extreme Beauty Studio" className="w-full h-full object-cover transition-all duration-700 group-hover:scale-105 relative z-10 rounded-2xl shadow-lg" />
+            <img src="/images/IMG-20260826-WA0022.jpg" alt="Extreme Beauty lash and brow studio in Nyarutarama, Kigali" className="w-full h-full object-cover transition-all duration-700 group-hover:scale-105 relative z-10 rounded-2xl shadow-lg" />
           </div>
 
           <div>
@@ -117,7 +117,7 @@ const About = () => {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 text-[0.82rem] text-gray-500">
             <span className="flex items-center gap-2"><FiMapPin size={14} className="text-gold" /> 105 KG 9th Ave, Nyarutarama, Kigali, Rwanda</span>
             <span className="hidden sm:block w-px h-3 bg-gray-200" />
-            <span>Mon–Sat, 08:00–10:00</span>
+            <span>Open every day, 8:00–23:00</span>
           </div>
         </div>
       </section>

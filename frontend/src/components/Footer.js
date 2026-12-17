@@ -104,13 +104,16 @@ const Footer = () => {
             <h4 className="text-[0.65rem] font-semibold uppercase tracking-[2px] text-white mb-4">Services</h4>
             <ul className="space-y-2">
               {[
-                { label: 'Brows', category: 'Brows' },
-                { label: 'Lash Lift', category: 'Lash Lift' },
-                { label: 'Eyelash Extensions', category: 'Lashes' },
-                { label: 'Eyebrows Retouch', category: 'Retouch' },
+                { label: 'Eyelash Extensions', to: '/services?category=Lashes' },
+                { label: 'Volume Lashes', to: '/service/volume-set' },
+                { label: 'Lash Lift', to: '/service/lash-lift' },
+                { label: 'Eyebrow Microblading', to: '/service/microblading-eyebrows' },
+                { label: 'Brow Lamination', to: '/service/brows-lamination' },
+                { label: 'Lip Blush', to: '/service/lipbrush' },
+                { label: 'Lash & Brow Training', to: '/teaching' },
               ].map((service) => (
                 <li key={service.label}>
-                  <Link to={`/services?category=${service.category}`} className="text-gray-500 text-[0.78rem] hover:text-gold transition-colors duration-200 flex items-center gap-1.5 group">
+                  <Link to={service.to} className="text-gray-500 text-[0.78rem] hover:text-gold transition-colors duration-200 flex items-center gap-1.5 group">
                     <FiArrowUpRight size={10} className="text-gray-700 group-hover:text-gold transition-colors" />
                     {service.label}
                   </Link>

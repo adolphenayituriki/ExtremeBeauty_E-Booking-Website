@@ -1,9 +1,13 @@
 import { slugify } from "../utils/seoData";
 
+// seoName / alsoKnownAs: the words clients type into Google. They drive the page title, heading and
+// "also known as" line; `name` stays the studio's own name and is what bookings are saved under.
 export const services = [
   {
     name: "Microblading Eyebrows",
     slug: slugify("Microblading Eyebrows"),
+    seoName: "Eyebrow Microblading",
+    alsoKnownAs: "microbladed brows, eyebrow tattoo, semi-permanent eyebrows",
     price: 100000,
     priceFormatted: "RWF 100,000",
     image: "/images/Microblading.jpg",
@@ -14,6 +18,8 @@ export const services = [
   {
     name: "Ombré, microshading",
     slug: slugify("Ombré, microshading"),
+    seoName: "Ombré Powder Brows (Microshading)",
+    alsoKnownAs: "powder brows, ombré brows, shaded eyebrows",
     price: 100000,
     priceFormatted: "RWF 100,000",
     image: "/images/Ombr%C3%A9,%20microshading.jpg",
@@ -24,6 +30,8 @@ export const services = [
   {
     name: "Hybrid / Combination Brows",
     slug: slugify("Hybrid / Combination Brows"),
+    seoName: "Hybrid Combination Brows",
+    alsoKnownAs: "combo brows, microblading with shading",
     price: 100000,
     priceFormatted: "RWF 100,000",
     image: "/images/Hybrid%20%20Combination%20Brows.jpg",
@@ -34,6 +42,8 @@ export const services = [
   {
     name: "Brows Lamination",
     slug: slugify("Brows Lamination"),
+    seoName: "Brow Lamination",
+    alsoKnownAs: "eyebrow lamination, brushed-up brows, laminated brows",
     price: 30000,
     priceFormatted: "RWF 30,000",
     image: "/images/Brow%20lamination.jpg",
@@ -44,6 +54,8 @@ export const services = [
   {
     name: "Lash Lift",
     slug: slugify("Lash Lift"),
+    seoName: "Lash Lift",
+    alsoKnownAs: "eyelash lift, lash perm, eyelash perm",
     price: 30000,
     priceFormatted: "RWF 30,000",
     image: "/images/Lash%20lift.jpg",
@@ -54,6 +66,8 @@ export const services = [
   {
     name: "Classic Set",
     slug: slugify("Classic Set"),
+    seoName: "Classic Eyelash Extensions",
+    alsoKnownAs: "classic lashes, natural lash extensions, one-to-one lashes",
     price: 45000,
     priceFormatted: "RWF 45,000",
     image: "/images/Brows%20Category.jpg",
@@ -64,6 +78,8 @@ export const services = [
   {
     name: "Hybrid Set",
     slug: slugify("Hybrid Set"),
+    seoName: "Hybrid Eyelash Extensions",
+    alsoKnownAs: "hybrid lashes, hybrid lash set",
     price: 50000,
     priceFormatted: "RWF 50,000",
     image: "/images/Hybride%20set.jpg",
@@ -74,6 +90,8 @@ export const services = [
   {
     name: "Volume Set",
     slug: slugify("Volume Set"),
+    seoName: "Volume Eyelash Extensions",
+    alsoKnownAs: "volume lashes, volume lash set, full lashes",
     price: 55000,
     priceFormatted: "RWF 55,000",
     image: "/images/Volume%20lashes%20set.jpg",
@@ -84,6 +102,8 @@ export const services = [
   {
     name: "Mega Volume Set",
     slug: slugify("Mega Volume Set"),
+    seoName: "Mega Volume Eyelash Extensions",
+    alsoKnownAs: "mega volume lashes, dramatic lash extensions",
     price: 60000,
     priceFormatted: "RWF 60,000",
     image: "/images/Mega%20volume.jpg",
@@ -94,6 +114,8 @@ export const services = [
   {
     name: "Wispy Sets",
     slug: slugify("Wispy Sets"),
+    seoName: "Wispy Eyelash Extensions",
+    alsoKnownAs: "wispy lashes, wispy lash set, textured lashes",
     price: 50000,
     priceFormatted: "RWF 45,000 - 60,000",
     image: "/images/Whisper%20set.jpg",
@@ -104,6 +126,8 @@ export const services = [
   {
     name: "Lash Removal",
     slug: slugify("Lash Removal"),
+    seoName: "Eyelash Extension Removal",
+    alsoKnownAs: "lash removal, safe lash extension removal",
     price: 5000,
     priceFormatted: "RWF 5,000",
     image: "/images/Lash%20removal.jpeg",
@@ -114,6 +138,8 @@ export const services = [
   {
     name: "Eyebrows Retouch",
     slug: slugify("Eyebrows Retouch"),
+    seoName: "Eyebrow Retouch",
+    alsoKnownAs: "microblading touch-up, brow touch-up, microshading retouch",
     price: 60000,
     priceFormatted: "RWF 60,000",
     image: "/images/Eyebrows.jpg",
@@ -124,6 +150,8 @@ export const services = [
   {
     name: "Training Session",
     slug: slugify("Training Session"),
+    seoName: "Lash & Brow Training Session",
+    alsoKnownAs: "eyelash extension course, lash training, brow training",
     price: 0,
     priceFormatted: "On Request",
     image: "/images/Teaching-1.jpeg",
@@ -134,6 +162,8 @@ export const services = [
   {
     name: "Lipbrush",
     slug: slugify("Lipbrush"),
+    seoName: "Lip Blush",
+    alsoKnownAs: "lip blushing, lip tattoo, semi-permanent lip colour",
     price: 300000,
     priceFormatted: "RWF 300,000",
     image: "/images/Lipbrush.jpeg",
@@ -154,7 +184,8 @@ export const categories = [
   { key: "Training", label: "Training Sessions" },
 ];
 
-export const getServiceByName = (name) => services.find((s) => s.name === name);
+// Accepts the studio's name or the public one ("Lipbrush" or "Lip Blush").
+export const getServiceByName = (name) => services.find((s) => s.name === name || s.seoName === name);
 
 export const getServiceBySlug = (slug) => services.find((s) => s.slug === slug);
 

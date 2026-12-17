@@ -1,5 +1,18 @@
 import { useEffect } from 'react';
 
+/* Build-time prerendering (scripts/postbuild.js) has no document, so there the components below
+   report what they would have put in <head> to this collector instead. Null in the browser. */
+let collector = null;
+export const collectHead = (render) => {
+  collector = { seo: null, blocks: [], noindex: false };
+  try {
+    const html = render();
+    return { html, ...collector };
+  } finally {
+    collector = null;
+  }
+};
+
 const SITE_NAME = 'Extreme Beauty Lashes & Brows';
 const DEFAULT_TITLE = 'Extreme Beauty Lashes & Brows';
 const DEFAULT_DESC =
@@ -38,6 +51,8 @@ function removeCanonical() {
 }
 
 const Seo = ({ title, description, path = '', type = 'website', image = DEFAULT_IMAGE }) => {
+  if (collector) collector.seo = { title: title || DEFAULT_TITLE, description: description || DEFAULT_DESC, path, type, image };
+
   useEffect(() => {
     const siteUrl = 'https://www.extremebeautyrw.com';
     const canonicalUrl = `${siteUrl}${path}`;
@@ -71,6 +86,8 @@ const Seo = ({ title, description, path = '', type = 'website', image = DEFAULT_
 };
 
 export const SeoNoindex = () => {
+  if (collector) collector.noindex = true;
+
   useEffect(() => {
     setMeta('name', 'robots', 'noindex, nofollow');
 
@@ -87,6 +104,8 @@ const JSON_LD_FALLBACK_KEY = 'seo-jsonld';
 
 export const SeoJsonLd = ({ data, id }) => {
   const jsonKey = id || JSON_LD_FALLBACK_KEY;
+  if (collector) collector.blocks.push({ id: jsonKey, data });
+
   useEffect(() => {
     let el = document.getElementById(jsonKey);
     if (el) el.remove();

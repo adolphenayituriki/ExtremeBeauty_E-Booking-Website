@@ -317,7 +317,7 @@ const Booking = () => {
   return (
     <>
       <Seo
-        title="Book Appointment | Extreme Beauty Lashes & Brows"
+        title="Book a Lash or Brow Appointment in Kigali | Extreme Beauty"
         description="Book your lash or brow treatment at Extreme Beauty Lashes & Brows, Kigali. Choose a service, pick a time and confirm your appointment online."
         path="/booking"
       />
@@ -325,7 +325,7 @@ const Booking = () => {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(184,149,106,0.08)_0%,transparent_70%)]" />
         <div className="container mx-auto px-5 relative z-10">
           <p className="text-[0.7rem] tracking-[4px] uppercase text-gold mb-2 font-medium">Schedule Your Visit</p>
-          <h1 className="text-[2rem] mb-2 font-cormorant font-semibold text-white">Book an Appointment</h1>
+          <h1 className="text-[2rem] mb-2 font-cormorant font-semibold text-white">Book a Lash or Brow Appointment</h1>
           <p className="text-gray-400 text-[0.85rem]">Choose your service and reserve your spot</p>
         </div>
       </div>

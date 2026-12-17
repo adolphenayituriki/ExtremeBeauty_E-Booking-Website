@@ -32,7 +32,12 @@
       ]
     }
   ],
+  "redirects": [
+    { "source": "/premium", "destination": "/membership", "permanent": true },
+    { "source": "/service/lip-blush", "destination": "/service/lipbrush", "permanent": true },
+    { "source": "/rewards", "destination": "/join-rewards", "permanent": true }
+  ],
   "rewrites": [
-    { "source": "/((?!images/|logo/|videos/|robots.txt|sitemap.xml|static/).*)", "destination": "/index.html" }
+    { "source": "/((?!images/|logo/|videos/|robots.txt|sitemap.xml|static/).*)", "destination": "/app.html" }
   ]
 }

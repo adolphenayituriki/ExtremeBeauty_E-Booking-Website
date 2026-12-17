@@ -11,6 +11,7 @@ import Services from './pages/Services';
 import ServiceDetail from './pages/ServiceDetail';
 import About from './pages/About';
 import Booking from './pages/Booking';
+import NotFound from './pages/NotFound';
 import Contact from './pages/Contact';
 import Tracking from './pages/Tracking';
 import Teaching from './pages/Teaching';
@@ -72,11 +73,12 @@ const PublicFooter = () => { const { pathname } = useLocation(); if (pathname.st
 const PublicFloating = () => { const { pathname } = useLocation(); if (pathname.startsWith('/admin') || isFocused(pathname)) return null; return <FloatingButtons />; };
 const PublicNewServiceNotice = () => { const { pathname } = useLocation(); if (pathname.startsWith('/admin') || isFocused(pathname)) return null; return <NewServiceNotice />; };
 
-function App() {
+// `router` is replaced by a static one when the pages are prerendered (scripts/postbuild.js).
+function App({ router: RouterComponent = Router, routerProps }) {
   return (
     <AuthProvider>
       <LoyaltyAuthProvider>
-        <Router>
+        <RouterComponent {...routerProps}>
           <div className="App">
             <ScrollToTop />
             <PublicNavbar />
@@ -114,6 +116,7 @@ function App() {
                   <Route path="loyalty/members" element={<LoyaltyMembers />} />
                   <Route path="loyalty/scan" element={<LoyaltyScanner />} />
                 </Route>
+                <Route path="*" element={<NotFound />} />
               </Routes>
             </main>
             <PublicFooter />
@@ -121,7 +124,7 @@ function App() {
             <PublicNewServiceNotice />
             <ToastContainer position="top-right" autoClose={4000} hideProgressBar={false} newestOnTop closeOnClick pauseOnFocusLoss draggable pauseOnHover theme="dark" />
           </div>
-        </Router>
+        </RouterComponent>
       </LoyaltyAuthProvider>
     </AuthProvider>
   );

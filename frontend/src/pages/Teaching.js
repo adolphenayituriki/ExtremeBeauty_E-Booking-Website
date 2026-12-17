@@ -68,8 +68,8 @@ const Teaching = () => {
   return (
     <>
       <Seo
-        title="Lash Training & Academy | Extreme Beauty Lashes & Brows"
-        description="Learn professional lash and brow techniques at Extreme Beauty's training academy in Kigali. Step-by-step process, hands-on guidance and aftercare support."
+        title="Lash & Brow Training Academy in Kigali | Extreme Beauty"
+        description="Learn eyelash extensions and brow treatments in Kigali, Rwanda. Certified lash training with hands-on practice on live models and safety guidance. Enquire today."
         path="/teaching"
       />
       <SeoJsonLd id="teaching-course" data={courseJsonLd} />
@@ -77,7 +77,7 @@ const Teaching = () => {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(184,149,106,0.08)_0%,transparent_70%)]" />
         <div className="container mx-auto px-5 relative z-10">
           <p className="text-[0.7rem] tracking-[4px] uppercase text-gold mb-2 font-medium">Learn The Craft</p>
-          <h1 className="text-[2.2rem] mb-2 font-cormorant font-semibold text-white">Teaching Service</h1>
+          <h1 className="text-[2.2rem] mb-2 font-cormorant font-semibold text-white">Lash &amp; Brow Training in Kigali</h1>
           <p className="text-gray-400 text-[0.88rem]">How we train, prepare and perfect each treatment</p>
         </div>
       </div>
@@ -142,6 +142,7 @@ const Teaching = () => {
           <Link to="/booking?service=Training Session" className="btn-primary inline-flex items-center gap-2">
             Book Training Session <FiArrowRight size={13} />
           </Link>
+          <Link to="/service/training-session" className="btn-secondary border-black/20 text-black hover:border-gold hover:text-gold hover:bg-gold/5">Training Details</Link>
           <Link to="/contact" className="btn-secondary border-black/20 text-black hover:border-gold hover:text-gold hover:bg-gold/5">Get In Touch</Link>
         </div>
       </section>

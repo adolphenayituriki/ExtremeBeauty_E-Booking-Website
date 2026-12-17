@@ -73,13 +73,14 @@ app.get('/api/health', (req, res) => {
 // deployments). When the frontend is deployed separately (e.g. Vercel) the
 // build folder is absent, so we skip static serving to avoid noisy ENOENT logs.
 const frontendBuild = path.join(__dirname, '../frontend/build');
-if (process.env.NODE_ENV === 'production' && fs.existsSync(path.join(frontendBuild, 'index.html'))) {
+if (process.env.NODE_ENV === 'production' && fs.existsSync(path.join(frontendBuild, 'app.html'))) {
   app.use(express.static(frontendBuild));
   app.get('*', (req, res) => {
     if (req.url.startsWith('/api/')) {
       return res.status(404).json({ message: 'API endpoint not found' });
     }
-    res.sendFile(path.join(frontendBuild, 'index.html'));
+    // app.html is the empty app shell; index.html is the prerendered home page.
+    res.sendFile(path.join(frontendBuild, 'app.html'));
   });
 }
 

@@ -63,6 +63,8 @@ export const allCategories = [
   },
 ];
 
+const seoNameOf = (name) => services.find((s) => s.name === name)?.seoName || name;
+
 const servicesFaqs = [
   {
     q: 'How long do eyelash extensions last in Kigali?',
@@ -93,7 +95,7 @@ const servicesListJsonLd = {
     '@type': 'Offer',
     itemOffered: {
       '@type': 'Service',
-      name: s.name,
+      name: s.seoName,
       url: `${SITE_URL}/service/${s.slug}`,
       image: `${SITE_URL}${s.image}`,
       description: s.description,
@@ -150,8 +152,8 @@ const Services = () => {
   return (
     <>
       <Seo
-        title="Lash & Brow Services in Kigali | Extreme Beauty Lashes & Brows"
-        description="Eyelash extensions, volume lashes, mega volume lashes, microblading & brow lamination in Kigali. Book lash extensions or microblading at Extreme Beauty Lashes & Brows, Nyarutarama, Rwanda."
+        title="Lash & Brow Services and Prices in Kigali | Extreme Beauty"
+        description="Prices for eyelash extensions, lash lift, microblading, brow lamination and lip blush in Nyarutarama, Kigali, from RWF 5,000. See every service and book online."
         path="/services"
       />
       <SeoJsonLd id="services-catalog" data={servicesListJsonLd} />
@@ -160,7 +162,7 @@ const Services = () => {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(184,149,106,0.08)_0%,transparent_70%)]" />
         <div className="container mx-auto px-5 relative z-10">
           <p className="text-[0.68rem] tracking-[4px] uppercase text-gold mb-2 font-medium">Our Offerings</p>
-          <h1 className="text-[2.2rem] mb-2 font-cormorant font-semibold text-white">Our Services</h1>
+          <h1 className="text-[2.2rem] mb-2 font-cormorant font-semibold text-white">Lash &amp; Brow Services in Kigali</h1>
           <p className="text-gray-400 text-[0.88rem]">Professional beauty services crafted to enhance your natural beauty</p>
         </div>
       </div>
@@ -219,7 +221,7 @@ const Services = () => {
                   {category.services.map((service) => (
                     <div key={service.name} className="glass-card rounded-2xl overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.06)] hover:border-gold/30 group">
                       <div className="h-[260px] overflow-hidden">
-                        <img src={service.image} alt={service.name} className={`w-full h-full ${service.fit === 'contain' ? 'object-contain bg-black/5' : 'object-cover object-center'} transition-all duration-500 group-hover:scale-[1.02]`} />
+                        <img src={service.image} alt={`${seoNameOf(service.name)} in Kigali`} className={`w-full h-full ${service.fit === 'contain' ? 'object-contain bg-black/5' : 'object-cover object-center'} transition-all duration-500 group-hover:scale-[1.02]`} />
                       </div>
                       <div className="p-5">
                         <Link to={`/service/${slugify(service.name)}`} className="no-underline">

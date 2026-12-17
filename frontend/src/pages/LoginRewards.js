@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiMail, FiArrowRight, FiLoader, FiGift, FiStar } from 'react-icons/fi';
 import { useLoyaltyAuth } from '../context/LoyaltyAuthContext';
+import { SeoNoindex } from '../utils/Seo';
 
 const Snow = () => {
   const flakes = Array.from({ length: 14 });
@@ -48,6 +49,7 @@ const LoginRewards = () => {
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-[#f8f5f1]">
+      <SeoNoindex />
       <style>{`
         @keyframes lr-fall { 0% { transform: translateY(-10vh) rotate(0deg); } 100% { transform: translateY(110vh) rotate(360deg); } }
         @keyframes lr-glow { 0%,100% { box-shadow: 0 0 0 rgba(184,149,106,0.0); } 50% { box-shadow: 0 0 24px rgba(184,149,106,0.2); } }

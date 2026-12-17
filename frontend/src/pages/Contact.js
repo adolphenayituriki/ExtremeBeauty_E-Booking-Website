@@ -87,8 +87,8 @@ const Contact = () => {
   return (
     <>
       <Seo
-        title="Contact Us | Extreme Beauty Lashes & Brows"
-        description="Get in touch with Extreme Beauty Lashes & Brows in Kigali, Rwanda. Call, WhatsApp or send us a message to book your lash and brow appointment."
+        title="Contact Our Lash & Brow Studio in Kigali | Extreme Beauty"
+        description="Call, WhatsApp or visit Extreme Beauty Lashes & Brows: 105 KG 9th Ave, Nyarutarama, Kigali. Open every day, 8:00 to 23:00. Phone +250 787 035 643."
         path="/contact"
       />
       <SeoJsonLd id="contact-page" data={contactJsonLd} />

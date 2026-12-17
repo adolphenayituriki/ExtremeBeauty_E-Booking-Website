@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiUser, FiMail, FiArrowRight, FiLoader, FiGift, FiCopy, FiShare2, FiCheck } from 'react-icons/fi';
 import { useLoyaltyAuth } from '../context/LoyaltyAuthContext';
+import Seo from '../utils/Seo';
 
 const FireBurst = () => {
   const pieces = Array.from({ length: 26 });
@@ -142,6 +143,11 @@ const JoinRewards = () => {
 
   return (
     <div className="min-h-screen bg-[#f8f5f1] relative overflow-hidden">
+      <Seo
+        title="Free Beauty Loyalty Card in Kigali | Extreme Beauty Rewards"
+        description="Get a free digital loyalty card from Extreme Beauty Lashes & Brows, Kigali. Collect a stamp on every visit and enjoy your 4th service free."
+        path="/join-rewards"
+      />
       <style>{`
         @keyframes jr-fire { 0% { transform: translate(-50%,-50%) scale(0.4) rotate(0deg); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(0.9) rotate(var(--r)); opacity: 0; } }
         @keyframes jr-ring { 0% { transform: translate(-50%,-50%) scale(0.2); opacity: .9; } 100% { transform: translate(-50%,-50%) scale(2.2); opacity: 0; } }

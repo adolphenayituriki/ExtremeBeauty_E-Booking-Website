@@ -16,8 +16,9 @@ import {
 import { motion, useInView } from "framer-motion";
 import { useSiteContent } from "../utils/content";
 import { allCategories as serviceCategories } from "./Services";
-import Seo from "../utils/Seo";
-import { slugify } from "../utils/seoData";
+import Seo, { SeoJsonLd } from "../utils/Seo";
+import { slugify, HOME_FAQS, homeFaqJsonLd } from "../utils/seoData";
+import { getServiceByName } from "../data/services";
 
 const FadeIn = ({ children, delay = 0, className = "" }) => {
   const ref = useRef(null);
@@ -354,10 +355,11 @@ const Home = () => {
   return (
     <>
       <Seo
-        title="Extreme Beauty Lashes & Brows"
-        description="Eyelash extensions, volume lashes, mega volume lashes, lash lift & eyebrow microblading in Kigali, Rwanda. Book microblading or lash extensions at Extreme Beauty Lashes & Brows, Nyarutarama."
+        title="Eyelash Extensions & Microblading in Kigali | Extreme Beauty"
+        description="Lash & brow studio in Nyarutarama, Kigali: eyelash extensions, lash lift, eyebrow microblading, brow lamination & lip blush. Open every day. Book online."
         path="/"
       />
+      <SeoJsonLd id="home-faq" data={homeFaqJsonLd} />
       {/* ===== 1. HERO ===== */}
       <section className="relative min-h-[90vh] flex items-center bg-gray-950 text-white overflow-hidden pt-[70px] lg:pt-[80px]">
         <div className="absolute inset-0 z-0">
@@ -405,12 +407,12 @@ const Home = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
-              <p className="text-[0.7rem] tracking-[4px] uppercase text-gold mb-4 font-medium">
-                {slide.subtitle}
-              </p>
-              <h1 className="text-[1.6rem] sm:text-4xl sm:text-5xl lg:text-[3.2rem] leading-[1.1] mb-5 font-cormorant font-semibold text-white">
-                {slide.title}
+              <h1 className="text-[0.7rem] tracking-[4px] uppercase text-gold mb-4 font-medium">
+                Eyelash Extensions &amp; Brow Studio in Kigali
               </h1>
+              <p className="text-[1.6rem] sm:text-4xl sm:text-5xl lg:text-[3.2rem] leading-[1.1] mb-5 font-cormorant font-semibold text-white">
+                {slide.title}
+              </p>
               <p className="text-[0.88rem] text-gray-300 mb-7 max-w-[420px] leading-[1.6]">
                 Extreme Beauty Lashes & Brows offers world-class beauty services
                 in the heart of Kigali.
@@ -628,7 +630,7 @@ const Home = () => {
                     </p>
                     <div className="flex items-center justify-between pt-3 border-t border-gray-100/60">
                       <Link
-                        to={`/service/${slugify(service.title)}`}
+                        to={`/service/${getServiceByName(service.title)?.slug || slugify(service.title)}`}
                         onClick={(e) => e.stopPropagation()}
                         className="inline-flex items-center gap-1.5 text-[0.72rem] font-semibold uppercase tracking-[1.5px] text-gold transition-colors duration-300 no-underline"
                       >
@@ -1015,7 +1017,7 @@ const Home = () => {
             </div>
             <div className="flex items-center justify-center gap-5 text-gray-500 text-[0.72rem]">
               <span className="flex items-center gap-1.5">
-                <FiCalendar size={11} className="text-gold/60" /> Same-day
+                <FiCalendar size={11} className="text-gold/60" /> Open every day,
                 bookings
               </span>
               <span className="w-px h-3 bg-white/10" />
@@ -1046,24 +1048,7 @@ const Home = () => {
             Lash &amp; Brow Questions, Answered
           </h3>
           <div className="space-y-4">
-            {[
-              {
-                q: "Where is Extreme Beauty Lashes & Brows located?",
-                a: "We are located at 105 KG 9th Ave, Nyarutarama, Kigali, Rwanda. You can book an appointment online or contact us on +250 785 069 349 / +250 787 035 643.",
-              },
-              {
-                q: "How long do eyelash extensions last?",
-                a: "A full set of eyelash extensions typically lasts 3-4 weeks with proper aftercare, after which a refill is recommended to keep your lashes looking full and fresh.",
-              },
-              {
-                q: "What lash styles do you offer?",
-                a: "We offer classic, hybrid, volume, mega volume and wispy lash sets. A classic set adds one extension per natural lash for a natural look, while volume and mega volume sets use ultra-fine fans for a fuller, more dramatic appearance.",
-              },
-              {
-                q: "Do you offer eyebrow services?",
-                a: "Yes. We specialise in eyebrow microblading, microshading, hybrid (combination) brows and brow lamination, all tailored to give you natural, well-defined eyebrows that suit your face.",
-              },
-            ].map((item, i) => {
+            {HOME_FAQS.map((item, i) => {
               const isOpen = openFaq === i;
               return (
                 <div

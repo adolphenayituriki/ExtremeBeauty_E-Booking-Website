@@ -158,7 +158,7 @@ const Tracking = () => {
   return (
     <>
       <Seo
-        title="Track Your Booking | Extreme Beauty Lashes & Brows"
+        title="Track Your Booking | Extreme Beauty Kigali"
         description="Check the status of your appointment with Extreme Beauty Lashes & Brows, Kigali. Enter your booking reference to track it online."
         path="/tracking"
       />

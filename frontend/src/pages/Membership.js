@@ -209,8 +209,8 @@ const Membership = () => {
   return (
     <>
       <Seo
-        title="Lash Membership: Unlimited Lashes from RWF 100,000 | Extreme Beauty Kigali"
-        description="Unlimited lash appointments with priority booking at Extreme Beauty Lashes & Brows, Kigali. Monthly RWF 100,000 or Annual VIP RWF 1,000,000 and save RWF 200,000. Paid in advance."
+        title="Lash Membership in Kigali: Unlimited Lashes | Extreme Beauty"
+        description="Unlimited eyelash appointments with priority booking in Kigali. Monthly RWF 100,000, or Annual VIP RWF 1,000,000 and save RWF 200,000."
         path="/membership"
       />
       <SeoJsonLd id="membership-page" data={jsonLd} />
