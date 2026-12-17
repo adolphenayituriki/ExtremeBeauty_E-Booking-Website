@@ -101,7 +101,7 @@ Extreme-website/
 - 4-feature grid: Precision Artistry, Premium Products, Expert Technicians, Hygiene First
 
 ### 4.4 Booking Page (`/booking`)
-- **Form**: First/Last name, email, phone, service dropdown (12 options grouped by category), date picker, time picker showing only free 30-min slots (08:00–21:30, Sunday to 20:30), optional notes
+- **Form**: First/Last name, email, phone, service dropdown (12 options grouped by category), date picker, time picker showing only free hourly slots (08:00–21:00, Sunday to 20:00), optional notes
 - **Confirmation Screen** (post-submission):
   - Green checkmark animation
   - Unique booking reference code (e.g. `EB-A1B2C3`)

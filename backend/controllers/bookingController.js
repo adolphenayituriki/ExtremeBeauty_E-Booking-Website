@@ -4,10 +4,10 @@ const { findActiveMembership, LASH_SERVICES } = require('./premiumController');
 const { sendBookingConfirmation, sendBookingStatusUpdate, sendAdminNewBooking, sendAdminStatusUpdate } = require('../utils/mailer');
 
 // Opening hours: every day 08:00-22:00, except Sunday 08:00-21:00 (day 0 = Sunday).
-// Appointments start every 30 minutes; the last one starts 30 minutes before closing.
+// Appointments start every hour, on the hour; the last one starts one hour before closing.
 // The booking page reads the free times from /availability, so this is the only place to change them.
 const OPENING_HOURS = { default: { open: '08:00', close: '22:00' }, 0: { open: '08:00', close: '21:00' } };
-const SLOT_MINUTES = 30;
+const SLOT_MINUTES = 60;
 
 const toMinutes = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 const toHHMM = (mins) => `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
@@ -21,6 +21,10 @@ const slotsForDay = (value) => {
   for (let t = toMinutes(open); t + SLOT_MINUTES <= toMinutes(close); t += SLOT_MINUTES) slots.push(toHHMM(t));
   return slots;
 };
+
+// True when a start time overlaps a booked one. Older bookings made at half past (e.g. 10:30)
+// therefore block both hours they touch (10:00 and 11:00).
+const isTaken = (slot, taken) => taken.some((t) => Math.abs(toMinutes(t) - toMinutes(slot)) < SLOT_MINUTES);
 
 // A cancelled booking frees its time; every other status keeps it taken.
 const ACTIVE_STATUS = { $ne: 'cancelled' };
@@ -44,8 +48,8 @@ const getAvailability = async (req, res) => {
     }
     const slots = slotsForDay(req.query.date);
     const taken = await Booking.distinct('time', { date: range, status: ACTIVE_STATUS });
-    const bookedTimes = slots.filter((t) => taken.includes(t));
-    const availableTimes = slots.filter((t) => !taken.includes(t));
+    const bookedTimes = slots.filter((t) => isTaken(t, taken));
+    const availableTimes = slots.filter((t) => !isTaken(t, taken));
     res.json({ success: true, data: { date: req.query.date, bookedTimes, availableTimes } });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -164,11 +168,11 @@ const createBooking = async (req, res) => {
     const { trackingPin, premium: _premium, status: _status, bookingRef: _ref, ...rest } = req.body || {};
     const range = rest.date ? dayRange(rest.date) : null;
     if (range && rest.time && !slotsForDay(rest.date).includes(rest.time)) {
-      return res.status(400).json({ success: false, message: 'That time is outside our opening hours for this day. Please choose one of the available times.' });
+      return res.status(400).json({ success: false, message: 'That time is not offered on this day. Please choose one of the available times.' });
     }
     if (range && rest.time) {
-      const clash = await Booking.exists({ date: range, time: rest.time, status: ACTIVE_STATUS });
-      if (clash) {
+      const taken = await Booking.distinct('time', { date: range, status: ACTIVE_STATUS });
+      if (isTaken(rest.time, taken)) {
         return res.status(409).json({
           success: false,
           code: 'SLOT_TAKEN',
