@@ -141,8 +141,28 @@ The **bell icon** at the top shows recent new bookings and messages.
 - From there, change its status or click **Delete** (you will be asked to
   confirm).
 
-**Download the list as a file:**
-- Click **Export to CSV** to download the current list as an Excel-readable file.
+**Add the booking of a client who calls:**
+1. Open **Bookings** and click **Add booking** (or **Add phone booking** on the
+   Dashboard).
+2. Choose the date the client wants. Free times can be clicked; booked times are
+   crossed out and show who has them.
+3. Pick the time, then fill in the first name, phone number and service. Last
+   name, email and notes are optional.
+4. Click **Save booking**. The time is taken straight away: clients on the
+   website can no longer choose it. You can then send the client a confirmation
+   on WhatsApp.
+
+Phone bookings carry a **Phone** tag in the list. If the client calls back to
+cancel, change the status to **Cancelled** and the time becomes free again.
+
+**Download the booked list (to check while on the phone):**
+- Click **Booked list** to download a PDF of every booked date and time from
+  today on. A time that is not on the list was free when the list was made.
+- The list shows when it was made. Bookings made after that are not on it, so
+  download a new one regularly, and check the system before promising a time.
+
+**Download the list for Excel:**
+- Click **Excel** to download the bookings you are looking at as a CSV file.
 
 ---
 
@@ -266,6 +286,8 @@ The **Team** section is only visible to the owner (superadmin).
 | I want to... | Go to... | Do this |
 |--------------|----------|---------|
 | See the latest bookings | **Dashboard** or **Bookings** | Look at recent list or the table |
+| Record a client who called | **Bookings** | **Add booking** button |
+| Download the booked times | **Bookings** | **Booked list** button |
 | Change a booking status | **Bookings** | Use the status dropdown on the row |
 | Reply to a customer | **Messages** | Open the message → **Reply** |
 | Add a service | **Services & Prices** | **New Service** button |

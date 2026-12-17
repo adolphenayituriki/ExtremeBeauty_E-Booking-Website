@@ -82,7 +82,7 @@ const trackBooking = async (req, res) => {
     if (!ref) {
       return res.status(400).json({ success: false, message: 'Booking reference is required' });
     }
-    const booking = await Booking.findOne({ bookingRef: ref }).select('-trackingPin');
+    const booking = await Booking.findOne({ bookingRef: ref }).select('-trackingPin -createdBy');
     if (!booking) return res.status(404).json({ success: false, message: 'No booking found with this reference.' });
     res.json({ success: true, data: booking });
   } catch (error) {
@@ -96,7 +96,7 @@ const trackByPhone = async (req, res) => {
     if (!phone) {
       return res.status(400).json({ success: false, message: 'Phone number is required' });
     }
-    const bookings = await Booking.find({ phone }).sort({ createdAt: -1 }).select('-trackingPin');
+    const bookings = await Booking.find({ phone }).sort({ createdAt: -1 }).select('-trackingPin -createdBy');
     if (!bookings.length) return res.status(404).json({ success: false, message: 'No bookings found for this phone number.' });
     res.json({ success: true, data: bookings });
   } catch (error) {
@@ -108,6 +108,16 @@ const trackByPhone = async (req, res) => {
 const formatBookingDay = (date) => (date
   ? new Date(date).toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
   : '');
+
+const sendClientConfirmation = (saved) => sendBookingConfirmation(saved.email, {
+  name: `${saved.firstName || ''} ${saved.lastName || ''}`.trim(),
+  service: saved.service || 'Salon service',
+  date: formatBookingDay(saved.date),
+  time: saved.time || '',
+  bookingRef: saved.bookingRef,
+  phone: saved.phone || '',
+  premiumCovered: Boolean(saved.premium && saved.premium.covered),
+});
 
 // Client confirmation + studio notification, sent in parallel. Never throws.
 async function sendBookingEmails(saved) {
@@ -145,17 +155,7 @@ async function sendBookingEmails(saved) {
       daySchedule,
     }),
   ];
-  if (saved.email) {
-    jobs.push(sendBookingConfirmation(saved.email, {
-      name,
-      service: saved.service || 'Salon service',
-      date,
-      time: saved.time || '',
-      bookingRef: saved.bookingRef,
-      phone: saved.phone || '',
-      premiumCovered: Boolean(saved.premium && saved.premium.covered),
-    }));
-  }
+  if (saved.email) jobs.push(sendClientConfirmation(saved));
   const results = await Promise.allSettled(jobs);
   results.forEach((r) => {
     if (r.status === 'rejected') console.log(`[Booking] Email failed for ${saved.bookingRef}: ${r.reason && r.reason.message}`);
@@ -163,41 +163,56 @@ async function sendBookingEmails(saved) {
   });
 }
 
+// Why a start time can't be booked: { status, body } to answer with, or null when it is free.
+const slotProblem = async (date, time) => {
+  const range = date ? dayRange(date) : null;
+  if (!range || !time) return null; // the model reports missing fields
+  if (!slotsForDay(date).includes(time)) {
+    return { status: 400, body: { success: false, message: 'That time is not offered on this day. Please choose one of the available times.' } };
+  }
+  const taken = await Booking.distinct('time', { date: range, status: ACTIVE_STATUS });
+  if (!isTaken(time, taken)) return null;
+  return {
+    status: 409,
+    body: {
+      success: false,
+      code: 'SLOT_TAKEN',
+      message: `Sorry, ${time} on this date has just been booked by someone else. Please choose another time.`,
+    },
+  };
+};
+
+// Saves a new booking with its reference and membership. Returns it without the tracking PIN.
+const saveNewBooking = async (fields) => {
+  const booking = new Booking(fields);
+  booking.bookingRef = 'EB-' + require('crypto').randomBytes(3).toString('hex').toUpperCase();
+  booking.status = 'approved';
+  try {
+    const membership = await findActiveMembership({ email: booking.email, phone: booking.phone }, booking.date || new Date());
+    if (membership) {
+      booking.premium = {
+        membershipRef: membership.membershipRef,
+        plan: membership.plan,
+        covered: LASH_SERVICES.includes(booking.service),
+      };
+    }
+  } catch (e) {
+    console.log(`[Booking] Membership lookup failed: ${e.message}`);
+  }
+  const saved = await booking.save();
+  const { trackingPin: _pin, ...safe } = saved.toObject();
+  return { saved, safe };
+};
+
 const createBooking = async (req, res) => {
   try {
-    // premium/status/bookingRef are decided by the server, never taken from the request.
-    const { trackingPin, premium: _premium, status: _status, bookingRef: _ref, ...rest } = req.body || {};
-    const range = rest.date ? dayRange(rest.date) : null;
-    if (range && rest.time && !slotsForDay(rest.date).includes(rest.time)) {
-      return res.status(400).json({ success: false, message: 'That time is not offered on this day. Please choose one of the available times.' });
-    }
-    if (range && rest.time) {
-      const taken = await Booking.distinct('time', { date: range, status: ACTIVE_STATUS });
-      if (isTaken(rest.time, taken)) {
-        return res.status(409).json({
-          success: false,
-          code: 'SLOT_TAKEN',
-          message: `Sorry, ${rest.time} on this date has just been booked by someone else. Please choose another time.`,
-        });
-      }
-    }
-    const booking = new Booking(rest);
-    booking.bookingRef = 'EB-' + require('crypto').randomBytes(3).toString('hex').toUpperCase();
-    booking.status = 'approved';
-    try {
-      const membership = await findActiveMembership({ email: booking.email, phone: booking.phone }, booking.date || new Date());
-      if (membership) {
-        booking.premium = {
-          membershipRef: membership.membershipRef,
-          plan: membership.plan,
-          covered: LASH_SERVICES.includes(booking.service),
-        };
-      }
-    } catch (e) {
-      console.log(`[Booking] Membership lookup failed: ${e.message}`);
-    }
-    const saved = await booking.save();
-    const { trackingPin: _pin, ...safe } = saved.toObject();
+    // These are decided by the server, never taken from the request.
+    const {
+      trackingPin, premium: _premium, status: _status, bookingRef: _ref, source: _source, createdBy: _by, ...rest
+    } = req.body || {};
+    const problem = await slotProblem(rest.date, rest.time);
+    if (problem) return res.status(problem.status).json(problem.body);
+    const { saved, safe } = await saveNewBooking(rest);
 
     // Answer the client straight away; the emails go out in the background, both at once,
     // so a slow mail provider never delays the confirmation screen.
@@ -208,8 +223,68 @@ const createBooking = async (req, res) => {
   }
 };
 
+// Today in Kigali (UTC+2 all year), as "YYYY-MM-DD".
+const kigaliToday = () => new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+// Admin: records the booking of a client who called. It takes the time like any online booking,
+// so the booking page stops offering it at once.
+const createPhoneBooking = async (req, res) => {
+  try {
+    const text = (key) => String((req.body && req.body[key]) || '').trim();
+    const date = text('date');
+    const time = text('time');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !dayRange(date) || !time) {
+      return res.status(400).json({ success: false, message: 'Choose the date and time of the appointment.' });
+    }
+    if (date < kigaliToday()) {
+      return res.status(400).json({ success: false, message: 'That date has already passed. Choose today or a later day.' });
+    }
+    const problem = await slotProblem(date, time);
+    if (problem) return res.status(problem.status).json(problem.body);
+
+    const { saved, safe } = await saveNewBooking({
+      firstName: text('firstName'),
+      lastName: text('lastName'),
+      phone: text('phone'),
+      email: text('email') || undefined,
+      service: text('service'),
+      message: text('message'),
+      date,
+      time,
+      source: 'phone',
+      createdBy: req.admin && req.admin.name,
+    });
+    res.status(201).json({ success: true, data: safe });
+
+    logChange(req, 'created', 'Booking', saved._id, {
+      bookingRef: saved.bookingRef,
+      name: `${saved.firstName} ${saved.lastName || ''}`.trim(),
+      source: 'phone',
+    });
+    if (saved.email) {
+      sendClientConfirmation(saved).catch((e) => console.log(`[Booking] Email failed for ${saved.bookingRef}: ${e.message}`));
+    }
+  } catch (error) {
+    res.status(400).json({ success: false, message: error.message });
+  }
+};
+
 const updateBooking = async (req, res) => {
   try {
+    // Bringing back a cancelled booking takes its time again: refuse if someone else has it now.
+    if (req.body.status && req.body.status !== 'cancelled') {
+      const current = await Booking.findById(req.params.id);
+      if (current && current.status === 'cancelled' && current.date && current.time) {
+        const taken = await Booking.distinct('time', { date: dayRange(current.date), status: ACTIVE_STATUS, _id: { $ne: current._id } });
+        if (isTaken(current.time, taken)) {
+          return res.status(409).json({
+            success: false,
+            code: 'SLOT_TAKEN',
+            message: `This booking can't be brought back: ${current.time} on ${formatBookingDay(current.date)} now belongs to another client.`,
+          });
+        }
+      }
+    }
     const booking = await Booking.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true,
@@ -262,4 +337,4 @@ const deleteBooking = async (req, res) => {
   }
 };
 
-module.exports = { getAvailability, getBookings, getBooking, trackBooking, trackByPhone, createBooking, updateBooking, deleteBooking };
+module.exports = { getAvailability, getBookings, getBooking, trackBooking, trackByPhone, createBooking, createPhoneBooking, updateBooking, deleteBooking };

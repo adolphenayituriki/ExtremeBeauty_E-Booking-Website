@@ -226,8 +226,14 @@ Open **Bookings** in the sidebar.
 - **Status filter** — All / Pending / Approved / Confirmed / Cancelled /
   Completed, each with a count.
 - **Refresh** — reload the list.
-- **Export to CSV** — downloads the currently-filtered bookings as
-  `bookings-{filter}-{date}.csv`.
+- **Add booking** — records a client who called. Shows the free and booked times
+  of the chosen day; once saved, the time is no longer offered on the website.
+  Email and last name are optional. The booking is tagged **Phone**.
+- **Booked list** — downloads a PDF of every booked time from today on, grouped
+  by day, for checking while on the phone. It is made from the latest bookings
+  and shows the time it was made.
+- **Excel** — downloads the currently-filtered bookings as
+  `bookings-{view}-{status}-{date}.csv`.
 - **Change status (inline)** — use the dropdown on each row to move a booking
   between statuses.
 - **Detail view** — click a row to open a modal with full client info,

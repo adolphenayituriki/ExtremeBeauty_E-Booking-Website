@@ -200,6 +200,7 @@ const Dashboard = () => {
           </div>
           <div className="flex gap-2 flex-wrap">
             <Link to="/admin/loyalty/scan" className={`${btn.gold} py-2.5`}><FiCamera size={15} /> Scan card</Link>
+            <Link to="/admin/bookings?add=1" className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white border border-white/20 hover:bg-white/10 transition-colors"><FiPhone size={15} /> Add phone booking</Link>
             <Link to="/admin/bookings" className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white border border-white/20 hover:bg-white/10 transition-colors"><FiCalendar size={15} /> Bookings</Link>
             <Link to="/admin/services" className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white border border-white/20 hover:bg-white/10 transition-colors"><FiPlus size={15} /> Services</Link>
             <button onClick={() => loadStats()} aria-label="Refresh" className="inline-flex items-center justify-center w-10 rounded-xl text-white border border-white/20 hover:bg-white/10 bg-transparent cursor-pointer"><FiRefreshCw size={15} className={loading ? 'animate-spin' : ''} /></button>
@@ -389,7 +390,7 @@ const Dashboard = () => {
                 <InfoTile icon={<FiCalendar size={13} />} label="Date" value={fmtLongDate(activeBooking.date)} />
                 <InfoTile icon={<FiUser size={13} />} label="Client" value={`${activeBooking.firstName} ${activeBooking.lastName}`} />
                 <InfoTile icon={<FiPhone size={13} />} label="Phone" value={activeBooking.phone} href={`tel:${activeBooking.phone}`} />
-                <InfoTile icon={<FiMail size={13} />} label="Email" value={activeBooking.email} href={`mailto:${activeBooking.email}`} />
+                <InfoTile icon={<FiMail size={13} />} label="Email" value={activeBooking.email || 'Not given'} href={activeBooking.email ? `mailto:${activeBooking.email}` : undefined} />
               </div>
               {activeBooking.premium?.membershipRef && (
                 <div className="mb-3 rounded-xl bg-[#111111] text-white px-4 py-2.5 flex items-center justify-between gap-3 flex-wrap">

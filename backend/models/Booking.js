@@ -2,6 +2,9 @@ const mongoose = require('mongoose');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 
+// Clients who phone in may give only a first name and no email.
+function notByPhone() { return this.source !== 'phone'; }
+
 const bookingSchema = new mongoose.Schema({
   bookingRef: {
     type: String,
@@ -14,12 +17,12 @@ const bookingSchema = new mongoose.Schema({
   },
   lastName: {
     type: String,
-    required: [true, 'Last name is required'],
+    required: [notByPhone, 'Last name is required'],
     trim: true,
   },
   email: {
     type: String,
-    required: [true, 'Email is required'],
+    required: [notByPhone, 'Email is required'],
     trim: true,
     lowercase: true,
     match: [/\S+@\S+\.\S+/, 'Please use a valid email address'],
@@ -70,6 +73,13 @@ const bookingSchema = new mongoose.Schema({
     type: String,
     select: false,
   },
+  // 'phone': the client called and the team recorded the booking in the admin panel.
+  source: {
+    type: String,
+    enum: ['online', 'phone'],
+    default: 'online',
+  },
+  createdBy: String, // name of the admin who recorded a phone booking
   // Set by the server when the client has an active Lash Membership on the appointment day.
   premium: {
     membershipRef: String,

@@ -3,10 +3,13 @@ import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import {
   FiSearch, FiUser, FiCalendar, FiClock, FiMail, FiPhone, FiTrash2, FiChevronDown,
-  FiChevronRight, FiRefreshCw, FiDownload, FiX, FiMessageSquare, FiMessageCircle,
+  FiChevronRight, FiRefreshCw, FiDownload, FiX, FiMessageSquare, FiMessageCircle, FiPlus, FiFileText,
 } from 'react-icons/fi';
 import { adminFetch } from '../../utils/adminApi';
 import { PremiumBadge, timeAgo } from './adminUi';
+import AddBookingModal from './AddBookingModal';
+import { downloadBookedList } from './bookedListPdf';
+import { dayKey, localKey, fmtDay, fmtLongDate, fmtRowDate, clientName, phoneDigits, sortByAppointment } from './bookingHelpers';
 
 const statusConfig = {
   pending: { label: 'Pending', color: 'bg-amber-100 text-amber-700' },
@@ -17,23 +20,11 @@ const statusConfig = {
 };
 
 const statusOrder = ['pending', 'approved', 'confirmed', 'cancelled', 'completed'];
-const ACTIVE = ['pending', 'approved', 'confirmed'];
+const UPCOMING = ['pending', 'approved', 'confirmed'];
 const NEW_WINDOW_MS = 24 * 60 * 60 * 1000;
 const REFRESH_MS = 60 * 1000;
 
-// Booking dates are stored as UTC midnight of the calendar day: compare by "YYYY-MM-DD".
-const dayKey = (d) => (d ? new Date(d).toISOString().slice(0, 10) : '');
-const localKey = (offsetDays = 0) => {
-  const d = new Date();
-  d.setDate(d.getDate() + offsetDays);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-const fmtDay = (d, opts) => (d ? new Date(d).toLocaleDateString('en-GB', { ...opts, timeZone: 'UTC' }) : '');
-const fmtLongDate = (d) => fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const fmtRowDate = (d) => fmtDay(d, { weekday: 'short', day: 'numeric', month: 'short' });
-
 const isNew = (b) => b.createdAt && Date.now() - new Date(b.createdAt).getTime() < NEW_WINDOW_MS;
-const sortByAppointment = (a, b) => (dayKey(a.date) + (a.time || '')).localeCompare(dayKey(b.date) + (b.time || ''));
 const sortByBooked = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
 
 const VIEWS = [
@@ -51,13 +42,9 @@ const relativeDayLabel = (key) => {
   return null;
 };
 
-// Digits with Rwanda's 250 code for wa.me / tel: links.
-const phoneDigits = (phone) => {
-  let d = String(phone || '').replace(/\D/g, '');
-  if (d.startsWith('0')) d = `250${d.slice(1)}`;
-  else if (d.length === 9 && d.startsWith('7')) d = `250${d}`;
-  return d;
-};
+const PhoneTag = () => (
+  <span title="Booked by phone" className="ml-1.5 align-middle inline-flex items-center gap-1 px-1.5 py-px rounded-md bg-black/5 text-gray-600 text-[0.55rem] font-bold uppercase tracking-wider"><FiPhone size={9} /> Phone</span>
+);
 
 const BookingsAdmin = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -67,10 +54,12 @@ const BookingsAdmin = () => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [savingId, setSavingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  const [downloading, setDownloading] = useState(null); // 'pdf' | 'csv'
   const knownIds = useRef(null);
 
   const view = VIEWS.some((v) => v.key === searchParams.get('view')) ? searchParams.get('view') : 'upcoming';
   const selected = searchParams.get('open');
+  const adding = searchParams.get('add') === '1';
 
   const setParam = useCallback((key, value) => {
     setSearchParams((prev) => {
@@ -82,23 +71,35 @@ const BookingsAdmin = () => {
 
   const setView = (key) => setParam('view', key === 'upcoming' ? null : key);
   const setSelected = (id) => setParam('open', id);
+  const closeAdd = useCallback(() => setParam('add', null), [setParam]);
+
+  const fetchBookings = useCallback(async () => {
+    const data = await adminFetch('/api/bookings');
+    // On a background refresh, announce bookings that arrived since the last load.
+    if (knownIds.current) {
+      const fresh = data.filter((b) => !knownIds.current.has(b._id));
+      fresh.slice(0, 3).forEach((b) => toast.info(`New booking: ${clientName(b)} · ${b.service} · ${fmtRowDate(b.date)} at ${b.time}`, { autoClose: 8000 }));
+    }
+    knownIds.current = new Set(data.map((b) => b._id));
+    setBookings(data);
+    return data;
+  }, []);
 
   const loadBookings = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
     try {
-      const data = await adminFetch('/api/bookings');
-      // On a background refresh, announce bookings that arrived since the last load.
-      if (knownIds.current) {
-        const fresh = data.filter((b) => !knownIds.current.has(b._id));
-        fresh.slice(0, 3).forEach((b) => toast.info(`New booking: ${b.firstName} ${b.lastName} · ${b.service} · ${fmtRowDate(b.date)} at ${b.time}`, { autoClose: 8000 }));
-      }
-      knownIds.current = new Set(data.map((b) => b._id));
-      setBookings(data);
+      await fetchBookings();
     } catch (error) {
       if (!silent) toast.error(error.message);
     } finally {
       if (!silent) setLoading(false);
     }
+  }, [fetchBookings]);
+
+  // A phone booking just recorded here: show it without announcing it as a new online one.
+  const handleCreated = useCallback((booking) => {
+    if (knownIds.current) knownIds.current.add(booking._id);
+    setBookings((prev) => [booking, ...prev.filter((b) => b._id !== booking._id)]);
   }, []);
 
   useEffect(() => {
@@ -144,7 +145,7 @@ const BookingsAdmin = () => {
     const k = dayKey(b.date);
     if (key === 'new') return isNew(b);
     if (key === 'today') return k === today && b.status !== 'cancelled';
-    if (key === 'upcoming') return k >= today && ACTIVE.includes(b.status);
+    if (key === 'upcoming') return k >= today && UPCOMING.includes(b.status);
     if (key === 'past') return k < today;
     return true;
   }, [today]);
@@ -154,9 +155,9 @@ const BookingsAdmin = () => {
     [bookings, inView],
   );
 
-  const filtered = useMemo(() => {
+  const applyFilters = useCallback((all) => {
     const term = search.trim().toLowerCase();
-    const list = bookings.filter((b) => {
+    const list = all.filter((b) => {
       const matchesSearch =
         !term ||
         (b.bookingRef || '').toLowerCase().includes(term) ||
@@ -171,7 +172,9 @@ const BookingsAdmin = () => {
     if (view === 'today' || view === 'upcoming') return list.sort(sortByAppointment);
     if (view === 'past') return list.sort((a, b) => sortByAppointment(b, a));
     return list.sort(sortByBooked);
-  }, [bookings, search, statusFilter, view, inView]);
+  }, [search, statusFilter, view, inView]);
+
+  const filtered = useMemo(() => applyFilters(bookings), [applyFilters, bookings]);
 
   const groupByDay = !search.trim() && ['today', 'upcoming', 'past'].includes(view);
 
@@ -186,20 +189,46 @@ const BookingsAdmin = () => {
   const fmtCSVDate = (d) => (d ? fmtDay(d, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '');
   const fmtCSVDateTime = (d) => (d ? new Date(d).toLocaleString('en-GB') : '');
 
-  const exportCSV = () => {
-    const rows = filtered.map((b) => [
+  // Downloads are always made from the server's current list, never from what was on screen.
+  const download = async (kind, make) => {
+    setDownloading(kind);
+    try {
+      let latest;
+      try {
+        latest = await fetchBookings();
+      } catch (error) {
+        toast.error(`Nothing was downloaded: the latest bookings could not be loaded. ${error.message}`);
+        return;
+      }
+      await make(latest);
+    } catch (error) {
+      toast.error(`The file could not be created. ${error.message}`);
+    } finally {
+      setDownloading(null);
+    }
+  };
+
+  const exportBookedList = () => download('pdf', (latest) => {
+    const count = downloadBookedList(latest);
+    toast.success(`Booked list downloaded: ${count} booked time${count === 1 ? '' : 's'} from today on`);
+  });
+
+  const exportCSV = () => download('csv', (latest) => {
+    const shown = applyFilters(latest);
+    const rows = shown.map((b) => [
       esc(b.bookingRef || ''),
-      esc(`${b.firstName || ''} ${b.lastName || ''}`.trim()),
+      esc(clientName(b)),
       esc(b.email || ''),
       esc(b.phone || ''),
       esc(b.service || ''),
       esc(fmtCSVDate(b.date)),
       esc(b.time || ''),
       esc((statusConfig[b.status]?.label || b.status || '').toLowerCase()),
+      esc(b.source === 'phone' ? 'phone' : 'online'),
       esc(fmtCSVDateTime(b.createdAt)),
       esc(b.message || ''),
     ]);
-    const header = ['Booking Ref', 'Name', 'Email', 'Phone', 'Service', 'Date', 'Time', 'Status', 'Created At', 'Notes'].map(esc);
+    const header = ['Booking Ref', 'Name', 'Email', 'Phone', 'Service', 'Date', 'Time', 'Status', 'Booked By', 'Created At', 'Notes'].map(esc);
     const csv = '﻿' + [header.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
 
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -212,8 +241,8 @@ const BookingsAdmin = () => {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    toast.success(`Downloaded ${filtered.length} booking${filtered.length === 1 ? '' : 's'}`);
-  };
+    toast.success(`Downloaded ${shown.length} booking${shown.length === 1 ? '' : 's'}`);
+  });
 
   const active = selected ? bookings.find((b) => b._id === selected) : null;
   const activeStatus = active ? active.status : null;
@@ -299,7 +328,22 @@ const BookingsAdmin = () => {
           </select>
           <FiChevronDown size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            onClick={() => setParam('add', '1')}
+            title="Record the booking of a client who called"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#d4b896] text-[#111111] text-[0.75rem] font-bold uppercase tracking-[1px] hover:brightness-95 cursor-pointer transition-all duration-300 border-none"
+          >
+            <FiPlus size={15} /> Add booking
+          </button>
+          <button
+            onClick={exportBookedList}
+            disabled={Boolean(downloading)}
+            title="Download every booked date and time from today on (PDF)"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-black text-white text-[0.75rem] font-semibold uppercase tracking-[1px] hover:bg-gold cursor-pointer transition-all duration-300 border-none disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <FiFileText size={14} /> {downloading === 'pdf' ? 'Preparing...' : 'Booked list'}
+          </button>
           <button
             onClick={() => loadBookings()}
             className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-[0.75rem] font-semibold uppercase tracking-[1px] text-gray-600 hover:text-gold hover:border-gold/40 hover:bg-gold/5 cursor-pointer transition-all duration-300"
@@ -308,11 +352,11 @@ const BookingsAdmin = () => {
           </button>
           <button
             onClick={exportCSV}
-            disabled={filtered.length === 0}
-            title="Download the bookings shown below as CSV"
-            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-black text-white text-[0.75rem] font-semibold uppercase tracking-[1px] hover:bg-gold cursor-pointer transition-all duration-300 border-none disabled:opacity-40 disabled:cursor-not-allowed"
+            disabled={filtered.length === 0 || Boolean(downloading)}
+            title="Download the bookings shown below for Excel (CSV)"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-[0.75rem] font-semibold uppercase tracking-[1px] text-gray-600 hover:text-gold hover:border-gold/40 hover:bg-gold/5 cursor-pointer transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            <FiDownload size={14} /> Download
+            <FiDownload size={14} /> {downloading === 'csv' ? 'Preparing...' : 'Excel'}
           </button>
         </div>
       </div>
@@ -372,6 +416,7 @@ const BookingsAdmin = () => {
                           <p className="text-[0.8rem] font-medium text-black truncate leading-tight">
                             {b.firstName} {b.lastName}
                             {isNew(b) && <span className="ml-1.5 align-middle px-1.5 py-px rounded-md bg-[#d4b896] text-[#111111] text-[0.55rem] font-bold uppercase tracking-wider">New</span>}
+                            {b.source === 'phone' && <PhoneTag />}
                             <PremiumBadge premium={b.premium} className="ml-1" />
                           </p>
                           <p className="text-[0.62rem] text-gray-500 truncate">
@@ -411,6 +456,8 @@ const BookingsAdmin = () => {
         </div>
       )}
 
+      {adding && <AddBookingModal bookings={bookings} onClose={closeAdd} onCreated={handleCreated} />}
+
       {/* Booking detail */}
       {active && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-label={`Booking ${active.bookingRef}`}>
@@ -436,7 +483,7 @@ const BookingsAdmin = () => {
                   {statusConfig[active.status]?.label || active.status}
                 </span>
                 <span className="text-gray-600">·</span>
-                <span>booked {timeAgo(active.createdAt)}</span>
+                <span>booked {timeAgo(active.createdAt)}{active.source === 'phone' ? ` by phone${active.createdBy ? `, added by ${active.createdBy}` : ''}` : ''}</span>
               </div>
             </div>
 
@@ -454,9 +501,9 @@ const BookingsAdmin = () => {
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 mb-3">
-                <InfoTile icon={<FiUser size={13} />} label="Client" value={`${active.firstName} ${active.lastName}`} />
+                <InfoTile icon={<FiUser size={13} />} label="Client" value={clientName(active)} />
                 <InfoTile icon={<FiPhone size={13} />} label="Phone" value={active.phone} href={activeDigits ? `tel:+${activeDigits}` : undefined} />
-                <InfoTile icon={<FiMail size={13} />} label="Email" value={active.email} href={`mailto:${active.email}`} />
+                <InfoTile icon={<FiMail size={13} />} label="Email" value={active.email || 'Not given'} href={active.email ? `mailto:${active.email}` : undefined} />
                 <InfoTile icon={<FiCalendar size={13} />} label="Service" value={active.service} />
                 <InfoTile icon={<FiCalendar size={13} />} label="Date" value={fmtLongDate(active.date)} />
                 <InfoTile icon={<FiClock size={13} />} label="Time" value={active.time} />
