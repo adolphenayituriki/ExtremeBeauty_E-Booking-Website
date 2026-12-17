@@ -535,7 +535,7 @@ const Booking = () => {
                       <span className="inline-block w-1 h-1 rounded-full bg-gold mr-1.5" />Date *
                     </label>
                     <input type="date" id="date" name="date" value={formData.date} onChange={handleChange} required min={getMinDate()} className={`${inputBase} appearance-none`} />
-                    <p className="text-[0.72rem] text-gray-400 mt-1.5">Open every day: 8:00 – 22:00 (Sunday until 21:00). Bookings open from tomorrow.</p>
+                    <p className="text-[0.72rem] text-gray-400 mt-1.5">Open every day: 8:00 – 23:00. Bookings open from tomorrow.</p>
                   </div>
 
                   {/* Time: only free times are shown */}

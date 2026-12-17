@@ -3,10 +3,11 @@ const { logChange } = require('../utils/audit');
 const { findActiveMembership, LASH_SERVICES } = require('./premiumController');
 const { sendBookingConfirmation, sendBookingStatusUpdate, sendAdminNewBooking, sendAdminStatusUpdate } = require('../utils/mailer');
 
-// Opening hours: every day 08:00-22:00, except Sunday 08:00-21:00 (day 0 = Sunday).
+// Opening hours: every day 08:00-23:00. For a day with other hours, add its number (0 = Sunday),
+// e.g. 0: { open: '08:00', close: '21:00' }.
 // Appointments start every hour, on the hour; the last one starts one hour before closing.
 // The booking page reads the free times from /availability, so this is the only place to change them.
-const OPENING_HOURS = { default: { open: '08:00', close: '22:00' }, 0: { open: '08:00', close: '21:00' } };
+const OPENING_HOURS = { default: { open: '08:00', close: '23:00' } };
 const SLOT_MINUTES = 60;
 
 const toMinutes = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };

@@ -113,7 +113,7 @@ development or the live site in production.
 - Email (required, must be valid)
 - Phone (required)
 - Preferred date (required; minimum is the next day)
-- Preferred time (required; every hour from 08:00 to 21:00, Sunday to 20:00; times already booked are hidden)
+- Preferred time (required; every hour from 08:00 to 22:00, every day; times already booked are hidden)
 - Additional notes (optional)
 - A sticky "Booking Summary" shows the chosen service, price, date, and time with
   a link back to "Change service".

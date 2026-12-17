@@ -178,20 +178,12 @@ function beautySalonJsonLd() {
     },
     geo: { '@type': 'GeoCoordinates', latitude: -1.9536, longitude: 30.1037 },
     hasMap: 'https://maps.app.goo.gl/sCWWKFUmaUV8fXHY7?g_st=iwb',
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-        opens: '08:00',
-        closes: '22:00',
-      },
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: 'Sunday',
-        opens: '08:00',
-        closes: '21:00',
-      },
-    ],
+    openingHoursSpecification: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      opens: '08:00',
+      closes: '23:00',
+    },
     contactPoint: {
       '@type': 'ContactPoint',
       telephone: PHONE,

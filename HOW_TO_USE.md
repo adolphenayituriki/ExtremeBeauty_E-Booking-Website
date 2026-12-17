@@ -55,7 +55,7 @@ link in the menu.
 - Email
 - Phone
 - Preferred **date** (minimum: tomorrow)
-- Preferred **time** (every hour, 08:00–21:00; Sunday until 20:00; booked times are hidden)
+- Preferred **time** (every hour, 08:00–22:00, every day; booked times are hidden)
 - Notes (optional)
 
 **Step 4 — Confirm.**

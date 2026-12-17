@@ -125,7 +125,7 @@ const COMPANY = {
   whatsappDigits: '250785069349',
   callDigits: '250787035643',
   email: 'extremebeautyrw.com@gmail.com',
-  hours: 'Mon - Sat 8:00AM - 10:00PM, Sun 8:00AM - 9:00PM',
+  hours: 'Every day, 8:00AM - 11:00PM',
   maps: 'https://maps.app.goo.gl/JVeG4xNRdoP4Dt4dA',
   instagram: '@extreme_beauty.rw',
 };
