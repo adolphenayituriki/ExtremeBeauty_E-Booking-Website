@@ -39,6 +39,9 @@ const phoneDigits = (phone) => {
 };
 const NewTag = () => <span className="ml-1.5 align-middle px-1.5 py-px rounded-md bg-[#d4b896] text-[#111111] text-[0.55rem] font-bold uppercase tracking-wider">New</span>;
 
+const quickLink = 'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[0.78rem] font-semibold border transition';
+const quickLinkDark = 'text-white border-white/20 hover:bg-white/10';
+
 const Dashboard = () => {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -181,39 +184,31 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Greeting + quick actions */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#111111] via-[#1c1c1c] to-[#2b2b2b] text-white p-5 sm:p-7 relative overflow-hidden">
-        <div className="absolute -right-16 -top-20 w-72 h-72 rounded-full bg-[radial-gradient(closest-side,rgba(212, 184, 150,0.25),transparent)] pointer-events-none" />
-        <div className="relative flex items-end justify-between gap-5 flex-wrap">
-          <div>
-            <p className="text-[0.65rem] tracking-[3px] uppercase text-[#d4b896] font-semibold m-0">{new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-            <h1 className="font-cormorant font-bold text-3xl sm:text-4xl text-white leading-tight mt-1 mb-0">Studio dashboard</h1>
-            <p className="text-white/70 text-sm mt-1.5 mb-0">
-              {[
-                stats.totals.today > 0 ? `${stats.totals.today} appointment${stats.totals.today === 1 ? '' : 's'} today` : 'No appointments today',
-                (stats.totals.newLast24h || 0) > 0 ? `${stats.totals.newLast24h} new booking${stats.totals.newLast24h === 1 ? '' : 's'} in the last 24 h` : null,
-                stats.totals.pending > 0 ? `${stats.totals.pending} pending approval` : null,
-                stats.totals.unreplied > 0 ? `${stats.totals.unreplied} message${stats.totals.unreplied === 1 ? '' : 's'} to answer` : null,
-              ].filter(Boolean).join(' \u00B7 ')}
-            </p>
-          </div>
-          <div className="flex gap-2 flex-wrap">
-            <Link to="/admin/loyalty/scan" className={`${btn.gold} py-2.5`}><FiCamera size={15} /> Scan card</Link>
-            <Link to="/admin/bookings?add=1" className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white border border-white/20 hover:bg-white/10 transition-colors"><FiPhone size={15} /> Add phone booking</Link>
-            <Link to="/admin/bookings" className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white border border-white/20 hover:bg-white/10 transition-colors"><FiCalendar size={15} /> Bookings</Link>
-            <Link to="/admin/services" className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white border border-white/20 hover:bg-white/10 transition-colors"><FiPlus size={15} /> Services</Link>
-            <button onClick={() => loadStats()} aria-label="Refresh" className="inline-flex items-center justify-center w-10 rounded-xl text-white border border-white/20 hover:bg-white/10 bg-transparent cursor-pointer"><FiRefreshCw size={15} className={loading ? 'animate-spin' : ''} /></button>
-          </div>
+    <div className="space-y-4">
+      {/* Title + quick actions. The counts are in the cards just below. */}
+      <div className="rounded-2xl bg-gradient-to-br from-[#111111] via-[#1c1c1c] to-[#2b2b2b] text-white px-4 py-3 sm:px-5 flex items-center justify-between gap-x-5 gap-y-2.5 flex-wrap">
+        <div className="flex items-baseline gap-x-3 flex-wrap">
+          <h1 className="font-cormorant font-bold text-2xl text-white leading-tight m-0">Studio dashboard</h1>
+          <p className="text-[0.75rem] text-[#d4b896] m-0">
+            {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
+            {stats.totals.pending > 0 && ` \u00B7 ${stats.totals.pending} pending approval`}
+          </p>
+        </div>
+        <div className="flex gap-1.5 flex-wrap">
+          <Link to="/admin/bookings?add=1" className={`${quickLink} bg-[#d4b896] border-[#d4b896] text-[#111111] hover:brightness-105`}><FiPhone size={13} /> Add phone booking</Link>
+          <Link to="/admin/loyalty/scan" className={`${quickLink} ${quickLinkDark}`}><FiCamera size={13} /> Scan card</Link>
+          <Link to="/admin/bookings" className={`${quickLink} ${quickLinkDark}`}><FiCalendar size={13} /> Bookings</Link>
+          <Link to="/admin/services" className={`${quickLink} ${quickLinkDark}`}><FiPlus size={13} /> Services</Link>
+          <button onClick={() => loadStats()} aria-label="Refresh" title="Refresh" className={`${quickLink} ${quickLinkDark} bg-transparent cursor-pointer`}><FiRefreshCw size={13} className={loading ? 'animate-spin' : ''} /></button>
         </div>
       </div>
 
       {/* Key numbers */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard as={Link} to="/admin/bookings?view=new" icon={<FiPlus size={17} />} label="New bookings" value={stats.totals.newLast24h || 0} hint="Booked in the last 24 hours" accent={(stats.totals.newLast24h || 0) > 0} />
-        <StatCard as={Link} to="/admin/bookings?view=today" icon={<FiClock size={17} />} label="Today" value={stats.totals.today} hint={stats.totals.today > 0 ? 'Appointments today' : 'Nothing booked today'} />
-        <StatCard as={Link} to="/admin/bookings" icon={<FiCalendar size={17} />} label="Upcoming" value={(stats.totals.upcoming || 0).toLocaleString()} hint={`${stats.totals.bookings.toLocaleString()} bookings in total`} />
-        <StatCard as={Link} to="/admin/contacts" icon={<FiInbox size={17} />} label="Messages" value={stats.totals.unreplied} hint={stats.totals.unreplied > 0 ? 'Waiting for a reply' : `All ${stats.totals.contacts} answered`} accent={stats.totals.unreplied > 0} />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+        <StatCard compact as={Link} to="/admin/bookings?view=new" icon={<FiPlus size={17} />} label="New bookings" value={stats.totals.newLast24h || 0} hint="Booked in the last 24 hours" accent={(stats.totals.newLast24h || 0) > 0} />
+        <StatCard compact as={Link} to="/admin/bookings?view=today" icon={<FiClock size={17} />} label="Today" value={stats.totals.today} hint={stats.totals.today > 0 ? 'Appointments today' : 'Nothing booked today'} />
+        <StatCard compact as={Link} to="/admin/bookings" icon={<FiCalendar size={17} />} label="Upcoming" value={(stats.totals.upcoming || 0).toLocaleString()} hint={`${stats.totals.bookings.toLocaleString()} bookings in total`} />
+        <StatCard compact as={Link} to="/admin/contacts" icon={<FiInbox size={17} />} label="Messages" value={stats.totals.unreplied} hint={stats.totals.unreplied > 0 ? 'Waiting for a reply' : `All ${stats.totals.contacts} answered`} accent={stats.totals.unreplied > 0} />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">

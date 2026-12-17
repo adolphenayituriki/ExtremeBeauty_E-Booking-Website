@@ -96,16 +96,31 @@ export const StampProgress = ({ stamps = 0, freeRewards = 0, size = 'sm' }) => {
   );
 };
 
-export const StatCard = ({ icon, label, value, hint, accent = false, as: Tag = 'div', ...rest }) => (
-  <Tag {...rest} className={`group relative overflow-hidden rounded-2xl p-4 sm:p-5 border text-left w-full flex flex-col transition-all duration-300 ${accent ? 'bg-gradient-to-br from-[#111111] to-[#2b2b2b] text-white border-[#2b2b2b]' : 'bg-white border-black/[0.06] hover:border-[#b8956a]/50 hover:shadow-[0_10px_30px_rgba(40, 32, 22,0.08)]'}`}>
-    <div className="flex items-center justify-between">
-      <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${accent ? 'bg-[#d4b896] text-[#111111]' : 'bg-[#f3ece2] text-[#7a5d3b]'}`}>{icon}</span>
-    </div>
-    <p className={`mt-4 font-cormorant font-bold text-3xl leading-none ${accent ? 'text-[#e3cfae]' : 'text-black'}`}>{value}</p>
-    <p className={`mt-1.5 text-[0.68rem] uppercase tracking-[1.5px] font-semibold ${accent ? 'text-white/70' : 'text-gray-500'}`}>{label}</p>
-    {hint && <p className={`mt-1 text-[0.7rem] ${accent ? 'text-white/50' : 'text-gray-400'}`}>{hint}</p>}
-  </Tag>
-);
+// compact: one short row (icon, number, label) instead of a tall card.
+export const StatCard = ({ icon, label, value, hint, accent = false, compact = false, as: Tag = 'div', ...rest }) => {
+  if (compact) {
+    return (
+      <Tag {...rest} title={hint} className={`rounded-xl px-3 py-2.5 border text-left w-full min-w-0 flex items-center gap-2.5 transition-colors ${accent ? 'bg-[#111111] text-white border-[#111111]' : 'bg-white border-black/[0.06] hover:border-[#b8956a]/50'}`}>
+        <span className={`hidden sm:flex w-8 h-8 rounded-lg items-center justify-center shrink-0 ${accent ? 'bg-[#d4b896] text-[#111111]' : 'bg-[#f3ece2] text-[#7a5d3b]'}`}>{icon}</span>
+        <span className={`font-cormorant font-bold text-2xl leading-none shrink-0 ${accent ? 'text-[#e3cfae]' : 'text-black'}`}>{value}</span>
+        <span className="min-w-0">
+          <span className={`block text-[0.78rem] font-semibold leading-tight truncate ${accent ? 'text-white' : 'text-gray-700'}`}>{label}</span>
+          {hint && <span className={`hidden sm:block text-[0.68rem] leading-tight truncate ${accent ? 'text-white/70' : 'text-gray-500'}`}>{hint}</span>}
+        </span>
+      </Tag>
+    );
+  }
+  return (
+    <Tag {...rest} className={`group relative overflow-hidden rounded-2xl p-4 sm:p-5 border text-left w-full flex flex-col transition-all duration-300 ${accent ? 'bg-gradient-to-br from-[#111111] to-[#2b2b2b] text-white border-[#2b2b2b]' : 'bg-white border-black/[0.06] hover:border-[#b8956a]/50 hover:shadow-[0_10px_30px_rgba(40, 32, 22,0.08)]'}`}>
+      <div className="flex items-center justify-between">
+        <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${accent ? 'bg-[#d4b896] text-[#111111]' : 'bg-[#f3ece2] text-[#7a5d3b]'}`}>{icon}</span>
+      </div>
+      <p className={`mt-4 font-cormorant font-bold text-3xl leading-none ${accent ? 'text-[#e3cfae]' : 'text-black'}`}>{value}</p>
+      <p className={`mt-1.5 text-[0.68rem] uppercase tracking-[1.5px] font-semibold ${accent ? 'text-white/70' : 'text-gray-500'}`}>{label}</p>
+      {hint && <p className={`mt-1 text-[0.7rem] ${accent ? 'text-white/50' : 'text-gray-400'}`}>{hint}</p>}
+    </Tag>
+  );
+};
 
 export const Spinner = ({ className = 'py-24' }) => (
   <div className={`flex items-center justify-center ${className}`}>
