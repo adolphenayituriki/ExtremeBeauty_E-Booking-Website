@@ -12,7 +12,7 @@ const {
 } = require('../utils/mailer');
 
 // Lash services a membership covers (names as used by the Booking model).
-const LASH_SERVICES = ['Lash Lift', 'Classic Set', 'Hybrid Set', 'Volume Set', 'Mega Volume Set', 'Wispy Sets', 'Lash Removal'];
+const LASH_SERVICES = ['Lash Lift', 'Classic Set', 'Hybrid Set', 'Volume Set', 'Mega Volume Set', 'Wispy Sets', 'Lash Removal', 'Eyelashes Retouch / Infills'];
 
 const OPEN_STATUSES = ['pending', 'contacted', 'awaiting_payment', 'approved'];
 const ADMIN_SETTABLE = ['pending', 'contacted', 'awaiting_payment', 'declined', 'cancelled'];

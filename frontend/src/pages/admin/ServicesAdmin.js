@@ -291,7 +291,9 @@ const ServicesAdmin = () => {
                     {/* Service */}
                     <td className="px-4 py-2.5">
                       <div className="flex items-center gap-3">
-                        {s.image ? (
+                        {s.video ? (
+                          <video src={resolveAssetUrl(s.video)} poster={s.image ? resolveAssetUrl(s.image) : undefined} aria-label={s.name} muted loop playsInline autoPlay preload="metadata" className="w-10 h-10 rounded-lg object-cover bg-black/5 shrink-0" />
+                        ) : s.image ? (
                           <img src={resolveAssetUrl(s.image)} alt={s.name} className="w-10 h-10 rounded-lg object-cover bg-black/5 shrink-0" />
                         ) : (
                           <div className="w-10 h-10 rounded-lg bg-black/5 flex items-center justify-center text-black/40 font-semibold text-[0.7rem] shrink-0">

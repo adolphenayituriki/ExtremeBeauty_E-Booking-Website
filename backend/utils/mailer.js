@@ -111,6 +111,7 @@ const SERVICE_PRICES = {
   'Wispy Sets': 'RWF 45,000 - 60,000',
   'Lash Removal': 'RWF 5,000',
   'Eyebrows Retouch': 'RWF 60,000',
+  'Eyelashes Retouch / Infills': 'RWF 20,000',
   'Training Session': 'On Request',
   'Lipbrush': 'RWF 300,000',
 };

@@ -7,6 +7,28 @@ import { slugify, SITE_URL, SITE_NAME } from '../utils/seoData';
 import { services } from '../data/services';
 import ShareButton from '../components/ShareButton';
 
+const ServiceMedia = ({ service, className = '' }) => service.video ? (
+  <video
+    src={service.video}
+    poster={service.image}
+    autoPlay
+    muted
+    loop
+    playsInline
+    preload="metadata"
+    aria-label={`${service.name} preview`}
+    className={className}
+  />
+) : (
+  <img
+    src={service.image}
+    alt={`${seoNameOf(service.name)} in Kigali`}
+    loading="lazy"
+    decoding="async"
+    className={className}
+  />
+);
+
 export const allCategories = [
   {
     title: 'Brows',
@@ -44,12 +66,13 @@ export const allCategories = [
     ],
   },
   {
-    title: 'Eyebrows Retouch',
+    title: 'Retouch & Infills',
     key: 'Retouch',
     label: 'Touch-Ups & Retouch',
     icon: <FiCheckCircle size={20} />,
     services: [
       { name: 'Eyebrows Retouch', description: 'Touch-up and refresh service for previously done microblading, microshading, or combination brows.', image: '/images/Eyebrows.jpg', price: 'RWF 60,000', pos: 'center' },
+      { name: 'Eyelashes Retouch / Infills', description: 'Refresh your eyelash extensions by filling in new growth and restoring fullness, shape and balance.', image: '/images/Whisper%20set.jpg', video: '/videos/eyelashes%20retouch.mp4', price: 'RWF 20,000', pos: 'center' },
     ],
   },
   {
@@ -221,7 +244,7 @@ const Services = () => {
                   {category.services.map((service) => (
                     <div key={service.name} className="glass-card rounded-2xl overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.06)] hover:border-gold/30 group">
                       <div className="h-[260px] overflow-hidden">
-                        <img src={service.image} alt={`${seoNameOf(service.name)} in Kigali`} className={`w-full h-full ${service.fit === 'contain' ? 'object-contain bg-black/5' : 'object-cover object-center'} transition-all duration-500 group-hover:scale-[1.02]`} />
+                        <ServiceMedia service={service} className={`w-full h-full ${service.fit === 'contain' ? 'object-contain bg-black/5' : 'object-cover object-center'} transition-all duration-500 group-hover:scale-[1.02]`} />
                       </div>
                       <div className="p-5">
                         <Link to={`/service/${slugify(service.name)}`} className="no-underline">

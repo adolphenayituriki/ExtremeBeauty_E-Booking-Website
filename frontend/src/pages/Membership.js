@@ -41,7 +41,7 @@ const INCLUDED = [
   { icon: <FiCreditCard size={15} />, text: 'Nothing to pay at visits' },
   { icon: <FiTag size={15} />, text: 'Member offers on other services' },
 ];
-const COVERED = 'Classic, Hybrid, Volume, Mega Volume and Wispy sets, Lash Lift and Lash Removal';
+const COVERED = 'Classic, Hybrid, Volume, Mega Volume and Wispy sets, Lash Lift, Lash Removal and Eyelashes Retouch / Infills';
 
 const PAYMENT_OPTIONS = [
   { value: 'momo', label: 'MTN Mobile Money' },

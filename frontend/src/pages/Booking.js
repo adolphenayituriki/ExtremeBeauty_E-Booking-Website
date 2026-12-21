@@ -410,7 +410,11 @@ const Booking = () => {
                           onClick={() => handleServiceSelect(svc)}
                           className="group flex items-center gap-3 p-3.5 rounded-2xl border border-gray-200 bg-white text-left transition-all duration-300 cursor-pointer hover:border-gold/40 hover:shadow-[0_4px_20px_rgba(184,149,106,0.1)]"
                         >
-                          <img src={svc.image} alt={svc.name} className="w-14 h-14 rounded-xl object-cover shrink-0 group-hover:scale-105 transition-transform duration-300" />
+                          {svc.video ? (
+                            <video src={svc.video} poster={svc.image} aria-label={svc.name} autoPlay muted loop playsInline preload="metadata" className="w-14 h-14 rounded-xl object-cover shrink-0 group-hover:scale-105 transition-transform duration-300" />
+                          ) : (
+                            <img src={svc.image} alt={svc.name} className="w-14 h-14 rounded-xl object-cover shrink-0 group-hover:scale-105 transition-transform duration-300" />
+                          )}
                           <div className="min-w-0 flex-1">
                             <p className="text-[0.82rem] font-semibold text-black mb-0.5 group-hover:text-gold transition-colors">{svc.name}</p>
                             <p className="text-[0.72rem] text-gold font-bold">{svc.priceFormatted}</p>
@@ -435,11 +439,13 @@ const Booking = () => {
                 {/* Service Preview Card */}
                 <div className="rounded-2xl overflow-hidden border border-gray-200/60 shadow-sm">
                   <div className="relative h-[200px]">
-                    {selectedService.name === 'Lipbrush' ? (
-                      <LipbrushImageSlider />
-                    ) : (
-                      <img src={selectedService.image} alt={selectedService.name} className="w-full h-full object-cover" />
-                    )}
+                      {selectedService.name === 'Lipbrush' ? (
+                        <LipbrushImageSlider />
+                      ) : selectedService.video ? (
+                        <video src={selectedService.video} poster={selectedService.image} aria-label={selectedService.name} autoPlay muted loop playsInline preload="metadata" className="w-full h-full object-cover" />
+                      ) : (
+                        <img src={selectedService.image} alt={selectedService.name} className="w-full h-full object-cover" />
+                      )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                     <span className="absolute top-4 right-4 bg-black/40 backdrop-blur-sm text-white text-[0.68rem] font-medium px-3 py-1.5 rounded-full">{selectedService.category}</span>
                     <div className="absolute bottom-5 left-5 right-5">

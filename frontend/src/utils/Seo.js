@@ -17,7 +17,7 @@ const SITE_NAME = 'Extreme Beauty Lashes & Brows';
 const DEFAULT_TITLE = 'Extreme Beauty Lashes & Brows';
 const DEFAULT_DESC =
   'Professional lash & brow studio in Kigali, Rwanda. Microblading, eyelash extensions, lash lift, brow lamination & brow shaping. Book your appointment today.';
-const DEFAULT_IMAGE = 'https://www.extremebeautyrw.com/images/Hero-bg-Image-1.jpg';
+const DEFAULT_IMAGE = 'https://www.extremebeautyrw.com/logo/Logo-White-BG.jpg';
 
 function setMeta(attr, key, content) {
   if (!content) return;

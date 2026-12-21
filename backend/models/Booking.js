@@ -48,6 +48,7 @@ const bookingSchema = new mongoose.Schema({
       'Wispy Sets',
       'Lash Removal',
       'Eyebrows Retouch',
+      'Eyelashes Retouch / Infills',
       'Training Session',
       'Lipbrush',
     ],

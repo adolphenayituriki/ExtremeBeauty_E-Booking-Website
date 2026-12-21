@@ -202,7 +202,11 @@ const ServiceDetail = () => {
               return (
                 <Link key={s.slug} to={m.path} className="group glass-card rounded-2xl overflow-hidden transition-all duration-500 hover:shadow-[0_20px_50px_rgba(0,0,0,0.08)] hover:border-gold/30 no-underline">
                   <div className="h-[190px] overflow-hidden bg-black/5">
-                    <img src={s.image} alt={`${m.seoName} in Kigali`} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                    {s.video ? (
+                      <video src={s.video} poster={s.image} aria-label={m.seoName} autoPlay muted loop playsInline preload="metadata" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                    ) : (
+                      <img src={s.image} alt={`${m.seoName} in Kigali`} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                    )}
                   </div>
                   <div className="p-5">
                     <p className="text-[0.62rem] tracking-[2.5px] uppercase text-gold font-medium mb-1">{s.category}</p>

@@ -123,8 +123,8 @@ const Home = () => {
       category: "Lashes",
     },
     {
-      name: "Eyebrows Retouch",
-      description: "Touch-Up Service",
+      name: "Retouch & Infills",
+      description: "Brow & Lash Touch-Ups",
       image: "/images/IMG-20260826-WA0009.jpg",
       icon: <FiCheck size={18} />,
       category: "Retouch",

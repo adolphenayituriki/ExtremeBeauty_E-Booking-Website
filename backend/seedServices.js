@@ -148,6 +148,19 @@ const services = [
     order: 11,
   },
   {
+    name: "Eyelashes Retouch / Infills",
+    price: 20000,
+    priceFormatted: "RWF 20,000",
+    image: "/images/Whisper%20set.jpg",
+    video: "/videos/eyelashes%20retouch.mp4",
+    category: "Retouch",
+    description:
+      "Refresh your eyelash extensions by filling in new growth and restoring fullness, shape and balance.",
+    featured: false,
+    active: true,
+    order: 12,
+  },
+  {
     name: "Training Session",
     price: 0,
     priceFormatted: "On Request",
@@ -157,7 +170,7 @@ const services = [
       "Learn the craft of lashes and brows with certified training, hands-on practice on live models, and essential safety guidance.",
     featured: false,
     active: true,
-    order: 12,
+    order: 13,
   },
   {
     name: "Lipbrush",
@@ -170,7 +183,7 @@ const services = [
       "A semi-permanent lip tinting technique that enhances the natural colour, shape and definition of your lips for a soft, fuller and more youthful look.",
     featured: false,
     active: true,
-    order: 13,
+    order: 14,
   },
 ];
 
@@ -179,17 +192,20 @@ const run = async () => {
   const existing = await Service.countDocuments();
   console.log(`Existing services in DB: ${existing}`);
 
-  if (existing > 0) {
-    console.log("Services already present. Skipping seed to avoid duplicates.");
-    console.log('Run with argument "force" to wipe and reseed.');
-    if (process.argv[2] === "force") {
-      await Service.deleteMany({});
-      const inserted = await Service.insertMany(services);
-      console.log(`Reseeded ${inserted.length} services.`);
-    }
-  } else {
+  if (process.argv[2] === "force") {
+    await Service.deleteMany({});
+    const inserted = await Service.insertMany(services);
+    console.log(`Reseeded ${inserted.length} services.`);
+  } else if (existing === 0) {
     const inserted = await Service.insertMany(services);
     console.log(`Seeded ${inserted.length} services successfully.`);
+  } else {
+    let added = 0;
+    for (const service of services) {
+      const result = await Service.updateOne({ name: service.name }, { $setOnInsert: service }, { upsert: true });
+      if (result.upsertedCount) added += 1;
+    }
+    console.log(`Added ${added} new services. Existing services were left unchanged.`);
   }
   process.exit(0);
 };

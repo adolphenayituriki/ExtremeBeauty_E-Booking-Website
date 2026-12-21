@@ -6,7 +6,7 @@ import { useSiteInfo } from '../utils/content';
 const allServices = [
   'Microblading Eyebrows', 'Ombré, microshading', 'Hybrid / Combination Brows', 'Brows Lamination',
   'Lash Lift', 'Classic Set', 'Hybrid Set', 'Volume Set', 'Mega Volume Set',
-  'Wispy Sets', 'Lash Removal', 'Eyebrows Retouch', 'Lipbrush',
+  'Wispy Sets', 'Lash Removal', 'Eyebrows Retouch', 'Eyelashes Retouch / Infills', 'Lipbrush',
 ];
 
 const categoryMap = {
@@ -14,7 +14,7 @@ const categoryMap = {
   'Lashes': 'Lashes',
   'Brows': 'Brows',
   'Lash Lift': 'Lash Lift',
-  'Retouch': 'Eyebrows Retouch',
+  'Retouch': 'Retouch',
   'Lipbrush': 'Lipbrush',
 };
 

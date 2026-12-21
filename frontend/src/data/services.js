@@ -148,6 +148,19 @@ export const services = [
       "Touch-up and refresh service for previously done microblading, microshading, or combination brows.",
   },
   {
+    name: "Eyelashes Retouch / Infills",
+    slug: slugify("Eyelashes Retouch / Infills"),
+    seoName: "Eyelash Retouch & Infills",
+    alsoKnownAs: "lash infill, eyelash infill, eyelash refill, lash retouch",
+    price: 20000,
+    priceFormatted: "RWF 20,000",
+    image: "/images/Whisper%20set.jpg",
+    video: "/videos/eyelashes%20retouch.mp4",
+    category: "Retouch",
+    description:
+      "Refresh your eyelash extensions by filling in new growth and restoring fullness, shape and balance.",
+  },
+  {
     name: "Training Session",
     slug: slugify("Training Session"),
     seoName: "Lash & Brow Training Session",
