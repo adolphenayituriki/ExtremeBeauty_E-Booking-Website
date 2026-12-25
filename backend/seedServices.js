@@ -153,7 +153,7 @@ const services = [
     priceFormatted: "RWF 20,000",
     image: "/images/Whisper%20set.jpg",
     video: "/videos/eyelashes%20retouch.mp4",
-    category: "Retouch",
+    category: "Lashes",
     description:
       "Refresh your eyelash extensions by filling in new growth and restoring fullness, shape and balance.",
     featured: false,

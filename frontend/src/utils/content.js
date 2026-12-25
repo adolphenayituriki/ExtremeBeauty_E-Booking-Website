@@ -31,7 +31,7 @@ export const DEFAULT_CONTENT = {
     { name: 'Brows', description: '4 Services', image: '/images/Microblading.jpg', category: 'Brows' },
     { name: 'Lash Lift', description: 'Premium Service', image: '/images/Lash%20lift.jpg', category: 'Lash Lift' },
     { name: 'Eyelash Extensions', description: '6 Styles Available', image: '/images/Volume%20lashes%20set.jpg', category: 'Lashes' },
-    { name: 'Retouch & Infills', description: 'Brow & Lash Touch-Ups', image: '/images/Eyebrows.jpg', category: 'Retouch' },
+    { name: 'Eyebrow Retouch', description: 'Brow Touch-Ups', image: '/images/Eyebrows.jpg', category: 'Retouch' },
     { name: 'Lip Blush', description: 'Timeless Elegance', image: '/images/Lipbrush.png', category: 'Lipbrush', fit: 'contain' },
   ],
   featuredServices: [
