@@ -141,6 +141,16 @@ The **bell icon** at the top shows recent new bookings and messages.
 - From there, change its status or click **Delete** (you will be asked to
   confirm).
 
+**Reviews and suggestions (Reviews & Ideas):**
+- Clients can leave a star review or a suggestion at the bottom of the home page.
+- A new review is **not shown** until you open **Reviews & Ideas** and click
+  **Publish**. Click **Don't show** for reviews you don't want on the website,
+  or **Remove from website** to take a published one down.
+- The website shows only the client's first name and the first letter of their
+  last name.
+- Suggestions are only seen by the team. If the client left a phone number or
+  email, you can reply from there. Click **Done** once handled.
+
 **Add the booking of a client who calls:**
 1. Open **Bookings** and click **Add booking** (or **Add phone booking** on the
    Dashboard).

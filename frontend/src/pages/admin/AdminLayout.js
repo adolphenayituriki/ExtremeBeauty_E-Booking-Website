@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 import {
   FiGrid, FiCalendar, FiInbox, FiLayers, FiFileText, FiLogOut, FiUsers,
   FiMenu, FiX, FiExternalLink, FiBell, FiCheckCircle, FiArrowRight, FiClock, FiLock, FiLoader,
-  FiAward, FiCamera, FiShield, FiStar,
+  FiAward, FiCamera, FiShield, FiStar, FiHeart,
 } from 'react-icons/fi';
 import { useAuth } from '../../context/AdminAuthContext';
 import { adminFetch } from '../../utils/adminApi';
@@ -35,6 +35,7 @@ const NOTIF_KIND = {
   booking: { to: '/admin/bookings', label: 'New booking', Icon: FiCalendar },
   message: { to: '/admin/contacts', label: 'New message', Icon: FiInbox },
   premium: { to: '/admin/membership', label: 'Membership application', Icon: FiStar },
+  feedback: { to: '/admin/feedback', label: 'Review or suggestion', Icon: FiHeart },
 };
 
 const NAV_GROUPS = [
@@ -42,6 +43,7 @@ const NAV_GROUPS = [
     { to: '/admin', label: 'Dashboard', icon: <FiGrid size={17} />, end: true },
     { to: '/admin/bookings', label: 'Bookings', icon: <FiCalendar size={17} />, badge: 'booking' },
     { to: '/admin/contacts', label: 'Messages', icon: <FiInbox size={17} />, badge: 'message' },
+    { to: '/admin/feedback', label: 'Reviews & Ideas', icon: <FiHeart size={17} />, badge: 'feedback' },
   ] },
   { title: 'Loyalty', items: [
     { to: '/admin/loyalty', label: 'Overview', icon: <FiAward size={17} />, end: true },

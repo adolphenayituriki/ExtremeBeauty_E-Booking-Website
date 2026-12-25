@@ -984,6 +984,30 @@ async function sendAdminPremiumApplication({ name, email, phone, planLabel, pric
   return deliverEmail({ to, subject, html, text, tag: 'Premium' });
 }
 
+// To the studio, when a client sends a review or a suggestion from the home page.
+async function sendAdminFeedback({ kind, name, contact, service, rating, message }) {
+  const to = process.env.ADMIN_EMAIL || process.env.SMTP_FROM || process.env.EMAIL_USER;
+  if (!to) return { delivered: false, error: 'No admin email configured' };
+  const base = (process.env.SITE_URL || 'https://www.extremebeautyrw.com').replace(/\/$/, '');
+  const isReview = kind === 'review';
+  const stars = isReview ? `${'\u2605'.repeat(rating)}${'\u2606'.repeat(5 - rating)} (${rating}/5)` : '';
+  const subject = isReview ? `New review ${stars} from ${name}` : `New suggestion${name ? ` from ${name}` : ''}`;
+  const rows = isReview
+    ? [['Name', name], ['Rating', stars, true], ['Service', service || '—'], ['Review', message]]
+    : [['Name', name || 'Anonymous'], ['Phone or email', contact || '—'], ['Suggestion', message]];
+  const html = membershipEmailHtml({
+    eyebrow: 'Studio Notification',
+    heading: isReview ? 'New client review' : 'New suggestion',
+    intro: isReview
+      ? 'A client left a review on the website. It is <strong>not shown</strong> until you publish it in the admin panel.'
+      : 'A client used the suggestion box on the website. Suggestions are only visible to the team.',
+    rows,
+    cta: { href: `${base}/admin/feedback${isReview ? '' : '?tab=suggestions'}`, label: isReview ? 'Check and publish' : 'Open suggestions' },
+  });
+  const text = rows.map(([label, value]) => `${label}: ${value}`).join('\n');
+  return deliverEmail({ to, subject, html, text, tag: 'Feedback' });
+}
+
 // To the member, when the studio records a payment (first activation or renewal).
 async function sendPremiumActivated(to, { name, planLabel, membershipRef, startDate, endDate, amount, renewal, statusUrl }) {
   const first = String(name || '').trim().split(/\s+/)[0] || 'there';
@@ -1148,6 +1172,7 @@ async function sendLoyaltyAccountDeleted(to, { name, membershipId, visitCount, r
 }
 
 module.exports = {
+  sendAdminFeedback,
   sendPremiumApplicationReceived,
   sendAdminPremiumApplication,
   sendPremiumActivated,

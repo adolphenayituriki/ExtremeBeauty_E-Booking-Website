@@ -8,6 +8,7 @@ const connectDB = require('./config/db');
 const { isDbConnected, isDbAvailable, dbInfo } = require('./config/db');
 const bookingRoutes = require('./routes/bookings');
 const contactRoutes = require('./routes/contacts');
+const feedbackRoutes = require('./routes/feedback');
 const adminRoutes = require('./routes/admin');
 const serviceRoutes = require('./routes/services');
 const contentRoutes = require('./routes/contents');
@@ -49,6 +50,7 @@ app.use('/api', (req, res, next) => {
 
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/contacts', contactRoutes);
+app.use('/api/feedback', feedbackRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/content', contentRoutes);

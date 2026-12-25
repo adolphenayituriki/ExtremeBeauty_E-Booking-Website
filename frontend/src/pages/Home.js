@@ -19,6 +19,7 @@ import { allCategories as serviceCategories } from "./Services";
 import Seo, { SeoJsonLd } from "../utils/Seo";
 import { slugify, HOME_FAQS, homeFaqJsonLd } from "../utils/seoData";
 import { getServiceByName } from "../data/services";
+import ClientVoices from "../components/ClientVoices";
 
 const FadeIn = ({ children, delay = 0, className = "" }) => {
   const ref = useRef(null);
@@ -992,6 +993,9 @@ const Home = () => {
           </div>
         </div>
       </section>
+
+      {/* ===== REVIEWS + SUGGESTION BOX ===== */}
+      <ClientVoices />
 
       {/* ===== 6. CTA ===== */}
       <section className="py-16 px-5 bg-gray-950 text-white relative overflow-hidden">

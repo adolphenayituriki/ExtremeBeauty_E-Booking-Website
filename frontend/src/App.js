@@ -22,6 +22,7 @@ import AdminLayout from './pages/admin/AdminLayout';
 import Dashboard from './pages/admin/Dashboard';
 import BookingsAdmin from './pages/admin/BookingsAdmin';
 import ContactsAdmin from './pages/admin/ContactsAdmin';
+import FeedbackAdmin from './pages/admin/FeedbackAdmin';
 import ServicesAdmin from './pages/admin/ServicesAdmin';
 import ContentAdmin from './pages/admin/ContentAdmin';
 import AdminsAdmin from './pages/admin/AdminsAdmin';
@@ -108,6 +109,7 @@ function App({ router: RouterComponent = Router, routerProps }) {
                   <Route path="profile" element={<ProfileAdmin />} />
                   <Route path="bookings" element={<BookingsAdmin />} />
                   <Route path="contacts" element={<ContactsAdmin />} />
+                  <Route path="feedback" element={<FeedbackAdmin />} />
                   <Route path="services" element={<ServicesAdmin />} />
                   <Route path="membership" element={<MembershipAdmin />} />
                   <Route path="content" element={<ContentAdmin />} />
