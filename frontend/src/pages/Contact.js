@@ -4,8 +4,7 @@ import { toast } from 'react-toastify';
 import { useSiteInfo } from '../utils/content';
 import Seo, { SeoJsonLd } from '../utils/Seo';
 import { SITE_URL } from '../utils/seoData';
-
-const API_URL = process.env.REACT_APP_API_URL || 'https://extremebeauty-e-booking-website.onrender.com';
+import API_URL from '../utils/apiConfig';
 
 async function safePost(url, body) {
   const response = await fetch(url, {

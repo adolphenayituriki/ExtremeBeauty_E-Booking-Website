@@ -5,6 +5,7 @@ import { FiCheckCircle, FiSearch, FiCalendar, FiClock, FiUser, FiPhone, FiMail, 
 import { services, categories, getServiceByName } from '../data/services';
 import Receipt from '../components/Receipt';
 import Seo from '../utils/Seo';
+import API_URL from '../utils/apiConfig';
 
 const LipbrushImageSlider = ({ className = "w-full h-full object-cover" }) => {
   const images = ['/images/Lipbrush.jpeg', '/images/Lipbrush.png'];
@@ -35,8 +36,6 @@ const LipbrushImageSlider = ({ className = "w-full h-full object-cover" }) => {
     </div>
   );
 };
-
-const API_URL = process.env.REACT_APP_API_URL || 'https://extremebeauty-e-booking-website.onrender.com';
 
 async function safePost(url, body) {
   const response = await fetch(url, {

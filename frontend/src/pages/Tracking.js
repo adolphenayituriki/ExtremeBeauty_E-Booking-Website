@@ -6,8 +6,7 @@ import {
   FiPhone, FiHash, FiArrowRight, FiArrowLeft, FiShield,
 } from 'react-icons/fi';
 import Seo from '../utils/Seo';
-
-const API_URL = process.env.REACT_APP_API_URL || 'https://extremebeauty-e-booking-website.onrender.com';
+import API_URL from '../utils/apiConfig';
 
 const CONTACTS = [
   { label: 'Call us anytime', number: '+250 787 035 643', href: 'tel:+250787035643' },
