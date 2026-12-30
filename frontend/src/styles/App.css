@@ -212,3 +212,47 @@
     animation: none;
   }
 }
+
+/* "Open Menu" button and the price list it opens (components/MenuButton.js) */
+.menu-button {
+  @apply inline-flex items-center justify-center gap-2.5 bg-gold text-black px-8 py-3.5 text-xs font-bold uppercase tracking-[2px] border-2 border-gold rounded-xl cursor-pointer transition-colors duration-300;
+  animation: menu-pulse 2s ease-out infinite;
+}
+.menu-button:hover {
+  @apply bg-black border-black text-white;
+}
+.menu-button-icon {
+  animation: menu-wiggle 2s ease-in-out infinite;
+}
+@keyframes menu-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(212, 184, 150, 0.7); }
+  70%, 100% { box-shadow: 0 0 0 16px rgba(212, 184, 150, 0); }
+}
+@keyframes menu-wiggle {
+  0%, 50%, 100% { transform: rotate(0); }
+  10%, 30% { transform: rotate(-14deg); }
+  20%, 40% { transform: rotate(14deg); }
+}
+
+.menu-dialog {
+  @apply m-auto p-0 border-none rounded-2xl overflow-y-auto;
+  width: min(640px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  background: #faf3ec;
+}
+.menu-dialog[open] {
+  animation: menu-open 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.menu-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.75);
+}
+@keyframes menu-open {
+  from { opacity: 0; transform: translateY(30px) scale(0.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-button, .menu-button-icon, .menu-dialog[open] {
+    animation: none;
+  }
+}

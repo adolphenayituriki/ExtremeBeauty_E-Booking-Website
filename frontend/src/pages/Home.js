@@ -21,6 +21,7 @@ import { slugify, HOME_FAQS, homeFaqJsonLd } from "../utils/seoData";
 import { getServiceByName } from "../data/services";
 import ClientVoices from "../components/ClientVoices";
 import LashShowcase from "../components/LashShowcase";
+import MenuButton from "../components/MenuButton";
 
 const FadeIn = ({ children, delay = 0, className = "" }) => {
   const ref = useRef(null);
@@ -429,6 +430,7 @@ const Home = () => {
                 >
                   Our Services
                 </Link>
+                <MenuButton />
               </div>
               <div className="flex flex-wrap gap-5 sm:gap-7 lg:gap-10">
                 {heroStats.map((stat, i) => (
@@ -582,20 +584,10 @@ const Home = () => {
               </FadeIn>
             ))}
           </div>
+          <div className="text-center mt-10">
+            <MenuButton />
+          </div>
         </div>
-      </section>
-
-      {/* ===== PRICE LIST (public/Menu.jpeg) ===== */}
-      <section className="pb-10 px-4 bg-white">
-        <img
-          src="/Menu.jpeg"
-          alt="Extreme Beauty Lashes & Brows price list"
-          width="873"
-          height="1280"
-          loading="lazy"
-          decoding="async"
-          className="block w-full max-w-[640px] h-auto mx-auto rounded-2xl"
-        />
       </section>
 
       {/* ===== 3. FEATURED SERVICES ===== */}
