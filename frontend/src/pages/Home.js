@@ -20,6 +20,7 @@ import Seo, { SeoJsonLd } from "../utils/Seo";
 import { slugify, HOME_FAQS, homeFaqJsonLd } from "../utils/seoData";
 import { getServiceByName } from "../data/services";
 import ClientVoices from "../components/ClientVoices";
+import LashShowcase from "../components/LashShowcase";
 
 const FadeIn = ({ children, delay = 0, className = "" }) => {
   const ref = useRef(null);
@@ -584,6 +585,19 @@ const Home = () => {
         </div>
       </section>
 
+      {/* ===== PRICE LIST (public/Menu.jpeg) ===== */}
+      <section className="pb-10 px-4 bg-white">
+        <img
+          src="/Menu.jpeg"
+          alt="Extreme Beauty Lashes & Brows price list"
+          width="873"
+          height="1280"
+          loading="lazy"
+          decoding="async"
+          className="block w-full max-w-[640px] h-auto mx-auto rounded-2xl"
+        />
+      </section>
+
       {/* ===== 3. FEATURED SERVICES ===== */}
       <section className="py-20 px-5 bg-white relative">
         <div className="max-w-[1200px] mx-auto relative">
@@ -750,6 +764,8 @@ const Home = () => {
           </div>
         </div>
       </section>
+
+      <LashShowcase />
 
       {/* ===== 4. TEACHING ===== */}
       <section className="py-14 px-5 bg-gray-950 text-white relative overflow-hidden">

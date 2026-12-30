@@ -190,3 +190,25 @@
   border-color: #b8956a;
   box-shadow: 0 0 0 3px rgba(212, 184, 150, 0.45);
 }
+
+@keyframes lash-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.lash-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: lash-marquee 42s linear infinite;
+}
+
+.lash-marquee:hover .lash-marquee-track,
+.lash-marquee-track.is-paused {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lash-marquee-track {
+    animation: none;
+  }
+}
