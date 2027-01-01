@@ -22,6 +22,7 @@ import { getServiceByName } from "../data/services";
 import ClientVoices from "../components/ClientVoices";
 import LashShowcase from "../components/LashShowcase";
 import MenuButton from "../components/MenuButton";
+import ChristmasGreeting, { isChristmasSeason } from "../components/ChristmasGreeting";
 
 const FadeIn = ({ children, delay = 0, className = "" }) => {
   const ref = useRef(null);
@@ -354,6 +355,7 @@ const Home = () => {
   }, []);
 
   const slide = heroSlides[currentHero];
+  const festive = isChristmasSeason();
 
   return (
     <>
@@ -449,8 +451,10 @@ const Home = () => {
               </div>
             </motion.div>
 
-            {/* Brand Card - Premium Business Card Style */}
-            <div className="hidden lg:flex justify-center items-center">
+            {festive && <ChristmasGreeting />}
+
+            {/* Brand Card - Premium Business Card Style (the Christmas greeting takes its place in season) */}
+            <div className={festive ? "hidden" : "hidden lg:flex justify-center items-center"}>
               <div className="bg-white/[0.08] backdrop-blur-md border border-white/[0.15] rounded-3xl p-8 w-[340px] relative overflow-hidden">
                 {/* Corner accents */}
                 <div className="absolute top-0 left-0 w-16 h-16 border-t border-l border-gold/30 rounded-tl-3xl" />
