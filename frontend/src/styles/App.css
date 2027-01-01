@@ -253,11 +253,11 @@
 
 /* Season greeting: the second photo fades in and out over the first. */
 .greeting-photo-2 {
-  animation: greeting-swap 12s ease-in-out infinite;
+  animation: greeting-swap 5s ease-in-out infinite;
 }
 @keyframes greeting-swap {
-  0%, 42%, 100% { opacity: 0; }
-  50%, 92% { opacity: 1; }
+  0%, 40%, 100% { opacity: 0; }
+  50%, 90% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
