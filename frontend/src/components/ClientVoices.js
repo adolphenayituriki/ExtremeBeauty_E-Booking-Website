@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { FiStar, FiCheckCircle, FiMessageSquare, FiHeart } from 'react-icons/fi';
 import { requestJson } from '../utils/adminApi';
-import { services } from '../data/services';
+import { useServices } from '../utils/liveServices';
 
 const SHOWN_AT_FIRST = 6;
 
@@ -51,6 +51,7 @@ const Thanks = ({ title, text, onAgain, again }) => (
 );
 
 const ReviewForm = () => {
+  const { services } = useServices();
   const empty = { name: '', service: '', rating: 0, message: '', consent: false, website: '' };
   const [form, setForm] = useState(empty);
   const [hover, setHover] = useState(0);

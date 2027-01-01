@@ -2,23 +2,6 @@ import React, { useRef } from 'react';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
-const SERVICE_PRICES = {
-  'Microblading Eyebrows': 'RWF 100,000',
-  'Ombré, microshading': 'RWF 100,000',
-  'Hybrid / Combination Brows': 'RWF 100,000',
-  'Brows Lamination': 'RWF 30,000',
-  'Lash Lift': 'RWF 30,000',
-  'Classic Set': 'RWF 45,000',
-  'Hybrid Set': 'RWF 50,000',
-  'Volume Set': 'RWF 55,000',
-  'Mega Volume Set': 'RWF 60,000',
-  'Wispy Sets': 'RWF 45,000 - 60,000',
-  'Lash Removal': 'RWF 5,000',
-  'Eyebrows Retouch': 'RWF 60,000',
-  'Training Session': 'On Request',
-  'Lipbrush': 'RWF 300,000',
-};
-
 const Receipt = ({ booking }) => {
   const receiptRef = useRef(null);
 
@@ -29,7 +12,10 @@ const Receipt = ({ booking }) => {
     year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
   });
   const receiptId = booking.bookingRef || 'EB-000000';
-  const price = SERVICE_PRICES[booking.service] || 'On Request';
+  // Both are set by the server when the booking is saved.
+  const price = booking.price || 'On Request';
+  const discount = booking.discount?.price ? booking.discount : null;
+  const total = booking.premium?.covered ? 'Covered by membership' : (discount?.price || price);
 
   const downloadImage = async () => {
     const el = receiptRef.current;
@@ -142,10 +128,16 @@ const Receipt = ({ booking }) => {
               <span style={{ fontSize: '10px', color: '#8a8272', fontWeight: 600 }}>Service Fee</span>
               <span style={{ fontSize: '13px', fontWeight: 800, color: '#b8956a', fontFamily: "'Montserrat', sans-serif" }}>{price}</span>
             </div>
+            {discount && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
+                <span style={{ fontSize: '10px', color: '#8a8272', fontWeight: 600 }}>Discount</span>
+                <span style={{ fontSize: '11px', fontWeight: 700, color: '#059669' }}>{discount.percent}% off</span>
+              </div>
+            )}
             <div style={{ height: '1px', background: '#efe5d2', margin: '8px 0' }} />
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '11px', color: '#111', fontWeight: 800 }}>Subtotal</span>
-              <span style={{ fontSize: '11px', fontWeight: 800, color: '#111' }}>{price}</span>
+              <span style={{ fontSize: '11px', color: '#111', fontWeight: 800 }}>To pay</span>
+              <span style={{ fontSize: '11px', fontWeight: 800, color: '#111' }}>{total}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
               <span style={{ fontSize: '9px', color: '#8a8272', fontWeight: 700, letterSpacing: '0.5px', textTransform: 'uppercase' }}>Status</span>

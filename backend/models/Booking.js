@@ -34,24 +34,7 @@ const bookingSchema = new mongoose.Schema({
   },
   service: {
     type: String,
-    required: [true, 'Service selection is required'],
-    enum: [
-      'Microblading Eyebrows',
-      'Ombré, microshading',
-      'Hybrid / Combination Brows',
-      'Brows Lamination',
-      'Lash Lift',
-      'Classic Set',
-      'Hybrid Set',
-      'Volume Set',
-      'Mega Volume Set',
-      'Wispy Sets',
-      'Lash Removal',
-      'Eyebrows Retouch',
-      'Eyelashes Retouch / Infills',
-      'Training Session',
-      'Lipbrush',
-    ],
+    required: [true, 'Service selection is required'], // checked against the services on offer when booking
   },
   date: {
     type: Date,
@@ -86,6 +69,12 @@ const bookingSchema = new mongoose.Schema({
     membershipRef: String,
     plan: { type: String, enum: ['monthly', 'annual'] },
     covered: Boolean, // true for lash services (included in the membership)
+  },
+  // Set by the server at booking time, so later price or offer changes do not alter this booking.
+  price: String, // regular price, e.g. "RWF 45,000"
+  discount: {
+    percent: Number,
+    price: String, // what the client pays, e.g. "RWF 40,500"
   },
 }, {
   timestamps: true,

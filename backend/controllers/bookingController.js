@@ -1,6 +1,7 @@
 const Booking = require('../models/Booking');
 const { logChange } = require('../utils/audit');
 const { findActiveMembership, LASH_SERVICES } = require('./premiumController');
+const { findServicePrice, discountFor } = require('../utils/pricing');
 const { sendBookingConfirmation, sendBookingStatusUpdate, sendAdminNewBooking, sendAdminStatusUpdate } = require('../utils/mailer');
 
 // Opening hours: every day 08:00-23:00. For a day with other hours, add its number (0 = Sunday),
@@ -109,6 +110,8 @@ const formatBookingDay = (date) => (date
   ? new Date(date).toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
   : '');
 
+const discountOf = (saved) => (saved.discount && saved.discount.price ? saved.discount : undefined);
+
 const sendClientConfirmation = (saved) => sendBookingConfirmation(saved.email, {
   name: `${saved.firstName || ''} ${saved.lastName || ''}`.trim(),
   service: saved.service || 'Salon service',
@@ -117,6 +120,8 @@ const sendClientConfirmation = (saved) => sendBookingConfirmation(saved.email, {
   bookingRef: saved.bookingRef,
   phone: saved.phone || '',
   premiumCovered: Boolean(saved.premium && saved.premium.covered),
+  price: saved.price,
+  discount: discountOf(saved),
 });
 
 // Client confirmation + studio notification, sent in parallel. Never throws.
@@ -151,6 +156,8 @@ async function sendBookingEmails(saved) {
       phone: saved.phone || '',
       message: saved.message || '',
       premium: isMember ? saved.premium : undefined,
+      price: saved.price,
+      discount: discountOf(saved),
       createdAt: saved.createdAt,
       daySchedule,
     }),
@@ -182,9 +189,12 @@ const slotProblem = async (date, time) => {
   };
 };
 
-// Saves a new booking with its reference and membership. Returns it without the tracking PIN.
+// Saves a new booking with its reference, membership, price and discount. Returns it without the tracking PIN.
 const saveNewBooking = async (fields) => {
   const booking = new Booking(fields);
+  const price = await findServicePrice(booking.service);
+  if (booking.service && !price) throw new Error('This service is not available at the moment. Please choose another one.');
+  booking.price = price || undefined;
   booking.bookingRef = 'EB-' + require('crypto').randomBytes(3).toString('hex').toUpperCase();
   booking.status = 'approved';
   try {
@@ -199,6 +209,14 @@ const saveNewBooking = async (fields) => {
   } catch (e) {
     console.log(`[Booking] Membership lookup failed: ${e.message}`);
   }
+  if (price) {
+    booking.discount = await discountFor({
+      price,
+      email: booking.email,
+      phone: booking.phone,
+      covered: Boolean(booking.premium && booking.premium.covered),
+    });
+  }
   const saved = await booking.save();
   const { trackingPin: _pin, ...safe } = saved.toObject();
   return { saved, safe };
@@ -208,7 +226,8 @@ const createBooking = async (req, res) => {
   try {
     // These are decided by the server, never taken from the request.
     const {
-      trackingPin, premium: _premium, status: _status, bookingRef: _ref, source: _source, createdBy: _by, ...rest
+      trackingPin, premium: _premium, status: _status, bookingRef: _ref, source: _source, createdBy: _by,
+      price: _price, discount: _discount, ...rest
     } = req.body || {};
     const problem = await slotProblem(rest.date, rest.time);
     if (problem) return res.status(problem.status).json(problem.body);

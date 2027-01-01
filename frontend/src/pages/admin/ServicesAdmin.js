@@ -601,7 +601,7 @@ function readFileAsDataUrl(file) {
 const MAX_IMAGE_DIM = 1600;
 const JPEG_QUALITY = 0.82;
 
-async function compressImage(file) {
+export async function compressImage(file) {
   const original = await readFileAsDataUrl(file);
   const image = await new Promise((resolve, reject) => {
     const img = new Image();

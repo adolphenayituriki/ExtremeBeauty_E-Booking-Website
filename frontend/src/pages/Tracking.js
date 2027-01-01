@@ -133,6 +133,7 @@ const Tracking = () => {
             { icon: <FiCalendar size={13} />, label: 'Date', value: new Date(b.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) },
             { icon: <FiClock size={13} />, label: 'Time', value: b.time },
             { icon: <FiCheckCircle size={13} />, label: 'Service', value: b.service },
+            ...(b.discount?.price ? [{ icon: <FiCheckCircle size={13} />, label: 'Price', value: `${b.discount.price} (${b.discount.percent}% off)` }] : []),
           ].map((item, i) => (
             <div key={i} className="p-3 bg-gray-50 rounded-xl border border-gray-100">
               <div className="flex items-center gap-1.5 mb-1">

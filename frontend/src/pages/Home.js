@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
   FiArrowRight,
@@ -15,14 +15,17 @@ import {
 } from "react-icons/fi";
 import { motion, useInView } from "framer-motion";
 import { useSiteContent } from "../utils/content";
-import { allCategories as serviceCategories } from "./Services";
+import { greetingInSeason } from "../utils/homeBlocks";
+import { resolveAssetUrl } from "../utils/adminApi";
+import { useServices } from "../utils/liveServices";
+import { buildServiceCategories } from "./Services";
 import Seo, { SeoJsonLd } from "../utils/Seo";
-import { slugify, HOME_FAQS, homeFaqJsonLd } from "../utils/seoData";
+import { slugify, buildHomeFaqJsonLd } from "../utils/seoData";
 import { getServiceByName } from "../data/services";
 import ClientVoices from "../components/ClientVoices";
 import LashShowcase from "../components/LashShowcase";
 import MenuButton from "../components/MenuButton";
-import ChristmasGreeting, { isChristmasSeason } from "../components/ChristmasGreeting";
+import SeasonGreeting from "../components/SeasonGreeting";
 
 const FadeIn = ({ children, delay = 0, className = "" }) => {
   const ref = useRef(null);
@@ -102,7 +105,9 @@ const Home = () => {
   const [videoIndex, setVideoIndex] = useState(0);
   const [openFaq, setOpenFaq] = useState(0);
 
-  const { content } = useSiteContent();
+  const { content, blocks } = useSiteContent();
+  const { services } = useServices();
+  const serviceCategories = useMemo(() => buildServiceCategories(services), [services]);
 
   const defaultCategories = [
     {
@@ -188,39 +193,6 @@ const Home = () => {
     },
   ];
 
-  const teachingSteps = [
-    {
-      title: "Consultation",
-      image: "Teaching-1.jpeg",
-      description:
-        "We begin by understanding your natural features and the look you want to achieve.",
-    },
-    {
-      title: "Design & Mapping",
-      image: "Teaching-2.jpg",
-      description:
-        "Your lash line and brows are carefully mapped for perfect proportion and symmetry.",
-    },
-    {
-      title: "Application",
-      image: "Teaching-4.jpg",
-      description:
-        "Precision placement, lash by lash, technique by technique, for a seamless finish.",
-    },
-    {
-      title: "Refinement",
-      image: "Teaching-5.jpg",
-      description:
-        "We perfect every detail, balancing shape and symmetry for a natural result.",
-    },
-    {
-      title: "Aftercare & Guidance",
-      image: "Teaching-6.jpg",
-      description:
-        "You leave with clear aftercare guidance to keep your look beautiful for longer.",
-    },
-  ];
-
   const heroSlides = content?.heroSlides || defaultHeroSlides;
   const carouselImages = content?.gallery || defaultCarouselImages;
   const contentCategories = content?.categories;
@@ -250,7 +222,11 @@ const Home = () => {
     );
     return { ...cat, services: match ? match.services : [] };
   });
-  const featuredServices = content?.featuredServices || defaultFeaturedServices;
+  // A treatment hidden in Services & Prices is not promoted here either.
+  const featuredServices = (content?.featuredServices || defaultFeaturedServices).filter((f) => {
+    const known = getServiceByName(f.title);
+    return !known || services.some((s) => s.name === known.name);
+  });
   const heroStats = content?.heroStats || [
     { value: "2000+", label: "Happy Clients" },
     { value: "12+", label: "Services" },
@@ -344,7 +320,7 @@ const Home = () => {
       return () => video.removeEventListener("loadeddata", play);
     });
     return () => cleanups.forEach((cleanup) => cleanup());
-  }, []);
+  }, [blocks.lipBlush.on, blocks.lipBlush.video, blocks.lipBlush.video2]);
 
   const scrollCarousel = useCallback((dir) => {
     setCarouselIndex((prev) => {
@@ -354,8 +330,11 @@ const Home = () => {
     });
   }, []);
 
-  const slide = heroSlides[currentHero];
-  const festive = isChristmasSeason();
+  const slide = heroSlides[currentHero] || heroSlides[0];
+  const faqJsonLd = useMemo(() => buildHomeFaqJsonLd(blocks.faq.items), [blocks.faq.items]);
+  const { menu } = blocks;
+  const greeting = greetingInSeason(blocks);
+  const menuButton = menu.on && menu.image ? <MenuButton image={menu.image} label={menu.button} /> : null;
 
   return (
     <>
@@ -364,7 +343,7 @@ const Home = () => {
         description="Lash & brow studio in Nyarutarama, Kigali: eyelash extensions, lash lift, eyebrow microblading, brow lamination & lip blush. Open every day. Book online."
         path="/"
       />
-      <SeoJsonLd id="home-faq" data={homeFaqJsonLd} />
+      {blocks.faq.on && <SeoJsonLd id="home-faq" data={faqJsonLd} />}
       {/* ===== 1. HERO ===== */}
       <section className="relative min-h-[90vh] flex items-center bg-gray-950 text-white overflow-hidden pt-[70px] lg:pt-[80px]">
         <div className="absolute inset-0 z-0">
@@ -413,14 +392,13 @@ const Home = () => {
               transition={{ duration: 0.8, delay: 0.2 }}
             >
               <h1 className="text-[0.7rem] tracking-[4px] uppercase text-gold mb-4 font-medium">
-                Eyelash Extensions &amp; Brow Studio in Kigali
+                {blocks.hero.eyebrow}
               </h1>
               <p className="text-[1.6rem] sm:text-4xl sm:text-5xl lg:text-[3.2rem] leading-[1.1] mb-5 font-cormorant font-semibold text-white">
                 {slide.title}
               </p>
               <p className="text-[0.88rem] text-gray-300 mb-7 max-w-[420px] leading-[1.6]">
-                Extreme Beauty Lashes & Brows offers world-class beauty services
-                in the heart of Kigali.
+                {blocks.hero.text}
               </p>
               <div className="flex flex-wrap gap-3 mb-8">
                 <Link to="/booking" className="btn-primary">
@@ -432,7 +410,7 @@ const Home = () => {
                 >
                   Our Services
                 </Link>
-                <MenuButton />
+                {menuButton}
               </div>
               <div className="flex flex-wrap gap-5 sm:gap-7 lg:gap-10">
                 {heroStats.map((stat, i) => (
@@ -451,10 +429,10 @@ const Home = () => {
               </div>
             </motion.div>
 
-            {festive && <ChristmasGreeting />}
+            {greeting && <SeasonGreeting {...greeting} />}
 
-            {/* Brand Card - Premium Business Card Style (the Christmas greeting takes its place in season) */}
-            <div className={festive ? "hidden" : "hidden lg:flex justify-center items-center"}>
+            {/* Brand Card - Premium Business Card Style (a season greeting takes its place in season) */}
+            <div className={greeting ? "hidden" : "hidden lg:flex justify-center items-center"}>
               <div className="bg-white/[0.08] backdrop-blur-md border border-white/[0.15] rounded-3xl p-8 w-[340px] relative overflow-hidden">
                 {/* Corner accents */}
                 <div className="absolute top-0 left-0 w-16 h-16 border-t border-l border-gold/30 rounded-tl-3xl" />
@@ -511,19 +489,20 @@ const Home = () => {
       </section>
 
       {/* ===== 2. CATEGORIES ===== */}
+      {blocks.categories.on && (
       <section className="py-20 px-5 bg-white relative">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(184,149,106,0.04)_0%,transparent_60%)]" />
         <div className="relative">
           <FadeIn>
             <div className="text-center mb-8">
               <p className="text-[0.7rem] tracking-[4px] uppercase text-gold mb-2 font-medium">
-                What We Offer
+                {blocks.categories.eyebrow}
               </p>
               <h2 className="text-[2rem] mb-2 font-cormorant font-semibold">
-                Our Categories
+                {blocks.categories.title}
               </h2>
               <p className="text-gray-500 text-[0.85rem]">
-                Discover our professional beauty services
+                {blocks.categories.text}
               </p>
             </div>
           </FadeIn>
@@ -588,26 +567,25 @@ const Home = () => {
               </FadeIn>
             ))}
           </div>
-          <div className="text-center mt-10">
-            <MenuButton />
-          </div>
+          {menuButton && <div className="text-center mt-10">{menuButton}</div>}
         </div>
       </section>
+      )}
 
       {/* ===== 3. FEATURED SERVICES ===== */}
+      {blocks.featured.on && (
       <section className="py-20 px-5 bg-white relative">
         <div className="max-w-[1200px] mx-auto relative">
           <FadeIn>
             <div className="text-center mb-12">
               <p className="text-[0.7rem] tracking-[4px] uppercase text-gold mb-2 font-medium">
-                Popular Services
+                {blocks.featured.eyebrow}
               </p>
               <h2 className="text-[2rem] mb-3 font-cormorant font-semibold">
-                Featured Treatments
+                {blocks.featured.title}
               </h2>
               <p className="text-gray-500 text-[0.88rem] max-w-[480px] mx-auto">
-                Handpicked services our clients love most. Each treatment is
-                crafted with precision and care.
+                {blocks.featured.text}
               </p>
             </div>
           </FadeIn>
@@ -671,8 +649,10 @@ const Home = () => {
           </div>
         </div>
       </section>
+      )}
 
       {/* ===== LIP BLUSH SHOWCASE ===== */}
+      {blocks.lipBlush.on && (
       <section className="py-20 px-5 bg-gray-950 text-white relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(184,149,106,0.08)_0%,transparent_65%)]" />
         <div className="absolute top-10 right-1/4 w-[320px] h-[320px] bg-gold/[0.05] rounded-full blur-[130px]" />
@@ -681,16 +661,13 @@ const Home = () => {
             <FadeIn>
               <div>
                 <p className="text-[0.7rem] tracking-[4px] uppercase text-gold mb-3 font-medium">
-                  Featured Treatment
+                  {blocks.lipBlush.eyebrow}
                 </p>
                 <h2 className="text-[2rem] sm:text-[2.4rem] leading-[1.15] mb-4 font-cormorant font-semibold text-white">
-                  Lip Blush
+                  {blocks.lipBlush.title}
                 </h2>
                 <p className="text-gray-300 text-[0.9rem] leading-[1.85] mb-6 max-w-[460px]">
-                  A luxurious semi-permanent lip enhancement designed to awaken
-                  your lips' natural beauty. Lip blush creates a delicate wash of
-                  color, refines lip definition and enhances symmetry for a
-                  beautifully soft, naturally radiant finish.
+                  {blocks.lipBlush.text}
                 </p>
                 <div className="flex flex-wrap items-center gap-3 mb-6">
                   <Link
@@ -708,10 +685,10 @@ const Home = () => {
                 </div>
                 <div className="flex items-center gap-4 text-gold/80 text-[0.75rem]">
                   <span className="flex items-center gap-1.5">
-                    <FiHeart size={12} /> Timeless Elegance
+                    <FiHeart size={12} /> {blocks.lipBlush.note}
                   </span>
                   <span className="w-px h-3 bg-white/10" />
-                  <span>RWF 300,000</span>
+                  <span>{blocks.lipBlush.price}</span>
                 </div>
               </div>
             </FadeIn>
@@ -721,7 +698,7 @@ const Home = () => {
                   <div className="relative overflow-hidden bg-black">
                     <video
                       ref={lipVideoRef}
-                      src="/videos/Lipbrush.mp4"
+                      src={blocks.lipBlush.video}
                       poster="/images/Lipbrush.jpeg"
                       autoPlay
                       muted
@@ -731,13 +708,13 @@ const Home = () => {
                       className="w-full h-[300px] sm:h-[420px] object-cover block bg-black"
                     />
                     <span className="absolute top-3 left-3 glass text-[0.55rem] sm:text-[0.62rem] font-semibold uppercase tracking-[1.5px] text-gold px-2.5 py-1 rounded-full pointer-events-none whitespace-nowrap">
-                      New Service
+                      {blocks.lipBlush.videoLabel}
                     </span>
                   </div>
                   <div className="relative overflow-hidden bg-black">
                     <video
                       ref={lashVideoRef}
-                      src="/videos/Lash%20extensions%20Removal.mp4"
+                      src={blocks.lipBlush.video2}
                       autoPlay
                       muted
                       loop
@@ -746,12 +723,12 @@ const Home = () => {
                       className="w-full h-[300px] sm:h-[420px] object-cover block bg-black"
                     />
                     <span className="absolute top-3 left-3 glass text-[0.55rem] sm:text-[0.62rem] font-semibold uppercase tracking-[1.5px] text-gold px-2.5 py-1 rounded-full pointer-events-none whitespace-nowrap">
-                      Lash Removal
+                      {blocks.lipBlush.video2Label}
                     </span>
                     <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 via-black/30 to-transparent pointer-events-none" />
                     <span className="absolute bottom-3 left-3 glass text-[0.62rem] sm:text-[0.7rem] font-semibold text-white px-3 py-1 rounded-full pointer-events-none whitespace-nowrap">
                       <span className="text-gold text-[0.55rem] sm:text-[0.6rem] uppercase tracking-[1px] mr-1">Price</span>
-                      RWF 5,000
+                      {blocks.lipBlush.video2Price}
                     </span>
                   </div>
                 </div>
@@ -760,10 +737,12 @@ const Home = () => {
           </div>
         </div>
       </section>
+      )}
 
-      <LashShowcase />
+      {blocks.lookbook.on && <LashShowcase {...blocks.lookbook} />}
 
       {/* ===== 4. TEACHING ===== */}
+      {blocks.teaching.on && (
       <section className="py-14 px-5 bg-gray-950 text-white relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(184,149,106,0.06)_0%,transparent_60%)]" />
         <div className="absolute top-0 left-1/4 w-[400px] h-[300px] bg-gold/[0.04] rounded-full blur-[120px]" />
@@ -771,24 +750,24 @@ const Home = () => {
           <FadeIn>
             <div className="text-center mb-8">
               <p className="text-[0.65rem] tracking-[4px] uppercase text-gold mb-1.5 font-medium">
-                Learn The Craft
+                {blocks.teaching.eyebrow}
               </p>
               <h2 className="text-[1.7rem] mb-1.5 text-white font-cormorant font-semibold">
-                How We Create Your Look
+                {blocks.teaching.title}
               </h2>
               <p className="text-gray-400 text-[0.82rem] max-w-[520px] mx-auto">
-                Here's how we train, prepare and perfect each treatment.
+                {blocks.teaching.text}
               </p>
             </div>
           </FadeIn>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 lg:gap-4">
-            {teachingSteps.slice(0, 3).map((step, index) => (
+            {blocks.teaching.items.map((step, index) => (
               <FadeIn key={index} delay={index * 0.08}>
                 <div className="group relative overflow-hidden rounded-lg border border-white/10 bg-white/[0.04] hover:border-gold/40 transition-all duration-500">
                   <div className="relative h-28 sm:h-32 lg:h-36 overflow-hidden">
                     <img
-                      src={`/images/${step.image}`}
+                      src={resolveAssetUrl(step.image)}
                       alt={step.title}
                       loading="lazy"
                       decoding="async"
@@ -822,8 +801,10 @@ const Home = () => {
           </div>
         </div>
       </section>
+      )}
 
       {/* ===== 5. GALLERY ===== */}
+      {blocks.gallery.on && (
       <section className="py-20 px-5 bg-white relative">
         <div className="max-w-[1200px] mx-auto relative">
           <FadeIn>
@@ -832,13 +813,13 @@ const Home = () => {
               <div>
                 <div className="mb-8">
                   <p className="text-[0.7rem] tracking-[4px] uppercase text-gold mb-2 font-medium">
-                    Our Work
+                    {blocks.gallery.eyebrow}
                   </p>
                   <h2 className="text-[2rem] mb-2 font-cormorant font-semibold">
-                    Gallery Showcase
+                    {blocks.gallery.title}
                   </h2>
                   <p className="text-gray-500 text-[0.88rem]">
-                    A glimpse into the artistry behind every treatment.
+                    {blocks.gallery.text}
                   </p>
                 </div>
                 <div
@@ -899,10 +880,10 @@ const Home = () => {
               <div className="pt-0 lg:pt-[72px]">
                 <div className="mb-5">
                   <p className="text-[0.7rem] tracking-[4px] uppercase text-gold mb-2 font-medium">
-                    Client Impressions
+                    {blocks.gallery.sideEyebrow}
                   </p>
                   <h2 className="text-[1.5rem] mb-1 font-cormorant font-semibold">
-                    Trusted by Hundreds
+                    {blocks.gallery.sideTitle}
                   </h2>
                 </div>
 
@@ -917,12 +898,7 @@ const Home = () => {
                     ))}
                   </div>
                   <p className="text-[0.88rem] text-gray-600 leading-[1.8]">
-                    From the consultation to the final result, everything was
-                    seamless. My brows look so natural. People keep asking where
-                    I got them done. Best lash experience in Kigali. The volume
-                    set was exactly what I wanted, full but still lightweight.
-                    The brow lamination completely changed my look. Clean
-                    studio, friendly staff, and results that lasted.
+                    {blocks.gallery.sideText}
                   </p>
                 </div>
               </div>
@@ -930,17 +906,19 @@ const Home = () => {
           </FadeIn>
         </div>
       </section>
+      )}
 
       {/* ===== 5. VIDEOS ===== */}
+      {blocks.videos.on && (
       <section className="py-20 px-5 bg-gray-950 text-white">
         <div className="max-w-[1200px] mx-auto">
           <FadeIn>
             <div className="text-center mb-12">
               <p className="text-[0.7rem] tracking-[4px] uppercase text-gold mb-2 font-medium">
-                See Our Work
+                {blocks.videos.eyebrow}
               </p>
               <h2 className="text-[2rem] mb-2 text-white font-cormorant font-semibold">
-                Featured Videos
+                {blocks.videos.title}
               </h2>
             </div>
           </FadeIn>
@@ -1005,11 +983,13 @@ const Home = () => {
           </div>
         </div>
       </section>
+      )}
 
       {/* ===== REVIEWS + SUGGESTION BOX ===== */}
-      <ClientVoices />
+      {blocks.reviews.on && <ClientVoices />}
 
       {/* ===== 6. CTA ===== */}
+      {blocks.cta.on && (
       <section className="py-16 px-5 bg-gray-950 text-white relative overflow-hidden">
         <div className="absolute inset-0">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gold/[0.06] rounded-full blur-[120px]" />
@@ -1017,11 +997,10 @@ const Home = () => {
         <FadeIn>
           <div className="text-center max-w-[550px] mx-auto relative z-10">
             <h2 className="text-[1.8rem] sm:text-[2.2rem] leading-[1.1] mb-3 font-cormorant font-semibold text-white">
-              Ready For Your Transformation?
+              {blocks.cta.title}
             </h2>
             <p className="text-gray-400 max-w-[400px] mx-auto text-[0.85rem] mb-7 leading-[1.6]">
-              Don't wait to look and feel your best. Our expert artists are
-              ready to bring out your natural beauty.
+              {blocks.cta.text}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center mb-6">
               <Link to="/booking" className="btn-primary">
@@ -1044,27 +1023,23 @@ const Home = () => {
           </div>
         </FadeIn>
       </section>
+      )}
 
       {/* ===== 7. SEO FAQ ===== */}
+      {blocks.faq.on && (
       <section className="py-16 px-5 bg-white">
         <div className="max-w-[820px] mx-auto">
           <h2 className="text-[1.5rem] mb-3 text-center font-cormorant font-semibold">
-            Eyelash Extensions &amp; Eyebrow Microblading in Kigali, Rwanda
+            {blocks.faq.title}
           </h2>
           <p className="text-gray-500 text-[0.88rem] leading-[1.85] text-center mb-8">
-            Extreme Beauty Lashes &amp; Brows is a professional lash and brow
-            studio in Nyarutarama, Kigali. We specialise in eyelash extensions,
-            volume lashes, mega volume lashes, hybrid lashes and lash lift, plus
-            eyebrow microblading, microshading, hybrid brows and brow
-            lamination. Whether you want a natural classic set or a dramatic
-            volume look, our trained artists tailor every treatment to your
-            features. Book your lash and brow appointment online today.
+            {blocks.faq.text}
           </p>
           <h3 className="text-[1.2rem] mb-8 text-center font-cormorant font-semibold">
-            Lash &amp; Brow Questions, Answered
+            {blocks.faq.subtitle}
           </h3>
           <div className="space-y-4">
-            {HOME_FAQS.map((item, i) => {
+            {blocks.faq.items.map((item, i) => {
               const isOpen = openFaq === i;
               return (
                 <div
@@ -1098,6 +1073,7 @@ const Home = () => {
           </div>
         </div>
       </section>
+      )}
 
       {/* Service Detail Modal */}
       {selectedService && (

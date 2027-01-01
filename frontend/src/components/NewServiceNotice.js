@@ -1,28 +1,38 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FiX, FiArrowRight, FiHeart } from 'react-icons/fi';
+import { useSiteContent } from '../utils/content';
+import { resolveAssetUrl } from '../utils/adminApi';
 
+// Holds the title of the announcement the visitor closed; a new title is shown again.
 const STORAGE_KEY = 'eb_new_service_notice_v1';
+const FIRST_TITLE = 'Lip Blush is here'; // closed as 'dismissed' before titles were stored
 
 const NewServiceNotice = () => {
   const [visible, setVisible] = useState(false);
+  const { blocks, loading } = useSiteContent();
+  const notice = blocks.notice;
+  const { on, title } = notice;
 
   useEffect(() => {
+    setVisible(false);
+    if (loading || !on) return undefined;
     let dismissed = false;
     try {
-      dismissed = localStorage.getItem(STORAGE_KEY) === 'dismissed';
+      const closed = localStorage.getItem(STORAGE_KEY);
+      dismissed = closed === title || (closed === 'dismissed' && title === FIRST_TITLE);
     } catch {
       dismissed = false;
     }
-    if (dismissed) return;
+    if (dismissed) return undefined;
     const timer = setTimeout(() => setVisible(true), 1800);
     return () => clearTimeout(timer);
-  }, []);
+  }, [loading, on, title]);
 
   const close = () => {
     setVisible(false);
     try {
-      localStorage.setItem(STORAGE_KEY, 'dismissed');
+      localStorage.setItem(STORAGE_KEY, title);
     } catch {
       /* ignore storage errors */
     }
@@ -35,21 +45,21 @@ const NewServiceNotice = () => {
       <div className="relative flex overflow-hidden bg-gray-950/95 backdrop-blur-md border border-gold/30 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.45)] text-white">
         <div className="relative flex-1 min-w-0 p-3.5">
           <span className="inline-flex items-center gap-1.5 text-[0.6rem] font-semibold uppercase tracking-[2px] text-gold mb-2">
-            <FiHeart size={11} /> New Service
+            <FiHeart size={11} /> {notice.badge}
           </span>
-          <h4 className="text-[1.05rem] font-cormorant font-semibold mb-1 leading-tight">
-            Lip Blush is here
+          <h4 className="text-white text-[1.05rem] font-cormorant font-semibold mb-1 leading-tight">
+            {title}
           </h4>
           <p className="text-gray-400 text-[0.72rem] leading-[1.55] mb-3">
-            A luxurious semi-permanent lip enhancement for a soft, radiant finish.
+            {notice.text}
           </p>
           <div className="flex items-center gap-3">
             <Link
-              to="/service/lipbrush"
+              to={notice.link || '/services'}
               onClick={close}
               className="inline-flex items-center gap-1.5 bg-gold text-black px-3.5 py-2 rounded-lg text-[0.68rem] font-semibold uppercase tracking-[1.5px] hover:bg-gold-light transition-colors no-underline"
             >
-              View <FiArrowRight size={12} />
+              {notice.button} <FiArrowRight size={12} />
             </Link>
             <button
               type="button"
@@ -63,8 +73,8 @@ const NewServiceNotice = () => {
 
         <div className="relative w-[100px] shrink-0">
           <img
-            src="/images/Lipbrush.jpeg"
-            alt="Lip Blush treatment at Extreme Beauty"
+            src={resolveAssetUrl(notice.image)}
+            alt=""
             className="absolute inset-0 w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-black/40" />

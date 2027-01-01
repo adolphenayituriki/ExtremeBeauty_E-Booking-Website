@@ -2,11 +2,9 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { Link, useParams, Navigate } from 'react-router-dom';
 import { FiArrowRight, FiCheck, FiChevronRight, FiChevronDown, FiStar, FiClock, FiShield, FiHeart } from 'react-icons/fi';
 import Seo, { SeoJsonLd } from '../utils/Seo';
-import { services, getServiceBySlug } from '../data/services';
+import { useServices } from '../utils/liveServices';
 import { buildServiceMeta, SITE_NAME } from '../utils/seoData';
 import ShareButton from '../components/ShareButton';
-
-const perCategory = (targetCategory) => services.filter((s) => s.category === targetCategory);
 
 const whyBook = [
   { icon: <FiCheck size={15} />, title: 'Trained Professionals', text: 'Delivered by certified, experienced lash and brow artists.' },
@@ -49,17 +47,20 @@ const LipbrushImageSlider = () => {
 
 const ServiceDetail = () => {
   const { slug } = useParams();
-  const service = useMemo(() => getServiceBySlug(slug), [slug]);
+  const { services, loaded } = useServices();
+  const service = useMemo(() => services.find((s) => s.slug === slug), [services, slug]);
 
   const meta = useMemo(() => (service ? buildServiceMeta(service) : null), [service]);
 
   const [openFaq, setOpenFaq] = useState(0);
 
+  // A service added in the admin is only known once the database has answered.
+  if (!service && !loaded) return <div className="min-h-screen" />;
   if (!service || !meta) {
     return <Navigate to="/services" replace />;
   }
 
-  const sameCategory = perCategory(service.category).filter((s) => s.slug !== service.slug);
+  const sameCategory = services.filter((s) => s.category === service.category && s.slug !== service.slug);
   const related = sameCategory.length
     ? sameCategory
     : services.filter((s) => s.slug !== service.slug).slice(0, 3);
@@ -122,7 +123,7 @@ const ServiceDetail = () => {
           <div className="relative order-2 lg:order-1">
             <div className="absolute -top-3 -left-3 border-t-2 border-l-2 border-gold w-24 h-24 rounded-tl-2xl" />
             <div className="relative overflow-hidden rounded-2xl glass-card">
-              {service.name === 'Lipbrush' ? (
+              {service.name === 'Lipbrush' && !service.changes.image ? (
                 <LipbrushImageSlider />
               ) : service.video ? (
                 <video
@@ -160,9 +161,11 @@ const ServiceDetail = () => {
               Book online in just a few minutes or visit our studio at 105 KG 9th Ave, Nyarutarama,
               Kigali. We are open every day from 8:00 to 23:00.
             </p>
-            <p className="text-gray-400 text-[0.8rem] leading-[1.7] -mt-4 mb-7">
-              Also known as: {service.alsoKnownAs}.
-            </p>
+            {service.alsoKnownAs && (
+              <p className="text-gray-400 text-[0.8rem] leading-[1.7] -mt-4 mb-7">
+                Also known as: {service.alsoKnownAs}.
+              </p>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
               {whyBook.map((item, i) => (

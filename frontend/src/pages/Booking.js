@@ -1,8 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiCheckCircle, FiSearch, FiCalendar, FiClock, FiUser, FiPhone, FiMail, FiMessageSquare, FiArrowRight, FiCheck, FiArrowLeft } from 'react-icons/fi';
-import { services, categories, getServiceByName } from '../data/services';
+import { categories } from '../data/services';
+import { useServices } from '../utils/liveServices';
+import { useSiteContent } from '../utils/content';
+import { offerPrice, offerText } from '../utils/offer';
 import Receipt from '../components/Receipt';
 import Seo from '../utils/Seo';
 import API_URL from '../utils/apiConfig';
@@ -72,8 +75,17 @@ const toLocalYmd = (date) => {
   return `${y}-${m}-${d}`;
 };
 
+// The price, with the regular one crossed out when there is a discount.
+const Price = ({ regular, reduced, oldClassName = 'text-gray-400' }) => (reduced ? (
+  <><s className={`font-normal mr-1.5 ${oldClassName}`}>{regular}</s>{reduced}</>
+) : regular);
+
 const Booking = () => {
   const [searchParams] = useSearchParams();
+  const { services } = useServices();
+  const { blocks } = useSiteContent();
+  const offer = blocks.bookingOffer;
+  const offerNote = offerText(offer);
   const [step, setStep] = useState(1);
   const [activeCategory, setActiveCategory] = useState('all');
   const [selectedService, setSelectedService] = useState(null);
@@ -84,17 +96,31 @@ const Booking = () => {
   const [submitting, setSubmitting] = useState(false);
   const [bookingResult, setBookingResult] = useState(null);
 
+  // A service in the address is selected once, even if it is only found after the list is refreshed.
+  const handledParam = useRef(null);
   useEffect(() => {
     const serviceParam = searchParams.get('service');
-    if (serviceParam) {
-      const svc = getServiceByName(serviceParam);
-      if (svc) {
-        setSelectedService(svc);
-        setFormData((prev) => ({ ...prev, service: svc.name }));
-        setStep(2);
-      }
+    if (!serviceParam || handledParam.current === serviceParam) return;
+    const svc = services.find((s) => s.name === serviceParam || s.seoName === serviceParam);
+    if (svc) {
+      handledParam.current = serviceParam;
+      setSelectedService(svc);
+      setFormData((prev) => ({ ...prev, service: svc.name }));
+      setStep(2);
     }
-  }, [searchParams]);
+  }, [searchParams, services]);
+
+  // Keep the chosen service in step with the admin: its price may change, or it may be hidden.
+  const chosenName = selectedService?.name;
+  useEffect(() => {
+    if (!chosenName) return;
+    const current = services.find((s) => s.name === chosenName);
+    setSelectedService(current || null);
+    if (!current) {
+      setFormData((prev) => ({ ...prev, service: '' }));
+      setStep(1);
+    }
+  }, [services, chosenName]);
 
   // Availability of the chosen date: 'idle' (no date yet), 'loading', 'ready' or 'error'.
   const [availability, setAvailability] = useState({ status: 'idle', available: [], bookedCount: 0 });
@@ -130,7 +156,7 @@ const Booking = () => {
     setSelectedService(svc);
     setFormData((prev) => ({ ...prev, service: svc.name }));
     setStep(2);
-    toast.info(`Selected: ${svc.name} — ${svc.priceFormatted}`);
+    toast.info(`Selected: ${svc.name} — ${offerPrice(offer, svc.priceFormatted) || svc.priceFormatted}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -205,6 +231,11 @@ const Booking = () => {
                 <span className="text-[0.7rem] text-gray-500">Keep this reference to track or ask about your booking.</span>
               </div>
             )}
+            {bookingResult.discount?.price && (
+              <p className="mt-5 mb-0 text-[0.95rem] text-white">
+                <strong className="text-gold">You have {bookingResult.discount.percent}% off.</strong> You pay {bookingResult.discount.price} instead of {bookingResult.price}.
+              </p>
+            )}
             {bookingResult.premium?.membershipRef && (
               <div className="mt-6 mx-auto max-w-md rounded-2xl border border-gold/40 bg-gold/10 px-5 py-4 text-left flex items-start gap-3">
                 <span className="w-9 h-9 rounded-full bg-gold text-black flex items-center justify-center shrink-0 font-bold" aria-hidden="true">&#9733;</span>
@@ -243,7 +274,7 @@ const Booking = () => {
                         <p className="text-white/70 text-[0.68rem] tracking-[2px] uppercase mb-1">{bookedService.category}</p>
                         <h3 className="text-white text-[1.3rem] font-cormorant font-semibold">{bookedService.name}</h3>
                       </div>
-                      <div className="bg-gold text-black text-[0.88rem] font-bold px-3 py-1.5 rounded-xl whitespace-nowrap">{bookedService.priceFormatted}</div>
+                      <div className="bg-gold text-black text-[0.88rem] font-bold px-3 py-1.5 rounded-xl whitespace-nowrap"><Price regular={bookingResult.price || bookedService.priceFormatted} reduced={bookingResult.discount?.price} oldClassName="text-black/60" /></div>
                     </div>
                   </div>
                 </div>
@@ -361,6 +392,7 @@ const Booking = () => {
               <div className="text-center mb-6">
                 <h2 className="text-[1.2rem] font-cormorant font-semibold text-black mb-1">Choose Your Service</h2>
                 <p className="text-[0.78rem] text-gray-400">Select the treatment you'd like to book</p>
+                {offerNote && <p className="inline-block mt-3 px-4 py-2 rounded-full bg-gold text-black text-[0.85rem] font-semibold">{offerNote}</p>}
               </div>
 
               {/* Category Filter Tabs */}
@@ -396,6 +428,7 @@ const Booking = () => {
                 .filter((cat) => activeCategory === 'all' || activeCategory === cat.key)
                 .map((cat) => {
                 const catServices = services.filter((s) => s.category === cat.key);
+                if (!catServices.length) return null;
                 return (
                   <div key={cat.key} className="mb-6">
                     <div className="mb-3">
@@ -416,7 +449,7 @@ const Booking = () => {
                           )}
                           <div className="min-w-0 flex-1">
                             <p className="text-[0.82rem] font-semibold text-black mb-0.5 group-hover:text-gold transition-colors">{svc.name}</p>
-                            <p className="text-[0.72rem] text-gold font-bold">{svc.priceFormatted}</p>
+                            <p className="text-[0.72rem] text-gold font-bold"><Price regular={svc.priceFormatted} reduced={offerPrice(offer, svc.priceFormatted)} /></p>
                           </div>
                           <FiArrowRight size={14} className="text-gray-300 group-hover:text-gold group-hover:translate-x-1 transition-all duration-300 shrink-0" />
                         </button>
@@ -453,7 +486,7 @@ const Booking = () => {
                           <p className="text-white/70 text-[0.68rem] tracking-[2px] uppercase mb-1">Selected Service</p>
                           <h3 className="text-white text-[1.3rem] font-cormorant font-semibold">{selectedService.name}</h3>
                         </div>
-                        <div className="bg-gold text-black text-[0.88rem] font-bold px-3 py-1.5 rounded-xl whitespace-nowrap">{selectedService.priceFormatted}</div>
+                        <div className="bg-gold text-black text-[0.88rem] font-bold px-3 py-1.5 rounded-xl whitespace-nowrap"><Price regular={selectedService.priceFormatted} reduced={offerPrice(offer, selectedService.priceFormatted)} oldClassName="text-black/60" /></div>
                       </div>
                     </div>
                   </div>
@@ -475,8 +508,9 @@ const Booking = () => {
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-[0.82rem] text-gray-500">Price</span>
-                      <span className="text-[0.82rem] font-bold text-gold">{selectedService.priceFormatted}</span>
+                      <span className="text-[0.82rem] font-bold text-gold text-right"><Price regular={selectedService.priceFormatted} reduced={offerPrice(offer, selectedService.priceFormatted)} /></span>
                     </div>
+                    {offerNote && /\d/.test(selectedService.priceFormatted) && <p className="text-[0.78rem] font-semibold text-emerald-700 m-0">{offerNote}</p>}
                     <div className="h-px bg-gray-100" />
                     <div className="flex items-center justify-between">
                       <span className="text-[0.82rem] text-gray-500">Date</span>

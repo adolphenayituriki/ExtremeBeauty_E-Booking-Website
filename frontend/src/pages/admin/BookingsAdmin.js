@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import {
   FiSearch, FiUser, FiCalendar, FiClock, FiMail, FiPhone, FiTrash2, FiChevronDown,
-  FiChevronRight, FiRefreshCw, FiDownload, FiX, FiMessageSquare, FiMessageCircle, FiPlus, FiFileText,
+  FiChevronRight, FiRefreshCw, FiDownload, FiX, FiMessageSquare, FiMessageCircle, FiPlus, FiFileText, FiCheckCircle,
 } from 'react-icons/fi';
 import { adminFetch } from '../../utils/adminApi';
 import { PremiumBadge, timeAgo } from './adminUi';
@@ -505,6 +505,7 @@ const BookingsAdmin = () => {
                 <InfoTile icon={<FiPhone size={13} />} label="Phone" value={active.phone} href={activeDigits ? `tel:+${activeDigits}` : undefined} />
                 <InfoTile icon={<FiMail size={13} />} label="Email" value={active.email || 'Not given'} href={active.email ? `mailto:${active.email}` : undefined} />
                 <InfoTile icon={<FiCalendar size={13} />} label="Service" value={active.service} />
+                {active.price && !active.premium?.covered && <InfoTile icon={<FiCheckCircle size={13} />} label="To pay" value={active.discount?.price ? `${active.discount.price} (${active.discount.percent}% off ${active.price})` : active.price} />}
                 <InfoTile icon={<FiCalendar size={13} />} label="Date" value={fmtLongDate(active.date)} />
                 <InfoTile icon={<FiClock size={13} />} label="Time" value={active.time} />
               </div>

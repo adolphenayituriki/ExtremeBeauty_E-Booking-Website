@@ -6,6 +6,7 @@ import {
   FiMonitor, FiVideo, FiLayers, FiAward, FiPlay,
 } from 'react-icons/fi';
 import { adminFetch } from '../../utils/adminApi';
+import HomeBlocksAdmin from './HomeBlocksAdmin';
 import { DEFAULT_CONTENT, DEFAULT_SITE } from '../../utils/content';
 
 const defaultSite = DEFAULT_SITE;
@@ -19,7 +20,7 @@ const inputSel = `${inputBase} cursor-pointer`;
 const labelBase = "flex items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[1.2px] text-gray-500 mb-1.5 text-gold";
 
 const ContentAdmin = () => {
-  const [tab, setTab] = useState('site');
+  const [tab, setTab] = useState('home');
   const [site, setSite] = useState(defaultSite);
   const [gallery, setGallery] = useState([]);
   const [heroSlides, setHeroSlides] = useState(DEFAULT_CONTENT.heroSlides);
@@ -88,6 +89,7 @@ const ContentAdmin = () => {
   }
 
   const tabs = [
+    { key: 'home', label: 'Home Page', icon: <FiLayers size={15} /> },
     { key: 'live', label: 'Live Content', icon: <FiMonitor size={15} /> },
     { key: 'site', label: 'Site Info', icon: <FiInfo size={15} /> },
     { key: 'gallery', label: 'Gallery / Media', icon: <FiImage size={15} /> },
@@ -144,6 +146,8 @@ const ContentAdmin = () => {
           </button>
         ))}
       </div>
+
+      {tab === 'home' && <HomeBlocksAdmin />}
 
       {/* LIVE CONTENT */}
       {tab === 'live' && (

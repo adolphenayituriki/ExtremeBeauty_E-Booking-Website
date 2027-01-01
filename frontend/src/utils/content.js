@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import API_URL from './apiConfig';
+import { readBlocks } from './homeBlocks';
 
 export const DEFAULT_SITE = {
   name: 'Extreme Beauty Lashes & Brows',
@@ -66,32 +67,60 @@ export const DEFAULT_CONTENT = {
   ],
 };
 
+const DEFAULT_BLOCKS = readBlocks(null);
+
 const array = (v, key) => (Array.isArray(v) && v.length ? v : DEFAULT_CONTENT[key]);
 
-export async function fetchSiteContent() {
+const toContent = (data) => ({
+  heroSlides: array(data.heroSlides, 'heroSlides'),
+  heroStats: array(data.heroStats, 'heroStats'),
+  categories: array(data.categories, 'categories'),
+  featuredServices: array(data.featuredServices, 'featuredServices'),
+  gallery: array(data.gallery, 'gallery'),
+  videos: array(data.videos, 'videos'),
+  blocks: readBlocks(data),
+});
+
+/* The last content received is remembered in the browser, so returning visitors do not see a
+   switched-off section for a moment, or at all when the API is slow or down. */
+const CACHE_KEY = 'eb_site_content';
+const readCache = () => {
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
-    const res = await fetch(`${API_URL}/api/content/all`, { signal: controller.signal });
-    clearTimeout(timer);
-    if (!res.ok) return DEFAULT_CONTENT;
-    const json = await res.json();
-    const data = json.data || json;
-    return {
-      heroSlides: array(data.heroSlides, 'heroSlides'),
-      heroStats: array(data.heroStats, 'heroStats'),
-      categories: array(data.categories, 'categories'),
-      featuredServices: array(data.featuredServices, 'featuredServices'),
-      gallery: array(data.gallery, 'gallery'),
-      videos: array(data.videos, 'videos'),
-    };
-  } catch (error) {
-    return DEFAULT_CONTENT;
+    const data = JSON.parse(localStorage.getItem(CACHE_KEY));
+    return data ? toContent(data) : null;
+  } catch {
+    return null;
   }
+};
+const writeCache = (data) => {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+  } catch {
+    try { localStorage.removeItem(CACHE_KEY); } catch { /* storage not available */ }
+  }
+};
+
+let pending = null; // the page and the pop-up ask at the same time: one request serves both
+
+export function fetchSiteContent() {
+  if (!pending) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    pending = fetch(`${API_URL}/api/content/all`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('Content unavailable'))))
+      .then((json) => {
+        const data = json.data || json;
+        writeCache(data);
+        return toContent(data);
+      })
+      .catch(() => readCache() || toContent({}))
+      .finally(() => { clearTimeout(timer); pending = null; });
+  }
+  return pending;
 }
 
 export function useSiteContent() {
-  const [content, setContent] = useState(null);
+  const [content, setContent] = useState(readCache);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     let mounted = true;
@@ -103,7 +132,7 @@ export function useSiteContent() {
     });
     return () => { mounted = false; };
   }, []);
-  return { content, loading };
+  return { content, blocks: content?.blocks || DEFAULT_BLOCKS, loading };
 }
 
 export async function fetchSiteInfo() {

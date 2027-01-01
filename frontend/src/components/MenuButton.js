@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import { FiBookOpen, FiX } from 'react-icons/fi';
+import { resolveAssetUrl } from '../utils/adminApi';
 
-/* Animated button that opens the price list picture (public/Menu.jpeg) over the page.
+/* Animated button that opens the price list picture (chosen in the admin) over the page.
    The native <dialog> handles the Escape key, keyboard focus and stacking above everything else. */
-const MenuButton = () => {
+const MenuButton = ({ image, label }) => {
   const dialogRef = useRef(null);
 
   useEffect(() => () => { document.body.style.overflow = ''; }, []);
@@ -17,7 +18,7 @@ const MenuButton = () => {
   return (
     <>
       <button type="button" onClick={open} aria-haspopup="dialog" className="menu-button">
-        <FiBookOpen size={18} className="menu-button-icon" aria-hidden="true" /> Open Menu
+        <FiBookOpen size={18} className="menu-button-icon" aria-hidden="true" /> {label}
       </button>
 
       <dialog
@@ -38,10 +39,8 @@ const MenuButton = () => {
           </button>
         </div>
         <img
-          src="/Menu.jpeg"
+          src={resolveAssetUrl(image)}
           alt="Extreme Beauty Lashes & Brows price list"
-          width="873"
-          height="1280"
           loading="lazy"
           className="block w-full h-auto"
         />

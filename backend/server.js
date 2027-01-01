@@ -25,6 +25,8 @@ const app = express();
 connectDB();
 
 app.use(cors());
+// Photos uploaded in the admin are saved inside these requests; the default limit is 100 KB.
+app.use(['/api/content', '/api/services'], express.json({ limit: '8mb' }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

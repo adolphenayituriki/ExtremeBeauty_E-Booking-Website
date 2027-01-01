@@ -98,24 +98,6 @@ function getTransporter() {
   return transporter;
 }
 
-const SERVICE_PRICES = {
-  'Microblading Eyebrows': 'RWF 100,000',
-  'Ombré, microshading': 'RWF 100,000',
-  'Hybrid / Combination Brows': 'RWF 100,000',
-  'Brows Lamination': 'RWF 30,000',
-  'Lash Lift': 'RWF 30,000',
-  'Classic Set': 'RWF 45,000',
-  'Hybrid Set': 'RWF 50,000',
-  'Volume Set': 'RWF 55,000',
-  'Mega Volume Set': 'RWF 60,000',
-  'Wispy Sets': 'RWF 45,000 - 60,000',
-  'Lash Removal': 'RWF 5,000',
-  'Eyebrows Retouch': 'RWF 60,000',
-  'Eyelashes Retouch / Infills': 'RWF 20,000',
-  'Training Session': 'On Request',
-  'Lipbrush': 'RWF 300,000',
-};
-
 const COMPANY = {
   name: 'Extreme Beauty Lashes & Brows',
   address: '105 KG 9th Ave, Nyarutarama, Kigali, Rwanda',
@@ -157,7 +139,7 @@ const MOBILE_CSS = `<style>
   }
 </style>`;
 
-async function sendBookingConfirmation(to, { name, service, date, time, bookingRef, phone, premiumCovered }) {
+async function sendBookingConfirmation(to, { name, service, date, time, bookingRef, phone, premiumCovered, price: regularPrice = 'On Request', discount }) {
   const t = getTransporter();
   const fromName = 'Extreme Beauty';
 
@@ -166,7 +148,15 @@ async function sendBookingConfirmation(to, { name, service, date, time, bookingR
     return { delivered: false };
   }
 
-  const price = premiumCovered ? 'Covered by your Lash Membership' : (SERVICE_PRICES[service] || 'On Request');
+  const price = premiumCovered ? 'Covered by your Lash Membership' : (discount ? discount.price : regularPrice);
+  const priceHtml = discount
+    ? `${escapeHtml(price)} <span style="font-size:13px; color:#8a8272; font-weight:400; text-decoration:line-through;">${escapeHtml(regularPrice)}</span>`
+    : escapeHtml(price);
+  const discountHtml = discount ? `
+        <div style="background:#111111; border-radius:12px; padding:18px 22px; margin-bottom:22px; text-align:center;">
+          <p style="font-size:20px; font-weight:700; color:#d4af62; margin:0 0 4px;">You have ${discount.percent}% off!</p>
+          <p style="font-size:14px; color:#ffffff; line-height:1.6; margin:0;">Thank you for booking with us. Your discount is already taken off: you pay <strong>${escapeHtml(discount.price)}</strong> instead of ${escapeHtml(regularPrice)}.</p>
+        </div>` : '';
   const subject = `Booking Confirmed — ${bookingRef}`;
   const html = `
     <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">${MOBILE_CSS}</head><body style="margin:0;padding:0;background:#f5f5f5;">
@@ -182,6 +172,7 @@ async function sendBookingConfirmation(to, { name, service, date, time, bookingR
           <h2 style="font-size:23px; font-weight:700; color:#111111; margin:0 0 6px;">Hi ${escapeHtml(name || 'Valued Client')},</h2>
           <p style="font-size:15px; color:#555555; line-height:1.7; margin:0;">Your appointment has been <strong style="color:#b8956a;">confirmed</strong>!<br>Here are your booking details:</p>
         </div>
+${discountHtml}
 
         <div style="border:1px solid #f0e9dd; border-radius:12px; overflow:hidden; margin-bottom:22px;">
           <div style="background:#faf6ee; padding:14px 22px; border-bottom:1px solid #f0e9dd; text-align:center;">
@@ -191,11 +182,11 @@ async function sendBookingConfirmation(to, { name, service, date, time, bookingR
           <table class="eb-detail" style="width:100%; border-collapse:collapse;">
             <tr>
               <td style="padding:14px 22px; border-bottom:1px solid #f3ede2; font-size:13px; color:#8a8272; width:38%; font-weight:600;">Service</td>
-              <td style="padding:14px 22px; border-bottom:1px solid #f3ede2; font-size:15px; color:#111111; font-weight:600;">${service}</td>
+              <td style="padding:14px 22px; border-bottom:1px solid #f3ede2; font-size:15px; color:#111111; font-weight:600;">${escapeHtml(service)}</td>
             </tr>
             <tr>
               <td style="padding:14px 22px; border-bottom:1px solid #f3ede2; font-size:13px; color:#8a8272; font-weight:600;">Price</td>
-              <td style="padding:14px 22px; border-bottom:1px solid #f3ede2; font-size:16px; color:#b8956a; font-weight:700;">${price}</td>
+              <td style="padding:14px 22px; border-bottom:1px solid #f3ede2; font-size:16px; color:#b8956a; font-weight:700;">${priceHtml}</td>
             </tr>
             <tr>
               <td style="padding:14px 22px; border-bottom:1px solid #f3ede2; font-size:13px; color:#8a8272; font-weight:600;">Date</td>
@@ -268,7 +259,7 @@ async function sendBookingConfirmation(to, { name, service, date, time, bookingR
     </div>
     </body></html>
   `;
-  const text = `Hi ${name || 'there'},\n\nYour booking is confirmed!\n\nRef: ${bookingRef}\nService: ${service}\nPrice: ${price}\nDate: ${date}\nTime: ${time}\n\nYou can track your booking on our website using your reference code.\n\n${COMPANY.name}\n${COMPANY.address}\nPhone: ${COMPANY.phone1} / ${COMPANY.phone2}\nEmail: ${COMPANY.email}\nHours: ${COMPANY.hours}\nCall: ${COMPANY.callNumber}\nWhatsApp: ${COMPANY.whatsappNumber}`;
+  const text = `Hi ${name || 'there'},\n\nYour booking is confirmed!\n\nRef: ${bookingRef}\nService: ${service}\nPrice: ${price}${discount ? ` (${discount.percent}% discount, instead of ${regularPrice})` : ''}\nDate: ${date}\nTime: ${time}\n\nYou can track your booking on our website using your reference code.\n\n${COMPANY.name}\n${COMPANY.address}\nPhone: ${COMPANY.phone1} / ${COMPANY.phone2}\nEmail: ${COMPANY.email}\nHours: ${COMPANY.hours}\nCall: ${COMPANY.callNumber}\nWhatsApp: ${COMPANY.whatsappNumber}`;
 
   // deliverEmail covers every provider (Brevo API, Resend, SMTP) and never throws.
   return deliverEmail({ to, subject, html, text, tag: 'Booking' });
@@ -553,7 +544,7 @@ function phoneDigits(phone) {
  * daySchedule: the other active bookings on the same day, [{ time, service, name }], sorted by time.
  */
 async function sendAdminNewBooking({
-  id, name, service, date, time, bookingRef, email, phone, message, premium, createdAt, daySchedule = [],
+  id, name, service, date, time, bookingRef, email, phone, message, premium, createdAt, daySchedule = [], price: regularPrice = 'On Request', discount,
 }) {
   const to = process.env.ADMIN_EMAIL || process.env.SMTP_FROM || process.env.EMAIL_USER;
   if (!to) {
@@ -563,7 +554,7 @@ async function sendAdminNewBooking({
   const isMember = Boolean(premium && premium.membershipRef);
   const price = isMember && premium.covered
     ? `Covered by membership (${premium.membershipRef})`
-    : (SERVICE_PRICES[service] || 'On Request');
+    : (discount ? `${discount.price} (${discount.percent}% discount, instead of ${regularPrice})` : regularPrice);
   const bookedAt = createdAt
     ? new Date(createdAt).toLocaleString('en-GB', { timeZone: 'Africa/Kigali', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
     : '';

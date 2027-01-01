@@ -251,7 +251,17 @@
   from { opacity: 0; transform: translateY(30px) scale(0.96); }
 }
 
+/* Season greeting: the second photo fades in and out over the first. */
+.greeting-photo-2 {
+  animation: greeting-swap 12s ease-in-out infinite;
+}
+@keyframes greeting-swap {
+  0%, 42%, 100% { opacity: 0; }
+  50%, 92% { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .greeting-photo-2 { display: none; }
   .menu-button, .menu-button-icon, .menu-dialog[open] {
     animation: none;
   }

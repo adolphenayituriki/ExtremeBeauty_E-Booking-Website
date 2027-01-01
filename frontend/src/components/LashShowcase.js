@@ -1,16 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FiArrowRight, FiChevronLeft, FiChevronRight, FiPause, FiPlay, FiX } from 'react-icons/fi';
+import { resolveAssetUrl } from '../utils/adminApi';
 
-const LASH_ITEMS = [
-  { type: 'image', src: '/lashes/Lashes%201.jpeg', label: 'Lash Set 01' },
-  { type: 'image', src: '/lashes/Lahes%202.jpeg', label: 'Lash Set 02' },
-  { type: 'image', src: '/lashes/lashes%203.jpeg', label: 'Lash Set 03' },
-  { type: 'image', src: '/lashes/lashes%204.jpeg', label: 'Lash Set 04' },
-  { type: 'video', src: '/lashes/lashes%205.mp4', poster: '/lashes/Lashes%201.jpeg', label: 'Lash Application' },
-];
 
-const LashShowcase = () => {
+const LashShowcase = ({ eyebrow, title, text, items }) => {
+  const looks = items.filter((entry) => entry.src).map((entry) => ({ ...entry, src: resolveAssetUrl(entry.src) }));
+  const count = looks.length;
   const [paused, setPaused] = useState(false);
   const [active, setActive] = useState(null);
   const isOpen = active !== null;
@@ -21,17 +17,19 @@ const LashShowcase = () => {
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e) => {
       if (e.key === 'Escape') setActive(null);
-      if (e.key === 'ArrowLeft') setActive((i) => (i - 1 + LASH_ITEMS.length) % LASH_ITEMS.length);
-      if (e.key === 'ArrowRight') setActive((i) => (i + 1) % LASH_ITEMS.length);
+      if (e.key === 'ArrowLeft') setActive((i) => (i - 1 + count) % count);
+      if (e.key === 'ArrowRight') setActive((i) => (i + 1) % count);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, count]);
 
-  const item = active === null ? null : LASH_ITEMS[active];
+  const item = active === null ? null : looks[active];
+
+  if (!count) return null;
 
   return (
     <section className="py-16 px-5 bg-gray-950 text-white relative overflow-hidden">
@@ -40,13 +38,13 @@ const LashShowcase = () => {
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div>
             <p className="text-[0.7rem] tracking-[4px] uppercase text-gold mb-2 font-medium">
-              Lash Lookbook
+              {eyebrow}
             </p>
             <h2 className="text-[2rem] mb-2 text-white font-cormorant font-semibold">
-              Lashes Made to Turn Heads
+              {title}
             </h2>
             <p className="text-gray-400 text-[0.88rem] max-w-[460px]">
-              Slide through our latest sets and watch the application. Tap any look to see it up close.
+              {text}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -80,12 +78,12 @@ const LashShowcase = () => {
           className={`lash-marquee-track ${paused || active !== null ? 'is-paused' : ''}`}
           aria-hidden="true"
         >
-          {[...LASH_ITEMS, ...LASH_ITEMS].map((entry, i) => (
+          {[...looks, ...looks].map((entry, i) => (
             <button
               key={i}
               type="button"
               tabIndex={-1}
-              onClick={() => setActive(i % LASH_ITEMS.length)}
+              onClick={() => setActive(i % count)}
               className="group relative mr-4 flex-shrink-0 w-[210px] sm:w-[250px] lg:w-[280px] h-[280px] sm:h-[320px] overflow-hidden rounded-2xl bg-black border border-white/10 text-left cursor-pointer focus:outline-none"
             >
               {entry.type === 'video' ? (
@@ -125,7 +123,7 @@ const LashShowcase = () => {
       </div>
 
       <div className="max-w-[1200px] mx-auto mt-6 flex flex-wrap items-center justify-center gap-2">
-        {LASH_ITEMS.map((entry, i) => (
+        {looks.map((entry, i) => (
           <button
             key={i}
             type="button"
@@ -136,7 +134,7 @@ const LashShowcase = () => {
         ))}
       </div>
 
-      {active !== null && (
+      {item && (
         <div
           className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
           onClick={() => setActive(null)}
@@ -157,7 +155,7 @@ const LashShowcase = () => {
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              setActive((i) => (i - 1 + LASH_ITEMS.length) % LASH_ITEMS.length);
+              setActive((i) => (i - 1 + count) % count);
             }}
             aria-label="Previous look"
             className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/10 text-white border border-white/15 flex items-center justify-center cursor-pointer transition-all duration-300 hover:bg-gold hover:text-black focus:outline-none focus:ring-2 focus:ring-gold"
@@ -193,7 +191,7 @@ const LashShowcase = () => {
                 {item.label}
               </span>
               <span className="text-[0.72rem] text-white/50">
-                {active + 1} / {LASH_ITEMS.length}
+                {active + 1} / {count}
               </span>
               <Link
                 to="/booking?service=Classic%20Set"
@@ -209,7 +207,7 @@ const LashShowcase = () => {
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              setActive((i) => (i + 1) % LASH_ITEMS.length);
+              setActive((i) => (i + 1) % count);
             }}
             aria-label="Next look"
             className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/10 text-white border border-white/15 flex items-center justify-center cursor-pointer transition-all duration-300 hover:bg-gold hover:text-black focus:outline-none focus:ring-2 focus:ring-gold"

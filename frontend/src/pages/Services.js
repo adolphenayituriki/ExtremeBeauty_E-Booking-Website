@@ -5,6 +5,7 @@ import { FiArrowRight, FiEye, FiStar, FiCheckCircle, FiSearch, FiX, FiChevronDow
 import Seo, { SeoJsonLd } from '../utils/Seo';
 import { slugify, SITE_URL, SITE_NAME } from '../utils/seoData';
 import { services } from '../data/services';
+import { useServices } from '../utils/liveServices';
 import ShareButton from '../components/ShareButton';
 
 const ServiceMedia = ({ service, className = '' }) => service.video ? (
@@ -29,7 +30,7 @@ const ServiceMedia = ({ service, className = '' }) => service.video ? (
   />
 );
 
-export const allCategories = [
+const allCategories = [
   {
     title: 'Brows',
     key: 'Brows',
@@ -85,6 +86,20 @@ export const allCategories = [
     ],
   },
 ];
+
+/* The cards above with the admin's changes: new prices, hidden services removed, added ones at the end. */
+export const buildServiceCategories = (live) => allCategories.map((cat) => ({
+  ...cat,
+  services: [
+    ...cat.services.flatMap((card) => {
+      const current = live.find((s) => s.name === card.name);
+      if (!current) return [];
+      const { priceFormatted, price, ...changes } = current.changes;
+      return [{ ...card, ...changes, price: priceFormatted || card.price }];
+    }),
+    ...live.filter((s) => s.isNew && s.category === cat.key).map((s) => ({ name: s.name, description: s.description, image: s.image, video: s.video, price: s.priceFormatted })),
+  ],
+})).filter((cat) => cat.services.length);
 
 const seoNameOf = (name) => services.find((s) => s.name === name)?.seoName || name;
 
@@ -146,8 +161,10 @@ const Services = () => {
   const query = searchParams.get('q') || '';
   const categoryFilter = searchParams.get('category') || '';
 
+  const { services: liveServices } = useServices();
+
   const filteredCategories = useMemo(() => {
-    let cats = allCategories;
+    let cats = buildServiceCategories(liveServices);
 
     if (categoryFilter) {
       cats = cats.filter(c => c.key === categoryFilter || c.title === categoryFilter);
@@ -165,7 +182,7 @@ const Services = () => {
     }
 
     return cats;
-  }, [query, categoryFilter]);
+  }, [query, categoryFilter, liveServices]);
 
   const totalResults = filteredCategories.reduce((acc, c) => acc + c.services.length, 0);
   const isFiltering = query || categoryFilter;

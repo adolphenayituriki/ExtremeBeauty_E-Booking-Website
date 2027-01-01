@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 import { FiX, FiCheckCircle, FiMessageCircle, FiPlus } from 'react-icons/fi';
 import { adminFetch } from '../../utils/adminApi';
-import { categories, getServicesByCategory } from '../../data/services';
+import { categories } from '../../data/services';
+import { useServices } from '../../utils/liveServices';
 import { clientName, dayKey, fmtLongDate, holdsTime, localKey, phoneDigits } from './bookingHelpers';
 
 const EMPTY = { date: '', time: '', firstName: '', lastName: '', phone: '', email: '', service: '', message: '' };
@@ -22,6 +23,7 @@ const Field = ({ label, optional, children }) => (
 // place as the public booking page, so a time saved here is no longer offered online.
 const AddBookingModal = ({ bookings, onClose, onCreated }) => {
   const [form, setForm] = useState(EMPTY);
+  const { services } = useServices();
   const [day, setDay] = useState(null); // { date, slots: [{ time, free }] } or { date, error }
   const [reload, setReload] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -89,10 +91,13 @@ const AddBookingModal = ({ bookings, onClose, onCreated }) => {
 
   const addAnother = () => { setForm(EMPTY); setDay(null); setSaved(null); };
 
+  const toPay = !saved?.price || saved.premium?.covered ? ''
+    : saved.discount?.price ? `${saved.discount.price} (${saved.discount.percent}% off, instead of ${saved.price})` : saved.price;
+
   const whatsappLink = () => {
     const digits = phoneDigits(saved.phone);
     const text = `Hello ${saved.firstName}, your appointment at Extreme Beauty Lashes & Brows is booked.\n\n`
-      + `Service: ${saved.service}\nDate: ${fmtLongDate(saved.date)}\nTime: ${saved.time}\nBooking reference: ${saved.bookingRef}\n\n`
+      + `Service: ${saved.service}\n${toPay ? `Price: ${toPay}\n` : ''}Date: ${fmtLongDate(saved.date)}\nTime: ${saved.time}\nBooking reference: ${saved.bookingRef}\n\n`
       + 'See you soon!';
     return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
   };
@@ -116,6 +121,7 @@ const AddBookingModal = ({ bookings, onClose, onCreated }) => {
             <FiCheckCircle size={36} className="text-emerald-600 mx-auto" />
             <p className="text-[1.05rem] font-semibold text-black mt-3 mb-0">{clientName(saved)} · {saved.service}</p>
             <p className="text-[0.9rem] text-gray-600 mt-1 mb-0">{fmtLongDate(saved.date)} at {saved.time}</p>
+            {toPay && <p className="text-[0.9rem] text-gray-600 mt-1 mb-0">To pay: <strong className="text-black">{toPay}</strong></p>}
             <p className="text-[0.82rem] text-gray-500 mt-3 mb-5">Reference to give the client: <strong className="text-black">{saved.bookingRef}</strong></p>
             <div className="flex flex-col gap-2">
               <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#25D366] text-white text-[0.82rem] font-semibold no-underline hover:brightness-95">
@@ -202,7 +208,7 @@ const AddBookingModal = ({ bookings, onClose, onCreated }) => {
                     <option value="">Choose a service</option>
                     {categories.map((cat) => (
                       <optgroup key={cat.key} label={cat.label}>
-                        {getServicesByCategory(cat.key).map((s) => <option key={s.name} value={s.name}>{s.name} · {s.priceFormatted}</option>)}
+                        {services.filter((s) => s.category === cat.key).map((s) => <option key={s.name} value={s.name}>{s.name} · {s.priceFormatted}</option>)}
                       </optgroup>
                     ))}
                   </select>

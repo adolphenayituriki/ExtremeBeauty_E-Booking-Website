@@ -76,7 +76,8 @@ export function buildServiceMeta(service) {
   const summary = first.length < 50 ? `${first}${second}` : first;
   const price = service.price > 0 ? `, ${service.priceFormatted}` : '';
   const description = `${seoName} in Kigali, Rwanda${price}. ${summary} Book online.`;
-  const image = service.image ? `${SITE_URL}${service.image}` : `${SITE_URL}/images/Hero-bg-Image-1.jpg`;
+  // Photos uploaded in the admin are not files Google can open.
+  const image = service.image?.startsWith('/') ? `${SITE_URL}${service.image}` : `${SITE_URL}/images/Hero-bg-Image-1.jpg`;
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -149,15 +150,15 @@ export const HOME_FAQS = [
   },
 ];
 
-export const homeFaqJsonLd = {
+export const buildHomeFaqJsonLd = (faqs) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: HOME_FAQS.map((f) => ({
+  mainEntity: faqs.map((f) => ({
     '@type': 'Question',
     name: f.q,
     acceptedAnswer: { '@type': 'Answer', text: f.a },
   })),
-};
+});
 
 /* The business itself. scripts/postbuild.js adds these two blocks to every public page. */
 export function buildSalonJsonLd(services) {

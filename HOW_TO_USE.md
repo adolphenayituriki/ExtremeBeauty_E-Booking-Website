@@ -230,9 +230,24 @@ A **gold check** on a message shows it has already been replied to.
 
 The home page is built from content you can edit without touching code.
 
-1. Open **Site Content** in the sidebar.
-2. Use the **Live Content** tab. You can edit several blocks, each with its own
-   **Save** button:
+**Show, hide or edit a section:**
+
+1. Open **Site Content** in the sidebar. It opens on the **Home Page** tab.
+2. Use the **switch** next to a section to show or hide it. This is saved at once.
+3. Click **Edit** to change its text and photos, then **Save**.
+   - **Christmas greeting** and **Happy New Year greeting**: each has a first and last day, and
+     comes back every year. If the dates overlap, the New Year one shows.
+     A second photo is optional; the two photos then take turns.
+   - **Price list menu**: upload a new menu picture here when your prices change.
+   - **Booking discount**: set the percentage and who gets it (every new booking, or only a
+     client's first). Use its switch to end the offer. Bookings already made keep their price.
+   - **Pop-up announcement**: give it a new title to show it again to people who closed it.
+   - **Original text** puts back the first version (click **Save** to keep it).
+
+**Edit the slides, cards and videos:**
+
+1. Open the **Live Content** tab.
+2. You can edit several blocks, each with its own **Save** button:
    - **Hero Stats** — the numbers shown on the hero (value + label).
    - **Hero Slides** — the rotating images/videos at the top (type, media URL,
      title, subtitle).

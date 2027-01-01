@@ -2,12 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { FiMenu, FiX, FiInstagram, FiPhone, FiMail, FiMapPin, FiSearch, FiCalendar, FiChevronDown, FiAward, FiStar } from 'react-icons/fi';
 import { useSiteInfo } from '../utils/content';
-
-const allServices = [
-  'Microblading Eyebrows', 'Ombré, microshading', 'Hybrid / Combination Brows', 'Brows Lamination',
-  'Lash Lift', 'Classic Set', 'Hybrid Set', 'Volume Set', 'Mega Volume Set',
-  'Wispy Sets', 'Lash Removal', 'Eyebrows Retouch', 'Eyelashes Retouch / Infills', 'Lipbrush',
-];
+import { useServices } from '../utils/liveServices';
 
 const categoryMap = {
   'All Services': null,
@@ -32,6 +27,8 @@ const categoryLinks = [
 
 const Navbar = () => {
   const { site } = useSiteInfo();
+  const { services } = useServices();
+  const allServices = services.filter((s) => s.category !== 'Training').map((s) => s.name);
   const instagramUrl = site.instagram.startsWith('@')
     ? `https://instagram.com/${site.instagram.slice(1)}`
     : site.instagram;
